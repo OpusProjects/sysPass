@@ -1961,16 +1961,16 @@
         },
         {
             "name": "symfony/lock",
-            "version": "v8.1.11",
+            "version": "v8.2.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/symfony/lock.git",
-                "reference": "c121c8011a1b85698594cca96da5546cc6c78949"
+                "reference": "39862b1c3fe5d874ba4f6979ace2f06791df0524"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/symfony/lock/zipball/c121c8011a1b85698594cca96da5546cc6c78949",
-                "reference": "c121c8011a1b85698594cca96da5546cc6c78949",
+                "url": "https://api.github.com/repos/symfony/lock/zipball/39862b1c3fe5d874ba4f6979ace2f06791df0524",
+                "reference": "39862b1c3fe5d874ba4f6979ace2f06791df0524",
                 "shasum": ""
             },
             "require": {
@@ -1978,11 +1978,15 @@
                 "psr/log": "^1|^2|^3"
             },
             "conflict": {
-                "doctrine/dbal": "<4.3"
+                "doctrine/dbal": "<4.3",
+                "symfony/config": "<8.2",
+                "symfony/dependency-injection": "<8.2"
             },
             "require-dev": {
                 "doctrine/dbal": "^4.3",
                 "predis/predis": "^1.1|^2.0",
+                "symfony/config": "^8.2",
+                "symfony/dependency-injection": "^8.2",
                 "symfony/serializer": "^6.4|^7.0"
             },
             "type": "library",
@@ -2019,7 +2023,7 @@
                 "semaphore"
             ],
             "support": {
-                "source": "https://github.com/symfony/lock/tree/v8.1.11"
+                "source": "https://github.com/symfony/lock/tree/v8.2.0"
             },
             "funding": [
                 {
@@ -2039,7 +2043,7 @@
                     "type": "tidelift"
                 }
             ],
-            "time": "2026-11-01T22:27:46+00:00"
+            "time": "2026-11-23T15:03:02+00:00"
         },
         {
             "name": "symfony/polyfill-ctype",
