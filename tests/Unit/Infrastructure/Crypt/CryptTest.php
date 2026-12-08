@@ -170,9 +170,13 @@ class CryptTest extends UnitaryTestCase
 
         $encrypted = $crypt->encrypt('the secret', $key);
 
+        $mid = (int)(strlen($encrypted) / 2);
+        $altered = $encrypted;
+        $altered[$mid] = $altered[$mid] === 'a' ? 'b' : 'a';
+
         $this->expectException(CryptException::class);
 
-        $crypt->decrypt(substr($encrypted, 0, -2) . 'ff', $key);
+        $crypt->decrypt($altered, $key);
     }
 
     /**
