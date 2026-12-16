@@ -275,7 +275,7 @@ final class InstallCommand extends CommandBase
                 throw new InstallError(__u('Passwords do not match'));
             }
 
-            if (null === $password || null === $passwordRepeat) {
+            if (null === $password) {
                 throw new InstallError(sprintf(__u('%s cannot be blank'), 'Admin password'));
             }
         }
@@ -316,7 +316,7 @@ final class InstallCommand extends CommandBase
                 throw new InstallError(__u('Passwords do not match'));
             }
 
-            if (null === $password || null === $passwordRepeat) {
+            if (null === $password) {
                 throw new InstallError(sprintf(__u('%s cannot be blank'), 'Master password'));
             }
         }
