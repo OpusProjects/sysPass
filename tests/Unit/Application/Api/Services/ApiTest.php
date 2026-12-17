@@ -25,6 +25,7 @@ declare(strict_types=1);
 
 namespace SP\Tests\Unit\Application\Api\Services;
 
+use SP\Tests\Support\LegacyData;
 use SP\Domain\Core\Acl\AclInterface;
 use Exception;
 use Faker\Factory;
@@ -636,6 +637,60 @@ class ApiTest extends UnitaryTestCase
         $authTokenData =
             new AuthToken(
                 ['actionId' => $actionId, 'userId' => $userId, 'hash' => $authTokenHash, 'vault' => serialize($vault)]
+            );
+
+        $this->authTokenService
+            ->expects(self::once())
+            ->method('getTokenByToken')
+            ->with($actionId, $authToken)
+            ->willReturn($authTokenData);
+
+        $userData = UserDataGenerator::factory()->buildUserData()->mutate(['isDisabled' => false]);
+
+        $this->userService->expects(self::once())->method('getById')->with($userId)->willReturn($userData);
+        $this->userProfileService->expects(self::once())
+                                 ->method('getById')
+                                 ->with($userData->getUserProfileId())
+                                 ->willReturn(UserProfileDataGenerator::factory()->buildUserProfileData());
+
+        $this->apiRequest->expects(self::once())->method('exists')->with('tokenPass')->willReturn(true);
+
+        $this->apiService->setup($actionId);
+    }
+
+    /**
+     * The tokens made in sysPass 3 hold a vault of one of its own classes. They ended in an error
+     * until somebody saved them again.
+     *
+     * @throws ServiceException
+     * @throws SPException
+     */
+    public function testSetupWithMasterPassOfASysPass3Token(): void
+    {
+        $actionId = AclActionsInterface::ACCOUNT_VIEW_PASS;
+
+        $this->trackService
+            ->expects(self::once())
+            ->method('checkTracking')
+            ->with($this->trackRequest)
+            ->willReturn(false);
+
+        $authToken = self::$faker->password();
+        $authTokenHash = password_hash($authToken, PASSWORD_BCRYPT);
+
+        $this->apiRequest->expects(self::exactly(3))
+                         ->method('get')
+                         ->willReturnOnConsecutiveCalls($authToken, $authToken, $authToken);
+
+        $vaultKey = $authToken . $authToken;
+
+        $vault = Vault::factory(new Crypt())->saveData(self::$faker->password(), $vaultKey);
+
+        $userId = self::$faker->randomNumber();
+
+        $authTokenData =
+            new AuthToken(
+                ['actionId' => $actionId, 'userId' => $userId, 'hash' => $authTokenHash, 'vault' => LegacyData::serialize($vault, 'SP\\Core\\Crypt\\Vault')]
             );
 
         $this->authTokenService

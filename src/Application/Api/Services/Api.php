@@ -26,6 +26,7 @@ declare(strict_types=1);
 
 namespace SP\Application\Api\Services;
 
+use SP\Infrastructure\Crypt\Crypt;
 use SP\Domain\Core\Acl\AclInterface;
 use SP\Domain\Api\Services\ApiStatuses;
 use SP\Domain\Http\Code;
@@ -44,7 +45,6 @@ use SP\Domain\Common\Providers\Filter;
 use SP\Domain\Common\Services\Service;
 use SP\Domain\Common\Services\ServiceException;
 use SP\Domain\Core\Context\Context;
-use SP\Domain\Core\Crypt\VaultInterface;
 use SP\Domain\Core\Exceptions\CryptException;
 use SP\Domain\Core\Exceptions\InvalidArgumentException;
 use SP\Domain\Core\Exceptions\InvalidClassException;
@@ -333,12 +333,9 @@ final class Api extends Service implements ApiService
                 );
             }
 
-            /** @var VaultInterface $vault */
-            $vault = unserialize($vaultData, ['allowed_classes' => [Vault::class, \SP\Infrastructure\Crypt\Crypt::class]]);
-
             $key = $tokenPass . $this->getParam('authToken');
 
-            if ($vault && ($pass = $vault->getData($key))) {
+            if ($pass = Vault::fromSerialized($vaultData, new Crypt())->getData($key)) {
                 return $pass;
             }
 

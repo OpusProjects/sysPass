@@ -116,15 +116,11 @@ final class ViewLinkController extends AccountControllerBase
             $this->accountService->incrementViewCounter($publicLink->getItemId());
             $this->accountService->incrementDecryptCounter($publicLink->getItemId());
 
-            /** @var Vault $vault The stored blob is a Vault; Serde answers with whatever it holds. */
-            $vault = Serde::deserialize($publicLink->getData() ?? '', Vault::class, Crypt::class);
-
             $accountViewDto = AccountViewDto::fromModel(
-                Serde::deserialize(
-                    $vault->getData(
+                self::unsealAccount(
+                    Vault::fromSerialized($publicLink->getData() ?? '', new Crypt())->getData(
                         $this->publicLinkService->getPublicLinkKey($publicLink->getHash())->getKey()
-                    ),
-                    Simple::class
+                    )
                 )
             );
 
@@ -196,5 +192,21 @@ final class ViewLinkController extends AccountControllerBase
         }
 
         return ActionResponse::ok($this->render());
+    }
+
+    /**
+     * The account inside a link
+     *
+     * The links made by sysPass 3 hold one of its own classes, with the properties named the same.
+     *
+     * @throws SPException
+     */
+    private static function unsealAccount(string $serialized): Simple
+    {
+        try {
+            return Serde::deserialize($serialized, Simple::class);
+        } catch (SPException) {
+            return new Simple(Serde::deserializeProperties($serialized));
+        }
     }
 }

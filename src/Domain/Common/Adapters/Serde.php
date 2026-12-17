@@ -115,6 +115,35 @@ final class Serde
     }
 
     /**
+     * The properties of a serialized object by name, whatever its class and their visibility
+     *
+     * For what sysPass 3 stored under classes that this version does not have: no class is
+     * instantiated, and only the values are taken.
+     *
+     * @return array<string, mixed>
+     * @throws SPException
+     */
+    public static function deserializeProperties(string $data): array
+    {
+        $value = @unserialize($data, ['allowed_classes' => false]);
+
+        if (!is_object($value)) {
+            throw SPException::error(__u('Couldn\'t deserialize the data'));
+        }
+
+        $properties = [];
+
+        foreach ((array)$value as $key => $item) {
+            // Protected and private names carry "\0*\0" and "\0Class\0" prefixes.
+            $properties[substr((string)$key, (int)strrpos("\0" . $key, "\0"))] = $item;
+        }
+
+        unset($properties['__PHP_Incomplete_Class_Name']);
+
+        return $properties;
+    }
+
+    /**
      * Takes an __PHP_Incomplete_Class and casts it to a stdClass object.
      * All properties will be made public in this step.
      *

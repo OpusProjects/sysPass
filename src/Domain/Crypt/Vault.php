@@ -25,6 +25,7 @@ declare(strict_types=1);
 
 namespace SP\Domain\Crypt;
 
+use SP\Domain\Core\Exceptions\SPException;
 use RuntimeException;
 use SP\Domain\Common\Adapters\Serde;
 use SP\Domain\Core\Crypt\CryptInterface;
@@ -49,6 +50,26 @@ final class Vault implements VaultInterface
     public static function factory(CryptInterface $crypt): VaultInterface
     {
         return new self($crypt);
+    }
+
+    /**
+     * Rebuild a stored vault
+     *
+     * The ones that sysPass 3 stored, in public links and API tokens, name another class. What they
+     * hold is the same and encrypted the same way, so the values are read whatever the class is.
+     *
+     * @throws SPException
+     */
+    public static function fromSerialized(string $serialized, CryptInterface $crypt): VaultInterface
+    {
+        $properties = Serde::deserializeProperties($serialized);
+
+        $vault = new self($crypt);
+        $vault->data = $properties['data'] ?? null;
+        $vault->key = $properties['key'] ?? null;
+        $vault->timeSet = (int)($properties['timeSet'] ?? 0);
+
+        return $vault;
     }
 
     /**
