@@ -161,14 +161,11 @@ final class AccountMasterPassword extends Service implements AccountMasterPasswo
                 );
             }
 
-            if ($account instanceof AccountHistoryModel
-                && $account->getMPassHash() !== null
-                && $account->getMPassHash() !== $currentMasterPassHash
-            ) {
-                $eventMessage->addDescription(__u('The record\'s master password does not match'));
-                $eventMessage->addDetail($account->getName(), $account->getId());
-                continue;
-            }
+            // Another hash does not mean another master password: it is salted, so the same one has
+            // a new hash each time it is stored. These are tried, and left out only if they fail.
+            $isOtherHash = $account instanceof AccountHistoryModel
+                           && $account->getMPassHash() !== null
+                           && $account->getMPassHash() !== $currentMasterPassHash;
 
             try {
                 $encryptedPassword = $this->accountCryptService
@@ -187,6 +184,12 @@ final class AccountMasterPassword extends Service implements AccountMasterPasswo
                 $accountsOk[] = $account->getId();
                 $counter++;
             } catch (SPException $e) {
+                if ($isOtherHash) {
+                    $eventMessage->addDescription(__u('The record\'s master password does not match'));
+                    $eventMessage->addDetail($account->getName(), $account->getId());
+                    continue;
+                }
+
                 $this->eventDispatcher->notify(new Event('exception', $e));
 
                 $errorCount++;
@@ -243,7 +246,7 @@ final class AccountMasterPassword extends Service implements AccountMasterPasswo
                     // EncryptedPassword without a hash — writing that null aborted the whole
                     // rotation. The column records which master password a row is encrypted
                     // under (processAccounts() skips rows whose hash doesn't match the current
-                    // one), and this row has just been re-encrypted under the new password, so
+                    // one and that it cannot open), and this row has just been re-encrypted under the new password, so
                     // stamp its hash. Live accounts need no equivalent: Account has no such column.
                     $this->accountHistoryService->updatePasswordMasterPass(
                         $accountId,
