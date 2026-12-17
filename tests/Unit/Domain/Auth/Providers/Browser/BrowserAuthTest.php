@@ -25,6 +25,7 @@ declare(strict_types=1);
 
 namespace SP\Tests\Unit\Domain\Auth\Providers\Browser;
 
+use PHPUnit\Framework\Attributes\TestWith;
 use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\MockObject\MockObject;
@@ -343,4 +344,18 @@ class BrowserAuthTest extends UnitaryTestCase
         $this->browserAuth = new BrowserAuth($this->configData, $this->request);
     }
 
+    /**
+     * The domain of the settings is not part of the login. With it, a second user was made for
+     * somebody who already has one.
+     */
+    #[TestWith(['jdoe@acme.test', 'jdoe'])]
+    #[TestWith(['jdoe@other.test', 'jdoe@other.test'])]
+    #[TestWith(['jdoe', 'jdoe'])]
+    public function testTheLoginHasNoDomain(string $server, string $login)
+    {
+        $this->configData->method('getAuthBasicDomain')->willReturn('acme.test');
+        $this->request->method('getServer')->willReturn($server);
+
+        self::assertSame($login, $this->browserAuth->getServerAuthLogin());
+    }
 }

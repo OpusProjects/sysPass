@@ -51,4 +51,19 @@ interface BrowserAuthService extends AuthService
      * @return string|null
      */
     public function getServerAuthUser(): ?string;
+
+    /**
+     * Return the password of the user authenticated by the web server
+     *
+     * @return string|null
+     */
+    public function getServerAuthPass(): ?string;
+
+    /**
+     * Return the login here of the user authenticated by the web server: its name without the domain
+     * of the settings, which is not part of it
+     *
+     * @return string|null
+     */
+    public function getServerAuthLogin(): ?string;
 }
