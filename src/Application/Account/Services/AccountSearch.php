@@ -26,6 +26,7 @@ declare(strict_types=1);
 
 namespace SP\Application\Account\Services;
 
+use SP\Domain\Core\Exceptions\NoSuchItemException;
 use Exception;
 use SP\Application\Application;
 use SP\Domain\Account\Dtos\AccountSearchFilterDto;
@@ -96,20 +97,33 @@ final class AccountSearch extends Service implements AccountSearchService
             try {
                 switch ($filter) {
                     case AccountSearchConstants::FILTER_USER_NAME:
-                        $userData = $this->userService->getByLogin(Filter::safeSearchString($text));
+                        try {
+                            $userData = $this->userService->getByLogin(Filter::safeSearchString($text));
+                            $userId = $userData->getId() ?? 0;
+                            $userGroupId = $userData->getUserGroupId() ?? 0;
+                        } catch (NoSuchItemException) {
+                            // Nobody by that name reaches any account. No id is 0, so the filter
+                            // matches nothing; leaving it out listed every account instead.
+                            $userId = 0;
+                            $userGroupId = 0;
+                        }
 
-                        $this->accountSearchRepository->withFilterForUser(
-                            $userData->getId() ?? 0,
-                            $userData->getUserGroupId() ?? 0
-                        );
+                        $this->accountSearchRepository->withFilterForUser($userId, $userGroupId);
                         break;
                     case AccountSearchConstants::FILTER_OWNER:
                         $this->accountSearchRepository->withFilterForOwner($text);
                         break;
                     case AccountSearchConstants::FILTER_GROUP_NAME:
-                        $userGroupData = $this->userGroupService->getByName(Filter::safeSearchString($text));
+                        try {
+                            $groupId = $this->userGroupService
+                                ->getByName(Filter::safeSearchString($text))
+                                ->getId() ?? 0;
+                        } catch (NoSuchItemException) {
+                            // As for the user above: an unknown group has no accounts.
+                            $groupId = 0;
+                        }
 
-                        $this->accountSearchRepository->withFilterForGroup($userGroupData->getId() ?? 0);
+                        $this->accountSearchRepository->withFilterForGroup($groupId);
                         break;
                     case AccountSearchConstants::FILTER_MAIN_GROUP:
                         $this->accountSearchRepository->withFilterForMainGroup($text);

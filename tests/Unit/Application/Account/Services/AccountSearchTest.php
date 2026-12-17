@@ -26,6 +26,7 @@ declare(strict_types=1);
 
 namespace SP\Tests\Unit\Application\Account\Services;
 
+use SP\Domain\Core\Exceptions\NoSuchItemException;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\MockObject\InvocationStubber;
@@ -189,6 +190,24 @@ class AccountSearchTest extends UnitaryTestCase
         }
 
         throw new RuntimeException('Invalid filter');
+    }
+
+    /**
+     * A search for a user or a group that does not exist finds nothing. Skipping the filter
+     * answered with every account the caller can read.
+     */
+    public function testGetByFilterForAnUnknownUserOrGroupMatchesNothing(): void
+    {
+        $userService = $this->createStub(UserService::class);
+        $userService->method('getByLogin')->willThrowException(NoSuchItemException::error('User not found'));
+        $userGroupService = $this->createStub(UserGroupService::class);
+        $userGroupService->method('getByName')->willThrowException(NoSuchItemException::info('Group not found'));
+
+        $this->accountSearchRepository->expects(self::once())->method('withFilterForUser')->with(0, 0);
+        $this->accountSearchRepository->expects(self::once())->method('withFilterForGroup')->with(0);
+
+        (new AccountSearch($this->application, $userService, $userGroupService, $this->accountSearchRepository))
+            ->getByFilter(AccountSearchFilterDto::build('user:nobody group:nothing'));
     }
 
     /**
