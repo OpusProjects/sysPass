@@ -515,4 +515,23 @@ class NotificationTest extends UnitaryTestCase
             $queryFactory,
         );
     }
+
+    /**
+     * A global notification for administrators only is not listed to the rest.
+     */
+    public function testSearchForUserIdLeavesOutWhatIsForAdministrators()
+    {
+        $this->database
+            ->expects(self::once())
+            ->method('runQuery')
+            ->with(
+                new Callback(static fn(QueryData $data) => str_contains(
+                    $data->getQuery()->getStatement(),
+                    '((userId IS NULL OR sticky = 1) AND onlyAdmin = 0)'
+                )),
+                true
+            );
+
+        $this->notification->searchForUserId(new ItemSearchDto(), 100);
+    }
 }
