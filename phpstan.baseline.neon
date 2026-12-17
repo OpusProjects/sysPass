@@ -223,12 +223,6 @@ parameters:
 			path: src/Domain/Account/Ports/AccountSearchRepository.php
 
 		-
-			message: '#^Parameter \#1 \$array \(non\-empty\-list\<non\-empty\-string\>\) of array_values is already a list, call has no effect\.$#'
-			identifier: arrayValues.list
-			count: 1
-			path: src/Domain/Account/Services/Builders/AccountSearchTokenizer.php
-
-		-
 			message: '#^Unable to resolve the template type T in call to static method SP\\Domain\\Common\\Adapters\\Serde\:\:deserializeObjectFromJson\(\)$#'
 			identifier: argument.templateType
 			count: 1

@@ -37,7 +37,7 @@ final class AccountSearchTokenizer
     private const FILTER_KEY_SUBJECT   = 'subject';
     private const FILTER_KEY_CONDITION = 'condition';
     private const SEARCH_REGEX_FILTERS = /** @lang RegExp */
-        '/\b(?<subject>\w+):(?<condition>[^\s"]+|["\'][^"]+["\'])/u';
+        '/\b(?<subject>\w+):(?<condition>"[^"]+"|\'[^\']+\'|[^\s"]+)/u';
 
     private const FILTERS = [
         'condition' => [
@@ -71,99 +71,70 @@ final class AccountSearchTokenizer
      */
     public function tokenizeFrom(string $search): ?AccountSearchTokensDto
     {
-        $matchFilters = preg_match_all(self::SEARCH_REGEX_FILTERS, $search, $filters);
+        $items = [];
+        $conditions = [];
+        $operator = null;
 
-        $searchWithoutFilters = $search;
-        $filtersAndConditions = [];
+        // A `word:value` pair is taken out of the text only when it is a filter this class knows.
+        // Anything else, like the host and port in "example.com:8080", is what the user is looking for.
+        $searchWithoutFilters = preg_replace_callback(
+            self::SEARCH_REGEX_FILTERS,
+            static function (array $match) use (&$items, &$conditions, &$operator): string {
+                $subject = $match[self::FILTER_KEY_SUBJECT];
+                $value = self::unquote($match[self::FILTER_KEY_CONDITION]);
 
-        if ($matchFilters !== false && $matchFilters > 0) {
-            $filtersAndConditions = array_combine(
-                array_values($filters[self::FILTER_KEY_SUBJECT]),
-                array_map(static fn($v) => trim($v, '"'), $filters[self::FILTER_KEY_CONDITION])
-            );
+                if (isset(self::FILTERS['items'][self::FILTER_KEY_SUBJECT][$subject])) {
+                    $items[self::FILTERS['items'][self::FILTER_KEY_SUBJECT][$subject]] = $value;
 
-            $searchWithoutFilters = array_reduce(
-                $filters[0],
-                static fn($out, $filter) => str_replace($filter, '', $out),
-                $search
-            );
-        }
+                    return '';
+                }
+
+                if (self::isKnown('condition', $subject, $value)) {
+                    $conditions[] = sprintf('%s:%s', $subject, $value);
+
+                    return '';
+                }
+
+                if (self::isKnown('operator', $subject, $value)) {
+                    $operator = $value;
+
+                    return '';
+                }
+
+                return $match[0];
+            },
+            $search
+        ) ?? $search;
 
         // Not empty(): PHP reads the string "0" as empty, and searching for 0 is a search. With
         // nothing else in the query, returning null here dropped the term entirely and the caller
         // came back with the whole unfiltered list.
-        if ($searchWithoutFilters === '' && empty($filtersAndConditions)) {
+        if ($searchWithoutFilters === '' && $items === [] && $conditions === [] && $operator === null) {
             return null;
         }
 
         return new AccountSearchTokensDto(
             Filter::safeSearchString(trim($searchWithoutFilters)),
-            $this->getConditions($filtersAndConditions),
-            $this->getItems($filtersAndConditions),
-            $this->getOperator($filtersAndConditions),
+            array_values(array_unique($conditions)),
+            $items,
+            $operator,
         );
     }
 
     /**
-     * @param array<string, string> $filters
-     *
-     * @return string[]
+     * Take off the quotes around a value, when it has the same one at both ends.
      */
-    private function getConditions(array $filters): array
+    private static function unquote(string $value): string
     {
-        return array_filter(
-            array_map(
-                static function ($subject, $condition) {
-                    if (in_array($subject, self::FILTERS['condition'][self::FILTER_KEY_SUBJECT], true)
-                        && in_array($condition, self::FILTERS['condition'][self::FILTER_KEY_CONDITION], true)
-                    ) {
-                        return sprintf("%s:%s", $subject, $condition);
-                    }
-
-                    return null;
-                },
-                array_keys($filters),
-                array_values($filters)
-            )
-        );
+        return preg_replace('/^(["\'])(.*)\1$/su', '$2', $value) ?? $value;
     }
 
     /**
-     * @param array<string, string> $filtersAndValues
-     *
-     * @return array<string, string>
+     * Whether a pair is one of the closed lists: the conditions (`is:private`) or the operator.
      */
-    private function getItems(array $filtersAndValues): array
+    private static function isKnown(string $type, string $subject, string $value): bool
     {
-        $items = array_filter(
-            $filtersAndValues,
-            static fn($value, $key) => array_key_exists($key, self::FILTERS['items'][self::FILTER_KEY_SUBJECT])
-                                       && !empty($value),
-            ARRAY_FILTER_USE_BOTH
-        );
-
-        return array_combine(
-            array_map(static fn($key) => self::FILTERS['items'][self::FILTER_KEY_SUBJECT][$key], array_keys($items)),
-            array_values($items)
-        );
-    }
-
-    /**
-     * @param array<string, string> $filtersAndValues
-     *
-     * @return string|null
-     */
-    private function getOperator(array $filtersAndValues): ?string
-    {
-        $operator = array_filter(
-            $filtersAndValues,
-            static function ($value, $key) {
-                return in_array($key, self::FILTERS['operator'][self::FILTER_KEY_SUBJECT], true)
-                       && in_array($value, self::FILTERS['operator'][self::FILTER_KEY_CONDITION], true);
-            },
-            ARRAY_FILTER_USE_BOTH
-        );
-
-        return array_shift($operator);
+        return in_array($subject, self::FILTERS[$type][self::FILTER_KEY_SUBJECT], true)
+               && in_array($value, self::FILTERS[$type][self::FILTER_KEY_CONDITION], true);
     }
 }
