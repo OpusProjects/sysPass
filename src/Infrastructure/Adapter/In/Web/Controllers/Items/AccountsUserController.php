@@ -24,6 +24,7 @@
 
 namespace SP\Infrastructure\Adapter\In\Web\Controllers\Items;
 
+use SP\Domain\Core\Exceptions\NoSuchItemException;
 use SP\Application\Application;
 use SP\Application\Account\Ports\AccountService;
 use SP\Domain\Common\Attributes\Action;
@@ -35,6 +36,8 @@ use SP\Domain\Core\Exceptions\SPException;
 use SP\Infrastructure\Adapter\In\Web\Controllers\SimpleControllerBase;
 use SP\Infrastructure\Adapter\In\Web\Controllers\Helpers\SimpleControllerHelper;
 use stdClass;
+
+use function SP\__;
 
 /**
  * Class AccountsUserController
@@ -69,14 +72,53 @@ final class AccountsUserController extends SimpleControllerBase
     {
         $outItems = [];
 
+        $parentId = $this->getParentId($accountId);
+
         foreach ($this->accountService->getForUser($accountId) as $account) {
             $obj = new stdClass();
             $obj->id = $account->id;
             $obj->name = $account->clientName.' - '.$account->name;
 
             $outItems[] = $obj;
+
+            if ((int)$obj->id === $parentId) {
+                $parentId = null;
+            }
+        }
+
+        // The account it is linked to may not be one of those the user can see. Without an option
+        // for it the form was sent with none selected, and saving any change undid the link. Only
+        // its identifier is given, as its name is not for this user to read.
+        if ($parentId !== null) {
+            $obj = new stdClass();
+            $obj->id = $parentId;
+            $obj->name = sprintf('%s #%d', __('Linked Account'), $parentId);
+
+            $outItems[] = $obj;
         }
 
         return ActionResponse::ok('', $outItems);
+    }
+
+    /**
+     * The account that an account the user can see is linked to, if it still exists
+     *
+     * @throws ConstraintException
+     * @throws QueryException
+     * @throws SPException
+     */
+    private function getParentId(?int $accountId): ?int
+    {
+        if (!$accountId) {
+            return null;
+        }
+
+        try {
+            $parentId = (int)$this->accountService->getByIdEnrichedForUser($accountId)->getParentId();
+
+            return $parentId > 0 ? $this->accountService->getById($parentId)->getId() : null;
+        } catch (NoSuchItemException) {
+            return null;
+        }
     }
 }

@@ -26,6 +26,8 @@ declare(strict_types=1);
 
 namespace SP\Tests\Integration\Infrastructure\Adapter\In\Web\Controllers\Items;
 
+use SP\Domain\Account\Models\Account;
+use SP\Domain\Account\Models\AccountView;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\MockObject\Exception;
@@ -100,6 +102,34 @@ class ItemsTest extends IntegrationTestCase
 
         $this->expectOutputString(
             '{"status":"OK","description":"","data":[{"id":7,"name":"Acme - Widget"},{"id":9,"name":"Globex - Router"}]}'
+        );
+    }
+
+    /**
+     * The account the edited one is linked to is offered although the user cannot see it, without
+     * its name. With no option for it, saving the form undid the link.
+     *
+     * @throws ContainerExceptionInterface
+     * @throws Exception
+     * @throws NotFoundExceptionInterface
+     */
+    #[Test]
+    public function accountsUserKeepsALinkToAnAccountThatIsNotVisible(): void
+    {
+        $this->addDatabaseMapperResolver(
+            Simple::class,
+            new QueryResult([new Simple(['id' => 7, 'name' => 'Widget', 'clientName' => 'Acme'])])
+        );
+        $this->addDatabaseMapperResolver(
+            AccountView::class,
+            new QueryResult([new AccountView(['id' => 3, 'parentId' => 12])])
+        );
+        $this->addDatabaseMapperResolver(Account::class, new QueryResult([new Account(['id' => 12])]));
+
+        $this->whenRequesting('items/accountsUser/3');
+
+        $this->expectOutputString(
+            '{"status":"OK","description":"","data":[{"id":7,"name":"Acme - Widget"},{"id":12,"name":"Linked Account #12"}]}'
         );
     }
 
