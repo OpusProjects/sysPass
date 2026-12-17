@@ -69,17 +69,19 @@ final class FileGrid extends GridBase
         $grid->addDataAction($searchAction);
         $grid->setPager($this->getPager($searchAction));
 
-        $grid->addDataAction($this->getViewAction());
-        $grid->addDataAction($this->getDownloadAction());
-        $grid->addDataAction($this->getDeleteAction());
-        $grid->addDataAction(
-            $this->getDeleteAction()
-                 ->setName(__('Delete Selected'))
-                 ->setTitle(__('Delete Selected'))
-                 ->setIsSelection(true),
-            true
-        );
-
+        // Each of them asks for the files of the accounts too: without it they were all refused.
+        if ($this->acl->checkUserAccess(AclActionsInterface::ACCOUNT_FILE)) {
+            $grid->addDataAction($this->getViewAction());
+            $grid->addDataAction($this->getDownloadAction());
+            $grid->addDataAction($this->getDeleteAction());
+            $grid->addDataAction(
+                $this->getDeleteAction()
+                     ->setName(__('Delete Selected'))
+                     ->setTitle(__('Delete Selected'))
+                     ->setIsSelection(true),
+                true
+            );
+        }
 
         $grid->setTime(round(getElapsedTime($this->queryTimeStart), 5));
 
