@@ -77,7 +77,6 @@ final class AccountHelper extends AccountHelperBase
 {
     use ItemTrait;
 
-    private MasterPassService  $masterPassService;
     private ?AccountPermission $accountPermission = null;
     private ?int               $accountId         = null;
 
@@ -145,28 +144,28 @@ final class AccountHelper extends AccountHelperBase
         $usersView = SelectItemAdapter::getIdFromArrayOfObjects(
             array_filter(
                 $accountEnrichedDto->getUsers(),
-                static fn($value) => (int)$value->isEdit === 0
+                static fn($value) => (int)$value['isEdit'] === 0
             )
         );
 
         $usersEdit = SelectItemAdapter::getIdFromArrayOfObjects(
             array_filter(
                 $accountEnrichedDto->getUsers(),
-                static fn($value) => (int)$value->isEdit === 1
+                static fn($value) => (int)$value['isEdit'] === 1
             )
         );
 
         $userGroupsView = SelectItemAdapter::getIdFromArrayOfObjects(
             array_filter(
                 $accountEnrichedDto->getUserGroups(),
-                static fn($value) => (int)$value->isEdit === 0
+                static fn($value) => (int)$value['isEdit'] === 0
             )
         );
 
         $userGroupsEdit = SelectItemAdapter::getIdFromArrayOfObjects(
             array_filter(
                 $accountEnrichedDto->getUserGroups(),
-                static fn($value) => (int)$value->isEdit === 1
+                static fn($value) => (int)$value['isEdit'] === 1
             )
         );
 

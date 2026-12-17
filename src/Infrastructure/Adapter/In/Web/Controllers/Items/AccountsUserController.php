@@ -76,8 +76,8 @@ final class AccountsUserController extends SimpleControllerBase
 
         foreach ($this->accountService->getForUser($accountId) as $account) {
             $obj = new stdClass();
-            $obj->id = $account->id;
-            $obj->name = $account->clientName.' - '.$account->name;
+            $obj->id = $account['id'];
+            $obj->name = $account['clientName'].' - '.$account['name'];
 
             $outItems[] = $obj;
 

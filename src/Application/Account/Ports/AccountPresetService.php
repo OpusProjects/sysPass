@@ -39,6 +39,9 @@ use SP\Domain\Core\Exceptions\ValidationException;
 interface AccountPresetService
 {
     /**
+     * @template T of AccountDto
+     * @param T $accountDto
+     * @return T
      * @throws ValidationException
      * @throws ConstraintException
      * @throws NoSuchPropertyException

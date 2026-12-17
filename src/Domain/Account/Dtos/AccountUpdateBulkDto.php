@@ -38,10 +38,7 @@ final class AccountUpdateBulkDto
      */
     public function __construct(array $accountsId, private array $accountUpdateDto)
     {
-        $accountUpdateDto = array_combine($accountsId, $this->accountUpdateDto);
-
-        $this->accountUpdateDto =
-            array_filter($accountUpdateDto, static fn($dto) => $dto instanceof AccountUpdateDto);
+        $this->accountUpdateDto = array_combine($accountsId, $this->accountUpdateDto);
     }
 
     /**

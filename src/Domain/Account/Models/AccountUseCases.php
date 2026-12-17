@@ -49,7 +49,7 @@ trait AccountUseCases
     }
 
     /**
-     * @param AccountCreateDto $accountDto
+     * @param AccountDto $accountDto
      * @param Account $account
      *
      * @return void

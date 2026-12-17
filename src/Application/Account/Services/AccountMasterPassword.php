@@ -161,7 +161,10 @@ final class AccountMasterPassword extends Service implements AccountMasterPasswo
                 );
             }
 
-            if (isset($account->mPassHash) && $account->mPassHash !== $currentMasterPassHash) {
+            if ($account instanceof AccountHistoryModel
+                && $account->getMPassHash() !== null
+                && $account->getMPassHash() !== $currentMasterPassHash
+            ) {
                 $eventMessage->addDescription(__u('The record\'s master password does not match'));
                 $eventMessage->addDetail($account->getName(), $account->getId());
                 continue;

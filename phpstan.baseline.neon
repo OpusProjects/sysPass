@@ -1,12 +1,6 @@
 parameters:
 	ignoreErrors:
 		-
-			message: '#^Access to protected property SP\\Domain\\Account\\Models\\Account\|SP\\Domain\\Account\\Models\\AccountHistory\:\:\$mPassHash\.$#'
-			identifier: property.protected
-			count: 1
-			path: src/Application/Account/Services/AccountMasterPassword.php
-
-		-
 			message: '#^Method SP\\Application\\Account\\Services\\AccountSearch\:\:getByFilter\(\) should return SP\\Domain\\Common\\Dtos\\QueryResult\<T of SP\\Domain\\Account\\Models\\AccountSearchView\> but returns SP\\Domain\\Common\\Dtos\\QueryResult\<SP\\Domain\\Account\\Models\\AccountSearchView\>\.$#'
 			identifier: return.type
 			count: 1
@@ -125,24 +119,6 @@ parameters:
 			identifier: property.onlyWritten
 			count: 1
 			path: src/Domain/Account/Adapters/AccountPermission.php
-
-		-
-			message: '#^Instanceof between SP\\Domain\\Account\\Dtos\\AccountUpdateDto and SP\\Domain\\Account\\Dtos\\AccountUpdateDto will always evaluate to true\.$#'
-			identifier: instanceof.alwaysTrue
-			count: 1
-			path: src/Domain/Account/Dtos/AccountUpdateBulkDto.php
-
-		-
-			message: '#^Parameter \#1 \$accountDto of static method SP\\Domain\\Account\\Models\\Account\:\:buildCommon\(\) expects SP\\Domain\\Account\\Dtos\\AccountCreateDto, SP\\Domain\\Account\\Dtos\\AccountHistoryDto given\.$#'
-			identifier: argument.type
-			count: 2
-			path: src/Domain/Account/Models/Account.php
-
-		-
-			message: '#^Parameter \#1 \$accountDto of static method SP\\Domain\\Account\\Models\\Account\:\:buildCommon\(\) expects SP\\Domain\\Account\\Dtos\\AccountCreateDto, SP\\Domain\\Account\\Dtos\\AccountUpdateDto given\.$#'
-			identifier: argument.type
-			count: 1
-			path: src/Domain/Account/Models/Account.php
 
 		-
 			message: '#^Template type T of method SP\\Domain\\Account\\Ports\\AccountSearchRepository\:\:getByFilter\(\) is not referenced in a parameter\.$#'
@@ -379,18 +355,6 @@ parameters:
 			path: src/Infrastructure/Adapter/In/Api/Bootstrap.php
 
 		-
-			message: '#^Parameter \#1 \$accountCreateDto of method SP\\Application\\Account\\Ports\\AccountService\:\:create\(\) expects SP\\Domain\\Account\\Dtos\\AccountCreateDto, SP\\Domain\\Account\\Dtos\\AccountDto given\.$#'
-			identifier: argument.type
-			count: 1
-			path: src/Infrastructure/Adapter/In/Api/Controllers/Account/CreateController.php
-
-		-
-			message: '#^Parameter \#2 \$accountUpdateDto of method SP\\Application\\Account\\Ports\\AccountService\:\:editPassword\(\) expects SP\\Domain\\Account\\Dtos\\AccountUpdateDto, SP\\Domain\\Account\\Dtos\\AccountDto given\.$#'
-			identifier: argument.type
-			count: 1
-			path: src/Infrastructure/Adapter/In/Api/Controllers/Account/EditPassController.php
-
-		-
 			message: '#^Property SP\\Infrastructure\\Adapter\\In\\Api\\Init\:\:\$language \(SP\\Infrastructure\\Language\) does not accept SP\\Domain\\Core\\LanguageInterface\.$#'
 			identifier: assign.propertyType
 			count: 1
@@ -511,42 +475,6 @@ parameters:
 			path: src/Infrastructure/Adapter/In/Web/Controllers/ConfigGeneral/DownloadLogController.php
 
 		-
-			message: '#^Access to an undefined property SP\\Domain\\Common\\Models\\Item\:\:\$isEdit\.$#'
-			identifier: property.notFound
-			count: 4
-			path: src/Infrastructure/Adapter/In/Web/Controllers/Helpers/Account/AccountHelper.php
-
-		-
-			message: '#^Property SP\\Infrastructure\\Adapter\\In\\Web\\Controllers\\Helpers\\Account\\AccountHelper\:\:\$masterPassService is unused\.$#'
-			identifier: property.unused
-			count: 1
-			path: src/Infrastructure/Adapter/In/Web/Controllers/Helpers/Account/AccountHelper.php
-
-		-
-			message: '#^Access to an undefined property SP\\Domain\\Common\\Models\\Simple\:\:\$dateAdd\.$#'
-			identifier: property.notFound
-			count: 1
-			path: src/Infrastructure/Adapter/In/Web/Controllers/Helpers/Account/AccountHistoryHelper.php
-
-		-
-			message: '#^Access to an undefined property SP\\Domain\\Common\\Models\\Simple\:\:\$id\.$#'
-			identifier: property.notFound
-			count: 1
-			path: src/Infrastructure/Adapter/In/Web/Controllers/Helpers/Account/AccountHistoryHelper.php
-
-		-
-			message: '#^Access to an undefined property SP\\Domain\\Common\\Models\\Simple\:\:\$userAdd\.$#'
-			identifier: property.notFound
-			count: 1
-			path: src/Infrastructure/Adapter/In/Web/Controllers/Helpers/Account/AccountHistoryHelper.php
-
-		-
-			message: '#^Access to an undefined property SP\\Domain\\Common\\Models\\Simple\:\:\$userEdit\.$#'
-			identifier: property.notFound
-			count: 1
-			path: src/Infrastructure/Adapter/In/Web/Controllers/Helpers/Account/AccountHistoryHelper.php
-
-		-
 			message: '#^Parameter \#1 \$id of class SP\\Infrastructure\\Adapter\\In\\Web\\DataGrid\\Action\\DataGridActionSearch constructor expects string\|null, int given\.$#'
 			identifier: argument.type
 			count: 1
@@ -569,42 +497,6 @@ parameters:
 			identifier: identical.alwaysFalse
 			count: 1
 			path: src/Infrastructure/Adapter/In/Web/Controllers/Install/IndexController.php
-
-		-
-			message: '#^Access to an undefined property SP\\Domain\\Common\\Models\\Simple\:\:\$clientName\.$#'
-			identifier: property.notFound
-			count: 1
-			path: src/Infrastructure/Adapter/In/Web/Controllers/Items/AccountsUserController.php
-
-		-
-			message: '#^Access to an undefined property SP\\Domain\\Common\\Models\\Simple\:\:\$id\.$#'
-			identifier: property.notFound
-			count: 1
-			path: src/Infrastructure/Adapter/In/Web/Controllers/Items/AccountsUserController.php
-
-		-
-			message: '#^Access to an undefined property SP\\Domain\\Common\\Models\\Simple\:\:\$name\.$#'
-			identifier: property.notFound
-			count: 1
-			path: src/Infrastructure/Adapter/In/Web/Controllers/Items/AccountsUserController.php
-
-		-
-			message: '#^Access to protected property SP\\Domain\\Notification\\Models\\Notification\:\:\$userId\.$#'
-			identifier: property.protected
-			count: 1
-			path: src/Infrastructure/Adapter/In/Web/Controllers/Notification/NotificationViewBase.php
-
-		-
-			message: '#^Access to an undefined property SP\\Domain\\Common\\Models\\Simple\:\:\$id\.$#'
-			identifier: property.notFound
-			count: 1
-			path: src/Infrastructure/Adapter/In/Web/Controllers/PublicLink/PublicLinkViewBase.php
-
-		-
-			message: '#^Access to an undefined property SP\\Domain\\Common\\Models\\Simple\:\:\$name\.$#'
-			identifier: property.notFound
-			count: 1
-			path: src/Infrastructure/Adapter/In/Web/Controllers/PublicLink/PublicLinkViewBase.php
 
 		-
 			message: '#^Property SP\\Infrastructure\\Adapter\\In\\Web\\Controllers\\SimpleControllerBase\:\:\$eventDispatcher \(SP\\Infrastructure\\Events\\EventDispatcher\) does not accept SP\\Domain\\Core\\Events\\EventDispatcherInterface\.$#'
@@ -635,18 +527,6 @@ parameters:
 			identifier: assign.propertyType
 			count: 1
 			path: src/Infrastructure/Adapter/In/Web/Controllers/Upgrade/IndexController.php
-
-		-
-			message: '#^Access to an undefined property SP\\Domain\\Common\\Models\\Simple\:\:\$icon\.$#'
-			identifier: property.notFound
-			count: 1
-			path: src/Infrastructure/Adapter/In/Web/Controllers/User/UserViewBase.php
-
-		-
-			message: '#^Access to an undefined property SP\\Domain\\Common\\Models\\Simple\:\:\$ref\.$#'
-			identifier: property.notFound
-			count: 1
-			path: src/Infrastructure/Adapter/In/Web/Controllers/User/UserViewBase.php
 
 		-
 			message: '#^Property SP\\Infrastructure\\Adapter\\In\\Web\\Controllers\\UserSettingsGeneral\\SaveController\:\:\$userService \(SP\\Application\\User\\Services\\User\) does not accept SP\\Application\\User\\Ports\\UserService\.$#'
