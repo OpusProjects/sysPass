@@ -92,7 +92,7 @@ use function SP\__;
                     <div class="mdl-textfield mdl-js-textfield mdl-textfield--floating-label">
                         <input id="totp" name="totp" type="text"
                                class="mdl-textfield__input mdl-color-text--indigo-400"
-                               maxlength="12" inputmode="numeric" autocomplete="one-time-code">
+                               maxlength="20" autocomplete="one-time-code">
                         <label class="mdl-textfield__label"
                                for="totp"><?php
                             echo __('Authentication Code'); ?></label>
