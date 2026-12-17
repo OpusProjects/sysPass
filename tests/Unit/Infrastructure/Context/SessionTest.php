@@ -568,4 +568,64 @@ class SessionTest extends UnitaryTestCase
 
         parent::tearDown();
     }
+
+    /**
+     * The session is closed before the controllers run, and what they set then has to reach the next
+     * request all the same.
+     *
+     * @throws ContextException
+     * @throws SPException
+     */
+    #[Test]
+    public function whatIsSetAfterClosingTheSessionIsKept()
+    {
+        $session = $this->givenAStartedSession();
+        Session::close();
+
+        $session->setLocale('es_ES');
+        $session->setTemporaryMasterPass('a-password');
+        $session->setUserData(new UserDto(id: 7, login: 'someone'));
+
+        self::assertSame(PHP_SESSION_NONE, session_status());
+        self::assertSame('es_ES', $session->getLocale());
+
+        $next = new Session();
+        $next->initialize();
+
+        self::assertSame('es_ES', $next->getLocale());
+        self::assertSame(7, $next->getUserData()->id);
+
+        Session::close();
+
+        self::assertSame('a-password', $next->takeTemporaryMasterPass());
+
+        $last = new Session();
+        $last->initialize();
+
+        self::assertNull($last->takeTemporaryMasterPass());
+    }
+
+    /**
+     * A session that was ended meanwhile does not get its user back.
+     *
+     * @throws ContextException
+     * @throws SPException
+     */
+    #[Test]
+    public function anEndedSessionIsNotWrittenTo()
+    {
+        $session = $this->givenAStartedSession();
+        Session::close();
+
+        session_start();
+        $_SESSION = [];
+        session_write_close();
+
+        $session->setUserData(new UserDto(id: 7, login: 'someone'));
+
+        $next = new Session();
+        $next->initialize();
+
+        self::assertFalse($next->isLoggedIn());
+    }
 }

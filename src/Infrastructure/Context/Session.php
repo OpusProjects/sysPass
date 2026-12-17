@@ -143,7 +143,7 @@ class Session extends ContextBase implements SessionContext
      */
     public function setUserData(?UserDto $userDto = null): void
     {
-        $this->setContextKey('user', $userDto);
+        $this->persistContextKey('user', $userDto);
     }
 
     /**
@@ -169,7 +169,7 @@ class Session extends ContextBase implements SessionContext
 
     public function setSearchFilters(AccountSearchFilterDto $searchFilters): void
     {
-        $this->setContextKey('searchFilters', $searchFilters);
+        $this->persistContextKey('searchFilters', $searchFilters);
     }
 
     public function resetAccountAcl(): void
@@ -227,7 +227,7 @@ class Session extends ContextBase implements SessionContext
         $tempMasterPass = $this->getContextKey('tempmasterpass');
 
         if ($tempMasterPass !== null) {
-            $this->setContextKey('tempmasterpass', null);
+            $this->persistContextKey('tempmasterpass', null);
         }
 
         return $tempMasterPass;
@@ -238,7 +238,7 @@ class Session extends ContextBase implements SessionContext
      */
     public function setTemporaryMasterPass(string $password): void
     {
-        $this->setContextKey('tempmasterpass', $password);
+        $this->persistContextKey('tempmasterpass', $password);
     }
 
     /**
@@ -304,7 +304,7 @@ class Session extends ContextBase implements SessionContext
      */
     public function setLocale(string $locale): void
     {
-        $this->setContextKey('locale', $locale);
+        $this->persistContextKey('locale', $locale);
     }
 
     /**
@@ -389,7 +389,7 @@ class Session extends ContextBase implements SessionContext
      */
     public function setVault(VaultInterface $vault): void
     {
-        $this->setContextKey('vault', $vault);
+        $this->persistContextKey('vault', $vault);
     }
 
     /**
@@ -443,6 +443,52 @@ class Session extends ContextBase implements SessionContext
         }
 
         $this->start();
+    }
+
+    /**
+     * Set a context variable that the next requests have to find
+     *
+     * The session is closed before the controllers run, so that a slow request does not hold the
+     * others. What they set afterwards was left in this request and lost with it: the language, the
+     * search, the new master password, the temporary one that is shown once. It is opened again only
+     * to write the value.
+     *
+     * Not when it is another session by now, because it was ended or given another id meanwhile:
+     * writing the user there would sign them in again.
+     *
+     * @template T
+     * @param T $value
+     * @return T
+     */
+    private function persistContextKey(string $key, mixed $value): mixed
+    {
+        if (PHP_SESSION_ACTIVE === session_status()
+            || session_id() === ''
+            || headers_sent()
+            || !$this->isInitialized()
+        ) {
+            return $this->setContextKey($key, $value);
+        }
+
+        $this->setContextKey($key, $value);
+
+        try {
+            SessionLifecycleHandler::start();
+
+            $stored = $_SESSION['context'] ?? null;
+
+            if ($stored instanceof ContextCollection
+                && $stored->get('sidStartTime') === $this->getSidStartTime()
+            ) {
+                $stored->set($key, $value);
+            }
+        } catch (Exception $e) {
+            processException($e);
+        } finally {
+            self::close();
+        }
+
+        return $value;
     }
 
     /**
