@@ -217,7 +217,7 @@ Every response is JSON and takes one of two shapes, depending on whether the cal
 
 Fields `message`, `count`, and `itemId` are included only when applicable.
 
-### Error (400 / 401 / 404 / 405 / 500)
+### Error (400 / 401 / 403 / 404 / 405 / 500)
 
 ```json
 {

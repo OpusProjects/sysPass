@@ -25,6 +25,7 @@ declare(strict_types=1);
 
 namespace SP\Application\User\Services;
 
+use SP\Domain\Http\Code;
 use SP\Application\Application;
 use SP\Domain\Common\Models\Simple;
 use SP\Domain\Common\Services\Service;
@@ -117,7 +118,8 @@ final class UserGroup extends Service implements UserGroupService
         if ($usedBy !== []) {
             throw ServiceException::warning(
                 __u('Group in use'),
-                self::describeUsage($usedBy)
+                self::describeUsage($usedBy),
+                Code::BAD_REQUEST->value
             );
         }
 
@@ -144,7 +146,8 @@ final class UserGroup extends Service implements UserGroupService
             if ($default === $id) {
                 throw ServiceException::warning(
                     __u('Group in use'),
-                    sprintf(__('It is the default group for %s users'), $label)
+                    sprintf(__('It is the default group for %s users'), $label),
+                    Code::BAD_REQUEST->value
                 );
             }
         }

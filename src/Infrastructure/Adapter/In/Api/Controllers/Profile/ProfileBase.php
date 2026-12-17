@@ -2,6 +2,8 @@
 
 namespace SP\Infrastructure\Adapter\In\Api\Controllers\Profile;
 
+use Throwable;
+use SP\Domain\Core\Exceptions\ValidationException;
 use SP\Infrastructure\Bootstrap\Router;
 use SP\Application\Application;
 use SP\Application\Api\Ports\ApiService;
@@ -11,6 +13,9 @@ use SP\Domain\User\Models\ProfileData;
 use SP\Domain\User\Models\UserProfile;
 use SP\Infrastructure\Adapter\In\Api\Controllers\ControllerBase;
 use SP\Infrastructure\Adapter\In\Api\Controllers\Help\ProfileHelp;
+
+use function SP\__u;
+use function SP\processException;
 
 abstract class ProfileBase extends ControllerBase
 {
@@ -46,7 +51,14 @@ abstract class ProfileBase extends ControllerBase
      */
     protected function constrainToOwnPermissions(UserProfile $userProfile, ?UserProfile $stored = null): ProfileData
     {
-        $profileData = $userProfile->hydrate(ProfileData::class) ?? new ProfileData();
+        try {
+            $profileData = $userProfile->hydrate(ProfileData::class) ?? new ProfileData();
+        } catch (Throwable $e) {
+            processException($e);
+
+            // Not the JSON of a set of permissions
+            throw ValidationException::error(__u('Wrong parameters'), 'profile');
+        }
 
         if ($this->context->getUserData()->isAdminApp) {
             return $profileData;
