@@ -175,7 +175,7 @@ final class AccountSearch extends BaseRepository implements AccountSearchReposit
             return null;
         }
 
-        $searchTextLike = '%' . $searchText . '%';
+        $searchTextLike = Filter::getLikePattern($searchText);
 
         return [
             '(Account.name LIKE :name OR Account.login LIKE :login OR Account.url LIKE :url OR Account.notes LIKE :notes)',
@@ -360,7 +360,7 @@ final class AccountSearch extends BaseRepository implements AccountSearchReposit
      */
     public function withFilterForMainGroup(string $userGroupName): SelectInterface
     {
-        $userGroupNameLike = '%' . Filter::safeSearchString($userGroupName) . '%';
+        $userGroupNameLike = Filter::getLikePattern($userGroupName);
 
         return $this->query
             ->where('Account.userGroupName LIKE :userGroupName')
@@ -376,7 +376,7 @@ final class AccountSearch extends BaseRepository implements AccountSearchReposit
      */
     public function withFilterForOwner(string $owner): SelectInterface
     {
-        $ownerLike = '%' . Filter::safeSearchString($owner) . '%';
+        $ownerLike = Filter::getLikePattern($owner);
 
         return $this->query
             ->where('(Account.userLogin LIKE :userLogin OR Account.userName LIKE :userName)')
@@ -393,7 +393,7 @@ final class AccountSearch extends BaseRepository implements AccountSearchReposit
      */
     public function withFilterForFile(string $fileName): SelectInterface
     {
-        $fileNameLike = '%' . Filter::safeSearchString($fileName) . '%';
+        $fileNameLike = Filter::getLikePattern($fileName);
 
         return $this->query
             ->where(
@@ -425,7 +425,7 @@ final class AccountSearch extends BaseRepository implements AccountSearchReposit
      */
     public function withFilterForClient(string $clientName): SelectInterface
     {
-        $clientNameLike = '%' . Filter::safeSearchString($clientName) . '%';
+        $clientNameLike = Filter::getLikePattern($clientName);
 
         return $this->query
             ->where('Account.clientName LIKE :clientName')
@@ -441,7 +441,7 @@ final class AccountSearch extends BaseRepository implements AccountSearchReposit
      */
     public function withFilterForCategory(string $categoryName): SelectInterface
     {
-        $categoryNameLike = '%' . Filter::safeSearchString($categoryName) . '%';
+        $categoryNameLike = Filter::getLikePattern($categoryName);
 
         return $this->query
             ->where('Account.categoryName LIKE :categoryName')

@@ -144,4 +144,14 @@ class AccountSearchTokenizerTest extends UnitaryTestCase
         );
         self::assertSame('web', $out->getSearch());
     }
+
+    /**
+     * Every character of the text is looked for.
+     */
+    public function testTokenizeFromKeepsEveryCharacter(): void
+    {
+        $tokenizer = new AccountSearchTokenizer();
+
+        self::assertSame('/srv/[a] 50% {b}*$\\', $tokenizer->tokenizeFrom('/srv/[a] 50% {b}*$\\')?->getSearch());
+    }
 }

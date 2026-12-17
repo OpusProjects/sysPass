@@ -554,7 +554,7 @@ final class Account extends BaseRepository implements AccountRepository
         // view, so they are unqualified here.
         $this->accountFilterUser->buildFilterPrivate($query, '');
 
-        if (!empty($itemSearchData->getSearchString())) {
+        if ($itemSearchData->hasSearchString()) {
             // One condition, in its own parentheses. Chained with orWhere() each of them stood on its
             // own beside the private rule above, so any search listed the private accounts of others
             // whose client, category, owner or group matched it.
@@ -563,7 +563,7 @@ final class Account extends BaseRepository implements AccountRepository
                 . 'OR userName LIKE :userName OR userGroupName LIKE :userGroupName)'
             );
 
-            $search = '%' . $itemSearchData->getSearchString() . '%';
+            $search = $itemSearchData->getSearchPattern();
 
             $query->bindValues([
                                    'name' => $search,

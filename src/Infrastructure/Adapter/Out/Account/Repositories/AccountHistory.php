@@ -339,12 +339,12 @@ final class AccountHistory extends BaseRepository implements AccountHistoryRepos
         // The same rule as in the list of accounts: an old version says as much as the account does.
         $this->accountFilterUser->buildFilterPrivate($query);
 
-        if (!empty($itemSearchData->getSearchString())) {
+        if ($itemSearchData->hasSearchString()) {
             $query
                 // In one condition, so that it narrows what the rule above leaves.
                 ->where('(Account.name LIKE :name OR Client.name LIKE :clientName)');
 
-            $search = '%' . $itemSearchData->getSearchString() . '%';
+            $search = $itemSearchData->getSearchPattern();
 
             $query->bindValues([
                                    'name' => $search,

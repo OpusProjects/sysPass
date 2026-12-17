@@ -35,7 +35,6 @@ use SP\Domain\Account\Ports\AccountSearchConstants;
 use SP\Domain\Account\Ports\AccountSearchRepository;
 use SP\Application\Account\Ports\AccountSearchService;
 use SP\Domain\Account\Services\Builders\AccountSearchTokenizer;
-use SP\Domain\Common\Providers\Filter;
 use SP\Domain\Common\Services\Service;
 use SP\Domain\User\Models\UserGroup as UserGroupModel;
 use SP\Application\User\Ports\UserGroupService;
@@ -103,7 +102,7 @@ final class AccountSearch extends Service implements AccountSearchService
                 switch ($filter) {
                     case AccountSearchConstants::FILTER_USER_NAME:
                         try {
-                            $userData = $this->userService->getByLogin(Filter::safeSearchString($text));
+                            $userData = $this->userService->getByLogin($text);
                             $userId = $userData->getId() ?? 0;
                             $userGroupId = $userData->getUserGroupId() ?? 0;
                         } catch (NoSuchItemException) {
@@ -121,7 +120,7 @@ final class AccountSearch extends Service implements AccountSearchService
                     case AccountSearchConstants::FILTER_GROUP_NAME:
                         try {
                             $groupId = $this->userGroupService
-                                ->getByName(Filter::safeSearchString($text))
+                                ->getByName($text)
                                 ->getId() ?? 0;
                         } catch (NoSuchItemException) {
                             // As for the user above: an unknown group has no accounts.

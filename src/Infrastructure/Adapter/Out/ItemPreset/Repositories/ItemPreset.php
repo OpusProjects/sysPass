@@ -294,7 +294,7 @@ class ItemPreset extends BaseRepository implements ItemPresetRepository
             ->limit($itemSearchData->getLimitCount())
             ->offset($itemSearchData->getLimitStart());
 
-        if (!empty($itemSearchData->getSearchString())) {
+        if ($itemSearchData->hasSearchString()) {
             $query->where(
                 'ItemPreset.type  LIKE :type 
                 OR User.name LIKE :userName 
@@ -302,7 +302,7 @@ class ItemPreset extends BaseRepository implements ItemPresetRepository
                 OR UserGroup.name LIKE :userGroupName'
             );
 
-            $search = '%' . $itemSearchData->getSearchString() . '%';
+            $search = $itemSearchData->getSearchPattern();
 
             $query->bindValues(
                 [

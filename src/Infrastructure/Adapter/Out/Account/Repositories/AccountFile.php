@@ -196,13 +196,13 @@ final class AccountFile extends BaseRepository implements AccountFileRepository
             ->limit($itemSearchData->getLimitCount())
             ->offset($itemSearchData->getLimitStart());
 
-        if (!empty($itemSearchData->getSearchString())) {
+        if ($itemSearchData->hasSearchString()) {
             $query->where('AccountFile.name LIKE :name')
                   ->orWhere('AccountFile.type LIKE :type')
                   ->orWhere('Account.name LIKE :accountName')
                   ->orWhere('Client.name LIKE :clientName');
 
-            $search = '%' . $itemSearchData->getSearchString() . '%';
+            $search = $itemSearchData->getSearchPattern();
 
             $query->bindValues([
                                    'name' => $search,

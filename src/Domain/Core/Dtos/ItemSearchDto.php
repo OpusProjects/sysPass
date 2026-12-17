@@ -36,14 +36,10 @@ class ItemSearchDto
     private readonly int $limitCount;
 
     public function __construct(
-        private ?string       $searchString = null,
-        ?int                  $limitStart = 0,
-        ?int                  $limitCount = 0,
+        private readonly ?string $searchString = null,
+        ?int                     $limitStart = 0,
+        ?int                     $limitCount = 0,
     ) {
-        if (!empty($searchString)) {
-            $this->searchString = Filter::safeSearchString($searchString);
-        }
-
         // How far into a list to start, and how much of it to take, both come from the query
         // string — and a negative one reached the server as `LIMIT -1 OFFSET -5`, which is not
         // SQL: MariaDB answers `ERROR 1064 ... syntax error`, so the page a caller asked for came
@@ -56,6 +52,22 @@ class ItemSearchDto
     public function getSearchString(): ?string
     {
         return $this->searchString;
+    }
+
+    /**
+     * Whether there is something to look for. Not `empty()`, as "0" is a search like any other.
+     */
+    public function hasSearchString(): bool
+    {
+        return $this->searchString !== null && $this->searchString !== '';
+    }
+
+    /**
+     * The pattern that finds the text anywhere in a column
+     */
+    public function getSearchPattern(): string
+    {
+        return Filter::getLikePattern($this->searchString ?? '');
     }
 
     public function getLimitStart(): int

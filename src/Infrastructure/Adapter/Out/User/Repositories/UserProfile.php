@@ -149,8 +149,8 @@ final class UserProfile extends BaseRepository implements UserProfileRepository
             ->limit($itemSearchData->getLimitCount())
             ->offset($itemSearchData->getLimitStart());
 
-        if (!empty($itemSearchData->getSearchString())) {
-            $search = '%' . $itemSearchData->getSearchString() . '%';
+        if ($itemSearchData->hasSearchString()) {
+            $search = $itemSearchData->getSearchPattern();
 
             $query->where('name LIKE :name', ['name' => $search]);
         }

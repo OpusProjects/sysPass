@@ -175,12 +175,12 @@ final class PublicLink extends BaseRepository implements PublicLinkRepository
             ->limit($itemSearchData->getLimitCount())
             ->offset($itemSearchData->getLimitStart());
 
-        if (!empty($itemSearchData->getSearchString())) {
+        if ($itemSearchData->hasSearchString()) {
             $query->where('User.login LIKE :login')
                   ->orWhere('Account.name LIKE :accountName')
                   ->orWhere('Client.name LIKE :clientName');
 
-            $search = '%' . $itemSearchData->getSearchString() . '%';
+            $search = $itemSearchData->getSearchPattern();
 
             $query->bindValues([
                                    'login' => $search,

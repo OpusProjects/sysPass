@@ -81,7 +81,7 @@ abstract class GridBase extends HelperBase implements GridInterface
         $dataGrid->getPager()
                  ->setLimitStart($itemSearchData->getLimitStart())
                  ->setLimitCount($itemSearchData->getLimitCount())
-                 ->setFilterOn(!empty($itemSearchData->getSearchString()));
+                 ->setFilterOn($itemSearchData->hasSearchString());
 
         $dataGrid->updatePager();
 
