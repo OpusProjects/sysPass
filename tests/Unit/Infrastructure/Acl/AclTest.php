@@ -386,4 +386,23 @@ class AclTest extends UnitaryTestCase
 
         return $actions;
     }
+
+    /**
+     * The item presets are in the items page and the public links in the access one. Whoever could
+     * manage only the presets had no way to reach them, and only the links, an empty page.
+     *
+     * @throws Exception
+     */
+    public function testEachGrantOpensThePageThatHasItsList(): void
+    {
+        $presets = $this->acl(['mgmItemsPreset' => true]);
+
+        self::assertTrue($presets->checkUserAccess(AclActionsInterface::ITEMS_MANAGE));
+        self::assertFalse($presets->checkUserAccess(AclActionsInterface::ACCESS_MANAGE));
+
+        $links = $this->acl(['mgmPublicLinks' => true]);
+
+        self::assertTrue($links->checkUserAccess(AclActionsInterface::ACCESS_MANAGE));
+        self::assertFalse($links->checkUserAccess(AclActionsInterface::ITEMS_MANAGE));
+    }
 }
