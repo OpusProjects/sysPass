@@ -52,13 +52,15 @@ final class Http
             return null;
         }
 
-        $serverPort = $request->getServerPort();
-        $port = $serverPort !== 443 ? ':' . $serverPort : '';
+        // The address the installation says it has, when it is a secure one. Otherwise this host on
+        // the standard port: the one the request came in by speaks plain HTTP, and sending the
+        // browser back to it over HTTPS ended in a connection error.
+        $applicationUrl = (string)$configData->getApplicationUrl();
 
-        // Only the scheme. str_replace('http', 'https', …) rewrote every occurrence, so a host
-        // with "http" in its name — http://httpbin.example — came back as https://httpsbin.example.
-        $host = preg_replace('#^http://#i', 'https://', $request->getHttpHost()) ?? '';
+        $host = preg_match('#^https://[^/]+#i', $applicationUrl, $matches) === 1
+            ? $matches[0]
+            : preg_replace(['#^http://#i', '#:\d+$#'], ['https://', ''], $request->getHttpHost()) ?? '';
 
-        return sprintf('%s%s%s', $host, $port, $_SERVER['REQUEST_URI'] ?? '');
+        return sprintf('%s%s', $host, $_SERVER['REQUEST_URI'] ?? '');
     }
 }
