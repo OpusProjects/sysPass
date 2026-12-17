@@ -144,7 +144,7 @@ final class TrackGrid extends GridBase
                     return Address::fromBinary($value);
                 }
 
-                return '&nbsp;';
+                return '';
             }
         );
         $gridData->addDataRowSource(
@@ -159,7 +159,7 @@ final class TrackGrid extends GridBase
                     return Address::fromBinary($value);
                 }
 
-                return '&nbsp;';
+                return '';
             }
         );
         $gridData->addDataRowSource('userId');
