@@ -923,4 +923,22 @@ class RequestTest extends UnitaryTestCase
             (new Request($this->symfonyRequest, $this->cryptPKI))->getForwardedData()['host']
         );
     }
+
+    /**
+     * Only an address is taken from the headers: they hold whatever the client sends, and the
+     * event log has room for an address and no more.
+     */
+    #[TestWith(['X-Forwarded-For', '2001:db8::1', '2001:db8::1'])]
+    #[TestWith(['X-Forwarded-For', '203.0.113.7:51234, 10.0.0.1', '203.0.113.7'])]
+    #[TestWith(['X-Forwarded-For', 'aaaaaaaaaabbbbbbbbbbccccccccccddddddddddeeeeeeeeee', '192.0.2.1'])]
+    #[TestWith(['X-Forwarded-For', 'unknown, 203.0.113.7', '203.0.113.7'])]
+    #[TestWith(['Forwarded', 'for=_hidden;proto=https', '192.0.2.1'])]
+    public function testGetClientAddressIsAlwaysAnAddress(string $header, string $sent, string $expected)
+    {
+        $this->ensureGet();
+        $this->server->set('REMOTE_ADDR', '192.0.2.1');
+        $this->headers->set($header, $sent);
+
+        $this->assertSame($expected, (new Request($this->symfonyRequest, $this->cryptPKI))->getClientAddress());
+    }
 }
