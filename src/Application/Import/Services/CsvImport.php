@@ -105,6 +105,14 @@ final class CsvImport extends ImportBase implements ItemsImportService
                 continue;
             }
 
+            // Said here and for the line, or it is the database who refuses it, with no clue
+            if (!mb_check_encoding(implode('', $fields), 'UTF-8')) {
+                throw ImportException::error(
+                    __u('Encoding error'),
+                    sprintf(__('Please, check the CSV file format in line %s'), $line . ' (UTF-8)')
+                );
+            }
+
             if ($numfields !== self::NUM_FIELDS) {
                 throw ImportException::error(
                     sprintf(__('Wrong number of fields (%d)'), $numfields),
