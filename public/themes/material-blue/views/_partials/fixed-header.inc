@@ -21,7 +21,7 @@ use function SP\__;
                      alt="logo"
                      data-route="<?php echo $_e($_getvar('homeRoute')); ?>"
                      data-view="search"
-                     data-historyReset="1"/>
+                     data-history-reset="1"/>
             </span>
 
             <?php if ($_getvar('useMenu') && $_getvar('loggedIn')): ?>
@@ -44,7 +44,7 @@ use function SP\__;
 
                     <a id="notifications" class="btn-menu mdl-navigation__link"
                        data-route="notification/index"
-                       data-historyreset="1"
+                       data-history-reset="1"
                        data-view="notifications">
                         <i class="material-icons mdl-badge mdl-badge--overlap notifications-badge"
                            data-badge="0"
@@ -112,7 +112,7 @@ use function SP\__;
                 <a id="notifications-drawer"
                    class="btn-menu mdl-navigation__link"
                    data-route="notification/index"
-                   data-historyreset="1"
+                   data-history-reset="1"
                    data-view="notifications">
                     <i class="material-icons mdl-badge mdl-badge--overlap notifications-badge"
                        data-badge="0"

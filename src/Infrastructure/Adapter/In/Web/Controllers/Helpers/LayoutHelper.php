@@ -273,7 +273,7 @@ final class LayoutHelper extends HelperBase
         $actionSearch->setTitle(__('Search'));
         $actionSearch->setIcon($icons->search());
         $actionSearch->setData([
-                                   'historyReset' => 1,
+                                   'history-reset' => 1,
                                    'view' => 'search',
                                    'route' => $this->acl->getRouteFor(AclActionsInterface::ACCOUNT),
                                ]);
@@ -286,7 +286,7 @@ final class LayoutHelper extends HelperBase
             $actionNewAccount->setTitle(__('New Account'));
             $actionNewAccount->setIcon($icons->add());
             $actionNewAccount->setData([
-                                           'historyReset' => 0,
+                                           'history-reset' => 0,
                                            'view' => 'account',
                                            'route' => $this->acl->getRouteFor(AclActionsInterface::ACCOUNT_CREATE),
                                        ]);
@@ -300,7 +300,7 @@ final class LayoutHelper extends HelperBase
             $actionAccessManager->setTitle($this->acl->getInfoFor(AclActionsInterface::ACCESS_MANAGE));
             $actionAccessManager->setIcon($icons->account());
             $actionAccessManager->setData([
-                                              'historyReset' => 0,
+                                              'history-reset' => 0,
                                               'view' => 'datatabs',
                                               'route' => $this->acl->getRouteFor(AclActionsInterface::ACCESS_MANAGE),
                                           ]);
@@ -314,7 +314,7 @@ final class LayoutHelper extends HelperBase
             $actionItemManager->setTitle($this->acl->getInfoFor(AclActionsInterface::ITEMS_MANAGE));
             $actionItemManager->setIcon($icons->group());
             $actionItemManager->setData([
-                                            'historyReset' => 0,
+                                            'history-reset' => 0,
                                             'view' => 'datatabs',
                                             'route' => $this->acl->getRouteFor(AclActionsInterface::ITEMS_MANAGE),
                                         ]);
@@ -328,7 +328,7 @@ final class LayoutHelper extends HelperBase
             $actionSecurityManager->setTitle($this->acl->getInfoFor(AclActionsInterface::SECURITY_MANAGE));
             $actionSecurityManager->setIcon($icons->getIconByName('security'));
             $actionSecurityManager->setData([
-                                                'historyReset' => 0,
+                                                'history-reset' => 0,
                                                 'view' => 'datatabs',
                                                 'route' => $this->acl->getRouteFor(
                                                     AclActionsInterface::SECURITY_MANAGE
@@ -344,7 +344,7 @@ final class LayoutHelper extends HelperBase
             $actionPlugins->setTitle(__('Plugins'));
             $actionPlugins->setIcon($icons->getIconByName('extension'));
             $actionPlugins->setData([
-                                        'historyReset' => 1,
+                                        'history-reset' => 1,
                                         'view' => 'plugin',
                                         'route' => $this->acl->getRouteFor(AclActionsInterface::PLUGIN),
                                     ]);
@@ -358,7 +358,7 @@ final class LayoutHelper extends HelperBase
             $actionConfigManager->setTitle(__('Configuration'));
             $actionConfigManager->setIcon($icons->settings());
             $actionConfigManager->setData([
-                                              'historyReset' => 1,
+                                              'history-reset' => 1,
                                               'view' => 'config',
                                               'route' => $this->acl->getRouteFor(AclActionsInterface::CONFIG),
                                           ]);
