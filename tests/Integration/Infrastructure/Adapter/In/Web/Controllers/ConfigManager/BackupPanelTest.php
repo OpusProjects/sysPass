@@ -132,8 +132,8 @@ class BackupPanelTest extends IntegrationTestCase
     {
         $backupFiles = $container->get(BackupFiles::class)->withHash($this->backupHash);
 
-        touch((string)$backupFiles->getAppBackupFile());
-        touch((string)$backupFiles->getDbBackupFile());
+        touch($backupFiles->getAppBackupFile() . '.tar.gz');
+        touch($backupFiles->getDbBackupFile() . '.tar.gz');
     }
 
     /**

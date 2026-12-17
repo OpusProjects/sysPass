@@ -24,6 +24,7 @@
 
 namespace SP\Infrastructure\Adapter\In\Web\Controllers\ConfigManager;
 
+use SP\Domain\Export\Dtos\BackupType;
 use SP\Application\Application;
 use SP\Domain\Core\Bootstrap\Path;
 use SP\Domain\Core\Bootstrap\PathsContext;
@@ -49,7 +50,6 @@ use SP\Domain\Core\File\MimeType;
 use SP\Domain\Core\File\MimeTypesService;
 use SP\Application\Crypt\Services\TemporaryMasterPass;
 use SP\Domain\Export\Dtos\BackupFile as BackupFileDto;
-use SP\Domain\Export\Dtos\BackupFiles;
 use SP\Infrastructure\Log\Providers\LogInterface;
 use SP\Application\Notification\Services\MailEvent;
 use SP\Application\User\Ports\UserGroupService;
@@ -93,7 +93,6 @@ final class IndexController extends ControllerBase
         private readonly DatabaseUtil       $databaseUtil,
         private readonly ConfigService      $configService,
         private readonly AccountService     $accountService,
-        private readonly BackupFiles        $backupFiles,
         private readonly PathsContext       $pathsContext
     ) {
         parent::__construct($application, $webControllerHelper);
@@ -466,13 +465,11 @@ final class IndexController extends ControllerBase
 
         $template->assign('siteName', AppInfoInterface::APP_NAME);
 
-        $backupFiles = $this->backupFiles->withHash($this->configData->getBackupHash() ?? '');
-
         // FileHandler extends SplFileObject and opens the file on construction, so a
         // missing backup/export file throws a RuntimeException — build inside the try.
         try {
-            $backupAppFile = new FileHandler((string)$backupFiles->getAppBackupFile());
-            $backupDbFile = new FileHandler((string)$backupFiles->getDbBackupFile());
+            $backupAppFile = $this->existingBackup(BackupType::app);
+            $backupDbFile = $this->existingBackup(BackupType::db);
             $backupAppFile->checkFileExists();
             $backupDbFile->checkFileExists();
 
@@ -510,6 +507,19 @@ final class IndexController extends ControllerBase
         }
 
         return new DataTab(__('Backup'), $template);
+    }
+
+    /**
+     * An archive of the last backup
+     *
+     * @throws FileException
+     */
+    private function existingBackup(BackupType $backupType): FileHandler
+    {
+        return new FileHandler(
+            BackupFileDto::existing($backupType, $this->configData->getBackupHash(), $this->pathsContext[Path::BACKUP])
+            ?? throw new FileException(__u('No backup available'))
+        );
     }
 
     /**

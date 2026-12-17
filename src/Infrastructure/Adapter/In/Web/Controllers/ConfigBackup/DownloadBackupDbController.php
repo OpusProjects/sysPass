@@ -74,27 +74,21 @@ final class DownloadBackupDbController extends SimpleControllerBase
             return ActionResponse::warning(__('Ey, this is a DEMO!!'));
         }
 
-        $backupHash = $this->configData->getBackupHash();
-        if ($backupHash === null) {
-            return ActionResponse::error(__u('No backup available'));
-        }
-
-        $filePath = new BackupFile(
+        $filePath = BackupFile::existing(
             BackupType::db,
-            $backupHash,
-            $this->pathsContext[Path::BACKUP],
-            'gz'
+            $this->configData->getBackupHash(),
+            $this->pathsContext[Path::BACKUP]
         );
 
         // A hash with no file behind it — the backup was removed, or failed after recording it —
         // used to reach FileHandler and come back as a 500 naming the server's backup path.
-        if (!is_file((string)$filePath)) {
+        if ($filePath === null) {
             return ActionResponse::error(__u('No backup available'));
         }
 
         Session::close();
 
-        $file = new FileHandler((string)$filePath);
+        $file = new FileHandler($filePath);
 
         $this->eventDispatcher->notify(new Event(
             'download.backupDbFile',

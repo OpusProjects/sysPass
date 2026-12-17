@@ -55,20 +55,43 @@ final class BackupFile extends Dto
     }
 
     /**
+     * What an archive is called after the hash, and what it was before
+     *
+     * The archive handler adds `.tar.gz` to the name it is given, which already has an extension.
+     */
+    private const EXTENSIONS = ['sql.tar.gz', 'tar.tar.gz', 'xml.tar.gz', 'tar.gz', 'gz'];
+
+    /**
+     * The archive currently on disk for the given hash, or null when there is none
+     */
+    public static function existing(BackupType $backupType, ?string $hash, string $path): ?string
+    {
+        return self::find($backupType, $hash, $path, self::EXTENSIONS);
+    }
+
+    /**
      * The export currently on disk for the given hash, or null when there is none
      *
-     * The web archives its export to `.gz` once it has verified it; the API leaves the `.xml` it
-     * wrote. Both record the same hash, so a download that looked only for the archive answered
-     * "no export" after an API export — and a missing file was a 500 naming the server's path.
+     * The web archives its export once it has verified it; the API leaves the `.xml` it wrote.
+     * Both record the same hash, so a download that looked only for the archive answered "no
+     * export" after an API export — and a missing file was a 500 naming the server's path.
      */
     public static function existingExport(?string $hash, string $path): ?string
+    {
+        return self::find(BackupType::export, $hash, $path, [...self::EXTENSIONS, 'xml']);
+    }
+
+    /**
+     * @param string[] $extensions
+     */
+    private static function find(BackupType $backupType, ?string $hash, string $path, array $extensions): ?string
     {
         if ($hash === null || $hash === '') {
             return null;
         }
 
-        foreach (['gz', 'xml'] as $extension) {
-            $file = (string)new self(BackupType::export, $hash, $path, $extension);
+        foreach ($extensions as $extension) {
+            $file = (string)new self($backupType, $hash, $path, $extension);
 
             if (is_file($file)) {
                 return $file;
