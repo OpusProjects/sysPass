@@ -101,12 +101,10 @@ class NotificationGridTest extends IntegrationTestCase
     {
         $grid = $this->whenBuildingTheGrid();
 
-        foreach ([AclActionsInterface::NOTIFICATION_CHECK, AclActionsInterface::NOTIFICATION_DELETE] as $actionId) {
-            $action = $this->findAction($grid, $actionId);
+        $action = $this->findAction($grid, AclActionsInterface::NOTIFICATION_CHECK);
 
-            self::assertNotNull($action, 'a user can still act on their own notifications');
-            self::assertContains('sticky', $this->filterFieldsOf($action));
-        }
+        self::assertNotNull($action, 'a user can still act on their own notifications');
+        self::assertContains('sticky', $this->filterFieldsOf($action));
     }
 
     /**
@@ -134,8 +132,7 @@ class NotificationGridTest extends IntegrationTestCase
     }
 
     /**
-     * The bulk delete lives in the listing's own menu rather than on a row, and is narrowed the
-     * same way for a plain user.
+     * The bulk delete lives in the listing's own menu rather than on a row.
      *
      * @throws ContainerExceptionInterface
      * @throws Exception
@@ -144,13 +141,29 @@ class NotificationGridTest extends IntegrationTestCase
     #[Test]
     public function theBulkDeleteIsInTheListingMenu()
     {
-        $grid = $this->whenBuildingTheGrid();
+        $this->isAdminApp = true;
 
-        $menu = $grid->getDataActionsMenu();
+        $menu = $this->whenBuildingTheGrid()->getDataActionsMenu();
 
         self::assertNotEmpty($menu);
         self::assertTrue($menu[0]->isSelection(), 'a bulk action works on the rows that were ticked');
-        self::assertContains('sticky', $this->filterFieldsOf($menu[0]));
+    }
+
+    /**
+     * Only an administrator may delete them. The buttons were shown to everybody, and answered that
+     * they did not have permission.
+     *
+     * @throws ContainerExceptionInterface
+     * @throws Exception
+     * @throws NotFoundExceptionInterface
+     */
+    #[Test]
+    public function aPlainUserIsNotOfferedToDelete(): void
+    {
+        $grid = $this->whenBuildingTheGrid();
+
+        self::assertNull($this->findAction($grid, AclActionsInterface::NOTIFICATION_DELETE));
+        self::assertEmpty($grid->getDataActionsMenu());
     }
 
     /**
