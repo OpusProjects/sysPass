@@ -64,8 +64,8 @@ interface ConfigDataInterface extends JsonSerializable, IteratorAggregate
     public const SYSLOG_REMOTE_ENABLED         = 'syslogRemoteEnabled';
     public const SYSLOG_SERVER                 = 'syslogServer';
     public const SYSLOG_PORT                   = 'syslogPort';
-    public const BACKUP_HASH                   = 'backup_hash';
-    public const EXPORT_HASH                   = 'export_hash';
+    public const BACKUP_HASH                   = 'backupHash';
+    public const EXPORT_HASH                   = 'exportHash';
     public const LDAP_BIND_USER                = 'ldapBindUser';
     public const ACCOUNT_COUNT                 = 'accountCount';
     public const ACCOUNT_LINK                  = 'accountLink';

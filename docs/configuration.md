@@ -104,7 +104,7 @@ names are the element names inside `config.xml`, which is what you would grep fo
 | Logging | `logEnabled`, `logEvents`, `syslogEnabled`, `syslogRemoteEnabled`, `syslogServer`, `syslogPort` |
 | Wiki | `wikiEnabled`, `wikiFilter`, `wikiPageurl`, `wikiSearchurl`, `dokuwikiEnabled`, `dokuwikiUrl`, `dokuwikiUrlBase`, `dokuwikiUser`, `dokuwikiPass`, `dokuwikiNamespace` |
 | Proxy | `proxyEnabled`, `proxyServer`, `proxyPort`, `proxyUser`, `proxyPass` |
-| Internal | `installed`, `configVersion`, `databaseVersion`, `appVersion`, `configDate`, `configHash`, `configSaver`, `upgradeKey`, `backup_hash`, `export_hash`, `checkUpdates`, `checkNotices`, `debug` |
+| Internal | `installed`, `configVersion`, `databaseVersion`, `appVersion`, `configDate`, `configHash`, `configSaver`, `upgradeKey`, `backupHash`, `exportHash`, `checkUpdates`, `checkNotices`, `debug` |
 
 ---
 

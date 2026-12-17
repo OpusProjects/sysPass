@@ -672,6 +672,9 @@ class ConfigFileTest extends UnitaryTestCase
                     ConfigDataInterface::DEMO_ENABLED => '',
                     ConfigDataInterface::MAINTENANCE => '',
                     ConfigDataInterface::SESSION_TIMEOUT => '',
+                    ConfigDataInterface::MAIL_RECIPIENTS => '',
+                    ConfigDataInterface::BACKUP_HASH => 'a-backup',
+                    ConfigDataInterface::EXPORT_HASH => 'an-export',
                     ConfigDataInterface::CONFIG_HASH => 'a-hash',
                 ]
             );
@@ -685,6 +688,10 @@ class ConfigFileTest extends UnitaryTestCase
         self::assertFalse($configData->isDemoEnabled());
         self::assertFalse($configData->isMaintenance());
         self::assertSame(0, $configData->getSessionTimeout());
+        self::assertSame([], $configData->getMailRecipients());
+        // The last backup and export are still known once the cache is gone.
+        self::assertSame('a-backup', $configData->getBackupHash());
+        self::assertSame('an-export', $configData->getExportHash());
     }
 
 }
