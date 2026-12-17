@@ -25,6 +25,7 @@ declare(strict_types=1);
 
 namespace SP\Tests\Unit\Domain\Account\Services\Builders;
 
+use SP\Domain\Account\Ports\AccountSearchConstants;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
 use SP\Domain\Account\Services\Builders\AccountSearchTokenizer;
@@ -112,5 +113,35 @@ class AccountSearchTokenizerTest extends UnitaryTestCase
         $out = $tokenizer->tokenizeFrom('');
 
         $this->assertNull($out);
+    }
+
+    /**
+     * Text that only looks like a filter is text. Taking it out left the search with nothing to
+     * look for, and it answered with every account.
+     */
+    public function testTokenizeFromKeepsTextThatIsNotAFilter(): void
+    {
+        $tokenizer = new AccountSearchTokenizer();
+
+        self::assertSame('srv:web', $tokenizer->tokenizeFrom('srv:web')?->getSearch());
+        self::assertSame('10.0.0.1:8080', $tokenizer->tokenizeFrom('10.0.0.1:8080')?->getSearch());
+        self::assertSame('is:broken', $tokenizer->tokenizeFrom('is:broken')?->getSearch());
+    }
+
+    /**
+     * Single quotes work like double ones, and "0" is a value.
+     */
+    public function testTokenizeFromReadsQuotedAndZeroValues(): void
+    {
+        $tokenizer = new AccountSearchTokenizer();
+
+        $out = $tokenizer->tokenizeFrom("client:'My Company' category:0 web");
+
+        self::assertNotNull($out);
+        self::assertSame(
+            [AccountSearchConstants::FILTER_CLIENT_NAME => 'My Company', AccountSearchConstants::FILTER_CATEGORY_NAME => '0'],
+            $out->getItems()
+        );
+        self::assertSame('web', $out->getSearch());
     }
 }

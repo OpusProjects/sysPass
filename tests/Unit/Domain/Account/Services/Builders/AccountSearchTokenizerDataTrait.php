@@ -90,7 +90,7 @@ trait AccountSearchTokenizerDataTrait
 
         return [
             ...array_map(static fn($value) => [$value, [$value]], $conditions),
-            [implode(' ', $conditions), array_slice($conditions, -2)],
+            [implode(' ', $conditions), $conditions],
         ];
     }
 
