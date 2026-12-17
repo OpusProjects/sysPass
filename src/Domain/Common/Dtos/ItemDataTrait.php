@@ -42,12 +42,14 @@ trait ItemDataTrait
      * the input as `Item[]` claimed the guarantee this method exists to provide, which is why
      * PHPStan 2.2.12 began reporting the `instanceof` as always true.
      *
+     * @template T of Item
      * @param mixed[] $items
+     * @param class-string<T> $class The class of the items to keep
      *
-     * @return Item[]
+     * @return T[]
      */
-    private static function buildFromItemData(array $items): array
+    private static function buildFromItemData(array $items, string $class = Item::class): array
     {
-        return array_filter($items, static fn(mixed $value): bool => $value instanceof Item);
+        return array_filter($items, static fn(mixed $value): bool => $value instanceof $class);
     }
 }

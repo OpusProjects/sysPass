@@ -25,7 +25,7 @@ declare(strict_types=1);
 
 namespace SP\Application\Account\Ports;
 
-use SP\Domain\Common\Models\Item;
+use SP\Domain\Account\Models\AccountPermissionItem;
 use SP\Domain\Core\Exceptions\ConstraintException;
 use SP\Domain\Core\Exceptions\QueryException;
 use SP\Domain\Core\Exceptions\SPException;
@@ -38,7 +38,7 @@ interface AccountToUserGroupService
     /**
      * @param int $id
      *
-     * @return Item[]
+     * @return AccountPermissionItem[]
      * @throws ConstraintException
      * @throws QueryException
      * @throws SPException

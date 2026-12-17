@@ -26,6 +26,7 @@ declare(strict_types=1);
 
 namespace SP\Tests\Support\Generators;
 
+use SP\Domain\Account\Models\AccountPermissionItem;
 use SP\Domain\Account\Dtos\AccountCreateDto;
 use SP\Domain\Account\Dtos\AccountEnrichedDto;
 use SP\Domain\Account\Dtos\AccountHistoryDto;
@@ -44,10 +45,10 @@ final class AccountDataGenerator extends DataGenerator
     public function buildAccountEnrichedDto(): AccountEnrichedDto
     {
         $out = new AccountEnrichedDto($this->buildAccountDataView());
-        $out = $out->withUsers($this->buildItemData());
+        $out = $out->withUsers($this->buildPermissionItems());
         $out = $out->withTags($this->buildItemData());
 
-        return $out->withUserGroups($this->buildItemData());
+        return $out->withUserGroups($this->buildPermissionItems());
     }
 
     public function buildAccountDataView(): AccountView
@@ -93,6 +94,25 @@ final class AccountDataGenerator extends DataGenerator
             'pass' => $this->faker->sha1(),
             'key' => $this->faker->sha1(),
         ];
+    }
+
+    /**
+     * The users or groups that an account is shared with.
+     *
+     * @return AccountPermissionItem[]
+     */
+    public function buildPermissionItems(): array
+    {
+        return array_map(
+            fn() => new AccountPermissionItem(
+                [
+                    'id' => $this->faker->randomNumber(3),
+                    'name' => $this->faker->colorName(),
+                    'isEdit' => $this->faker->numberBetween(0, 1)
+                ]
+            ),
+            range(0, 9)
+        );
     }
 
     /**

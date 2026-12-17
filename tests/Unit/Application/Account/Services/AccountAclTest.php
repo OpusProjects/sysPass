@@ -26,6 +26,7 @@ declare(strict_types=1);
 
 namespace SP\Tests\Unit\Application\Account\Services;
 
+use SP\Domain\Account\Models\AccountPermissionItem;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
@@ -35,7 +36,6 @@ use SP\Infrastructure\Acl\Acl;
 use SP\Domain\Account\Adapters\AccountPermission;
 use SP\Domain\Account\Dtos\AccountAclDto;
 use SP\Application\Account\Services\AccountAcl;
-use SP\Domain\Common\Models\Item;
 use SP\Domain\Core\Acl\AclActionsInterface;
 use SP\Domain\Core\Acl\ActionsInterface;
 use SP\Domain\Core\Exceptions\ConstraintException;
@@ -85,8 +85,8 @@ class AccountAclTest extends UnitaryTestCase
                 'isPrivateGroup' => 0,
                 'otherUserGroupEdit' => 0,
                 'otherUserEdit' => 0,
-                'users' => [new Item(['id' => 3, 'isEdit' => 1])],
-                'groups' => [new Item(['id' => 2, 'isEdit' => 1])],
+                'users' => [new AccountPermissionItem(['id' => 3, 'isEdit' => 1])],
+                'groups' => [new AccountPermissionItem(['id' => 2, 'isEdit' => 1])],
 
             ],
             2 => [
@@ -98,8 +98,8 @@ class AccountAclTest extends UnitaryTestCase
                 'otherUserEdit' => 0,
                 'users' => [],
                 'groups' => [
-                    new Item(['id' => 2, 'isEdit' => 1]),
-                    new Item(['id' => 3, 'isEdit' => 1]),
+                    new AccountPermissionItem(['id' => 2, 'isEdit' => 1]),
+                    new AccountPermissionItem(['id' => 3, 'isEdit' => 1]),
                 ],
             ],
             3 => [
@@ -816,5 +816,36 @@ class AccountAclTest extends UnitaryTestCase
                                                          [3, [new UserToUserGroup(['userGroupId' => 2])]],
                                                          [4, []],
                                                      ]);
+    }
+
+    /**
+     * Shared only to be viewed it cannot be edited, and with two groups the best right counts,
+     * whichever comes first.
+     *
+     * @throws ConstraintException
+     * @throws QueryException
+     */
+    #[Test]
+    public function theRightToEditIsTheOneOfTheShares(): void
+    {
+        $this->config->getConfigData()->setAccountFullGroupAccess(true);
+        $this->userToUserGroupService = $this->createStub(UserToUserGroupService::class);
+        $this->userToUserGroupService
+            ->method('getGroupsForUser')
+            ->willReturn([new UserToUserGroup(['userId' => 5, 'userGroupId' => 6])]);
+        $this->context->setUserData(UserDto::fromArray(['id' => 5, 'userGroupId' => 4]));
+
+        $view = new AccountPermissionItem(['id' => 4, 'isEdit' => 0]);
+        $edit = new AccountPermissionItem(['id' => 6, 'isEdit' => 1]);
+
+        foreach ([[[$view], false], [[$view, $edit], true], [[$edit, $view], true]] as [$groups, $mayEdit]) {
+            $permission = $this->buildAccountAcl()->getAcl(
+                AclActionsInterface::ACCOUNT_EDIT,
+                new AccountAclDto(1, 1, [], 1, $groups, time())
+            );
+
+            self::assertTrue($permission->isResultView());
+            self::assertSame($mayEdit, $permission->isResultEdit());
+        }
     }
 }

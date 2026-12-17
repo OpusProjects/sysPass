@@ -26,6 +26,7 @@ declare(strict_types=1);
 
 namespace SP\Tests\Unit\Infrastructure\Adapter\In\Web\Controllers\Helpers\Account;
 
+use SP\Domain\Account\Models\AccountPermissionItem;
 use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\MockObject\Exception;
@@ -92,7 +93,7 @@ class AccountSearchDataTest extends UnitaryTestCase
         $this->accountCacheService
             ->expects(exactly($numResults))
             ->method('getCacheForAccount')
-            ->willReturn(new AccountCacheDto(100, [new Item(['id' => 200])], [new Item(['id' => 300])]));
+            ->willReturn(new AccountCacheDto(100, [new AccountPermissionItem(['id' => 200])], [new AccountPermissionItem(['id' => 300])]));
 
         $invokedCount = new InvokedCount($numResults);
         $this->accountAclService
@@ -103,8 +104,8 @@ class AccountSearchDataTest extends UnitaryTestCase
                 self::callback(static function (AccountAclDto $current) use ($accountSearchView, $invokedCount) {
                     return $current->getAccountId() ===
                            $accountSearchView[$invokedCount->numberOfInvocations() - 1]->getId()
-                           && $current->getUsersId() == [new Item(['id' => 200])]
-                           && $current->getUserGroupsId() == [new Item(['id' => 300])];
+                           && $current->getUsersId() == [new AccountPermissionItem(['id' => 200])]
+                           && $current->getUserGroupsId() == [new AccountPermissionItem(['id' => 300])];
                 })
             );
 
