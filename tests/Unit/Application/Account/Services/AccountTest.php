@@ -26,6 +26,7 @@ declare(strict_types=1);
 
 namespace SP\Tests\Unit\Application\Account\Services;
 
+use SP\Domain\Account\Dtos\AccountCreateDto;
 use PHPUnit\Framework\Attributes\TestWith;
 use SP\Domain\Account\Ports\PublicLinkRepository;
 use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
@@ -2360,5 +2361,25 @@ class AccountTest extends UnitaryTestCase
             ->willReturn(new QueryResult(null, 1));
 
         $this->account->editPassword(1, $accountUpdateDto);
+    }
+
+    /**
+     * The form asks for no password when the account is linked to another, and sends none. Creating
+     * it failed.
+     *
+     * @throws ServiceException
+     */
+    public function testCreateALinkedAccountWithoutAPassword(): void
+    {
+        $accountCreateDto = AccountCreateDto::fromArray(
+            ['name' => 'linked', 'clientId' => 1, 'categoryId' => 1, 'parentId' => 5]
+        );
+
+        $this->accountCryptService->expects(self::once())->method('getPasswordEncrypted')
+                                  ->with('')
+                                  ->willReturn(new EncryptedPassword('pass', 'key'));
+        $this->accountRepository->expects(self::once())->method('create')->willReturn(new QueryResult(null, 0, 7));
+
+        self::assertSame(7, $this->account->create($accountCreateDto));
     }
 }
