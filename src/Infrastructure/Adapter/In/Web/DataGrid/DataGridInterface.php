@@ -137,5 +137,5 @@ interface DataGridInterface
     /**
      * Update the paginator data
      */
-    public function updatePager(): DataGridInterface;
+    public function updatePager(): static;
 }

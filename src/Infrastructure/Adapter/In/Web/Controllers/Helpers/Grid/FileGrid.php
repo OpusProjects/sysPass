@@ -31,7 +31,6 @@ use SP\Infrastructure\Adapter\In\Web\DataGrid\Action\DataGridAction;
 use SP\Infrastructure\Adapter\In\Web\DataGrid\Action\DataGridActionSearch;
 use SP\Infrastructure\Adapter\In\Web\DataGrid\Action\DataGridActionType;
 use SP\Infrastructure\Adapter\In\Web\DataGrid\DataGridData;
-use SP\Infrastructure\Adapter\In\Web\DataGrid\DataGridInterface;
 use SP\Infrastructure\Adapter\In\Web\DataGrid\DataGridTab;
 use SP\Infrastructure\Adapter\In\Web\DataGrid\Layout\DataGridHeader;
 use SP\Domain\Common\Dtos\QueryResult;
@@ -56,10 +55,10 @@ final class FileGrid extends GridBase
     /**
      * @param QueryResult<FileModel> $queryResult
      *
-     * @return DataGridInterface
+     * @return DataGridTab
      * @throws SPException
      */
-    public function getGrid(QueryResult $queryResult): DataGridInterface
+    public function getGrid(QueryResult $queryResult): DataGridTab
     {
         $this->queryResult = $queryResult;
 
@@ -90,7 +89,7 @@ final class FileGrid extends GridBase
     /**
      * @throws SPException
      */
-    protected function getGridLayout(): DataGridInterface
+    protected function getGridLayout(): DataGridTab
     {
         // Grid
         $gridTab = new DataGridTab($this->theme);

@@ -313,7 +313,7 @@ abstract class DataGridBase implements DataGridInterface
     /**
      * Update the paginator data
      */
-    public function updatePager(): DataGridInterface
+    public function updatePager(): static
     {
         if ($this->pager instanceof DataGridPagerInterface) {
             $this->pager->setTotalRows($this->data->getDataCount());
