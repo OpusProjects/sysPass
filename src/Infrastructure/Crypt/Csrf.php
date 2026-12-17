@@ -68,12 +68,19 @@ final readonly class Csrf implements CsrfHandler
         'login/logout',
         'userpassreset/index',
         'userpassreset/reset',
+        'account/copy',
+        'account/delete',
+        'account/edit',
+        'account/editpass',
+        'account/view',
         'account/viewlink',
         'accountfile/download',
         'accountfile/view',
         'configbackup/downloadbackupapp',
         'configbackup/downloadbackupdb',
         'configbackup/downloadexport',
+        'configgeneral/downloadconfigbackup',
+        'configgeneral/downloadlog',
     ];
 
     /**

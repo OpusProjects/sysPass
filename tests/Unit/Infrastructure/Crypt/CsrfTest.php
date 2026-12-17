@@ -92,6 +92,10 @@ class CsrfTest extends UnitaryTestCase
             'an application backup' => ['configBackup/downloadBackupApp'],
             'a database backup' => ['configBackup/downloadBackupDb'],
             'an export' => ['configBackup/downloadExport'],
+            'the account of a request, from an email' => ['account/view/5'],
+            'the link an account shows' => ['account/edit/5'],
+            'the configuration' => ['configGeneral/downloadConfigBackup/json'],
+            'the log' => ['configGeneral/downloadLog'],
         ];
     }
 
