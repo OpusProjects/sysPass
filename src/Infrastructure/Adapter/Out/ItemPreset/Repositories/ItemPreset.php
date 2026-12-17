@@ -57,13 +57,7 @@ class ItemPreset extends BaseRepository implements ItemPresetRepository
             ->newInsert()
             ->into(ItemPresetModel::TABLE)
             ->cols($itemPreset->toArray(null, ['id', 'hash', 'score', 'userName', 'userProfileName', 'userGroupName']))
-            ->col('hash', sha1(
-                ($itemPreset->getType() ?? '')
-                . (int)$itemPreset->getUserId()
-                . (int)$itemPreset->getUserGroupId()
-                . (int)$itemPreset->getUserProfileId()
-                . (int)$itemPreset->getPriority()
-            ));
+            ->col('hash', self::getHash($itemPreset));
 
         $queryData = QueryData::build($query)->setOnErrorMessage(__u('Error while creating the permission'));
 
@@ -82,13 +76,7 @@ class ItemPreset extends BaseRepository implements ItemPresetRepository
             ->newUpdate()
             ->table(ItemPresetModel::TABLE)
             ->cols($itemPreset->toArray(null, ['id', 'hash', 'score', 'userName', 'userProfileName', 'userGroupName']))
-            ->col('hash', sha1(
-                ($itemPreset->getType() ?? '')
-                . (int)$itemPreset->getUserId()
-                . (int)$itemPreset->getUserGroupId()
-                . (int)$itemPreset->getUserProfileId()
-                . (int)$itemPreset->getPriority()
-            ))
+            ->col('hash', self::getHash($itemPreset))
             ->where('id = :id')
             ->limit(1)
             ->bindValues(
@@ -316,5 +304,29 @@ class ItemPreset extends BaseRepository implements ItemPresetRepository
         $queryData = QueryData::build($query)->setMapClassName(ItemPresetModel::class);
 
         return $this->db->runQuery($queryData, true);
+    }
+
+    /**
+     * What makes a preset the same as another: what it is for, who it is for and its priority.
+     *
+     * The parts are kept apart. Without it, the profile 1 with priority 10 and the profile 11 with
+     * priority 0 were the same one, and the second was refused as a duplicate.
+     *
+     * schemas/40026121704.sql does the same for the ones that were already there.
+     */
+    private static function getHash(ItemPresetModel $itemPreset): string
+    {
+        return sha1(
+            implode(
+                '|',
+                [
+                    $itemPreset->getType() ?? '',
+                    (int)$itemPreset->getUserId(),
+                    (int)$itemPreset->getUserGroupId(),
+                    (int)$itemPreset->getUserProfileId(),
+                    (int)$itemPreset->getPriority(),
+                ]
+            )
+        );
     }
 }

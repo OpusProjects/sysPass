@@ -77,7 +77,7 @@ error rather than a silent no-op.
 
 ## The migrations
 
-Seven database migrations ship today, plus one that rewrites configuration rather than rows.
+Eight database migrations ship today, plus one that rewrites configuration rather than rows.
 
 | Version | Handler | What it does |
 |---|---|---|
@@ -89,6 +89,7 @@ Seven database migrations ship today, plus one that rewrites configuration rathe
 | `400.26121701` | `UpgradeDatabase` → `schemas/40026121701.sql` | Stores every character, and whole logins in the event log |
 | `400.26121702` | `UpgradeDatabase` → `schemas/40026121702.sql` | Deletes the values of a custom field along with it |
 | `400.26121703` | `UpgradeDatabase` → `schemas/40026121703.sql` | Deletes the public links left by deleted accounts |
+| `400.26121704` | `UpgradeDatabase` → `schemas/40026121704.sql` | Tells apart the item presets that were taken for duplicates |
 
 The pair at `400.24240101` exist because escaping moved from input to output. Text used to be run
 through `htmlspecialchars()` on the way in, so a category typed as `Q&A <b>notes</b>` was *stored*

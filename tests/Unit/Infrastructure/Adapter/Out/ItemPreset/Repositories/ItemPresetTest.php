@@ -448,5 +448,29 @@ class ItemPresetTest extends UnitaryTestCase
         );
     }
 
+    /**
+     * The profile 1 with priority 10 and the profile 11 with priority 0 are not the same preset.
+     *
+     * @throws ConstraintException
+     * @throws QueryException
+     */
+    public function testDifferentPresetsAreNotTakenForTheSame()
+    {
+        $hashes = [];
 
+        $this->database
+            ->method('runQuery')
+            ->willReturnCallback(static function (QueryData $data) use (&$hashes) {
+                $hashes[] = $data->getQuery()->getBindValues()['hash'];
+
+                return new QueryResult([]);
+            });
+
+        $this->itemPreset->create(new ItemPresetModel(['type' => 'a', 'userProfileId' => 1, 'priority' => 10]));
+        $this->itemPreset->create(new ItemPresetModel(['type' => 'a', 'userProfileId' => 11, 'priority' => 0]));
+
+        $this->assertNotSame($hashes[0], $hashes[1]);
+        // As the upgrade writes it
+        $this->assertSame(sha1('a|0|0|1|10'), $hashes[0]);
+    }
 }
