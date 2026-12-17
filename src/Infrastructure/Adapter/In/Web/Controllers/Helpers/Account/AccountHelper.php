@@ -249,7 +249,7 @@ final class AccountHelper extends AccountHelperBase
         $this->view->assign(
             'accountPassDateChange',
             $accountData->getPassDateChange() > 0
-                ? gmdate('Y-m-d', $accountData->getPassDateChange())
+                ? date('Y-m-d', $accountData->getPassDateChange())
                 : 0
         );
         $this->view->assign('linkedAccounts', $this->accountService->getLinked($this->accountId));
