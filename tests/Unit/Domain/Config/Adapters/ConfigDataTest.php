@@ -52,4 +52,18 @@ class ConfigDataTest extends TestCase
         self::assertFalse($configData->isLdapDatabaseEnabled());
         self::assertIsBool($configData->getAttributes()[ConfigDataInterface::LDAP_DATABASE_ENABLED]);
     }
+
+    /**
+     * The form sends nothing for a list with nothing selected, and an empty list is what that is.
+     * Kept as null, it broke the sign-in and the settings page the next time they read it.
+     */
+    public function testNoLdapFilterAttributesIsAnEmptyList(): void
+    {
+        $configData = new ConfigData();
+        $configData->setLdapFilterUserAttributes(null);
+        $configData->setLdapFilterGroupAttributes(null);
+
+        self::assertSame([], $configData->getLdapFilterUserAttributes());
+        self::assertSame([], $configData->getLdapFilterGroupAttributes());
+    }
 }
