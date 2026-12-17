@@ -39,6 +39,8 @@ use ValueError;
  */
 final class Util
 {
+    private const UNLIMITED_DOWNLOAD_CHUNK = 32 * 1024 ** 2;
+
     /**
      * Get PHP's maximum upload size.
      */
@@ -81,8 +83,9 @@ final class Util
     {
         $memoryLimit = ini_get('memory_limit');
 
+        // No limit. Any amount would do, and one kilobyte made a download crawl
         if ($memoryLimit < 0) {
-            return 1024;
+            return self::UNLIMITED_DOWNLOAD_CHUNK;
         }
 
         return (int)(self::convertShortUnit(ini_get('memory_limit')) / FileHandler::CHUNK_FACTOR);

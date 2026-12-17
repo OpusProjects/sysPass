@@ -128,6 +128,22 @@ class UtilTest extends UnitaryTestCase
     }
 
     /**
+     * With no memory limit there is nothing to derive the chunk from. It was one kilobyte, so a
+     * download went out a few hundred bytes at a time.
+     */
+    #[Test]
+    public function testGetMaxDownloadChunkIsNotTinyWithoutAMemoryLimit(): void
+    {
+        $original = ini_set('memory_limit', '-1');
+
+        try {
+            $this->assertGreaterThanOrEqual(1024 ** 2, Util::getMaxDownloadChunk());
+        } finally {
+            ini_set('memory_limit', $original);
+        }
+    }
+
+    /**
      * mapScalarParameters() reads each reflected parameter's declared type and casts the raw value
      * handed in (always a scalar coming off a route or an API request) to match it. The int and
      * bool arms are already exercised elsewhere in this class's use — this pins the three that are
