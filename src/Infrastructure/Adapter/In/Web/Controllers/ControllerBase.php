@@ -191,7 +191,7 @@ abstract class ControllerBase
         if ($this->session->getAuthCompleted() === $requireAuthCompleted
             && $this->configData->isAuthBasicEnabled()
             && $this->browser->checkServerAuthUser($this->userDto->login) === false
-            && $this->browser->checkServerAuthUser($this->userDto->ssoLogin) === false
+            && $this->browser->checkServerAuthUser($this->userDto->ssoLogin ?? '') === false
         ) {
             throw new AuthException('Invalid browser auth');
         }
