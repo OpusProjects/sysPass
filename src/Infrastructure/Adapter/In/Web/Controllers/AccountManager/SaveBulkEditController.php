@@ -109,11 +109,12 @@ final class SaveBulkEditController extends ControllerBase
             )
         );
 
+        $this->accountService->updateBulk($accountBulkDto);
+
+        // Only once the edit is saved: a refused edit must not cost the accounts their history.
         if ($this->request->analyzeBool('delete_history', false)) {
             $this->accountHistoryService->deleteByAccountIdBatch($itemsId);
         }
-
-        $this->accountService->updateBulk($accountBulkDto);
 
         $this->eventDispatcher->notify(new Event('edit.account.bulk', $this, EventMessage::build(__u('Accounts updated'))));
 

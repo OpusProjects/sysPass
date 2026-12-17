@@ -27,6 +27,7 @@ declare(strict_types=1);
 
 namespace SP\Tests\Unit\Infrastructure\Adapter\In\Web\Controllers\AccountManager;
 
+use SP\Domain\Core\Exceptions\NoSuchItemException;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\MockObject\Exception;
@@ -186,5 +187,44 @@ class RefusalsTest extends WebControllerTestCase
             $acl,
             $theme
         );
+    }
+
+    /**
+     * An edit that is refused half way must not have deleted the history of the accounts first.
+     *
+     * @throws Exception
+     */
+    #[Test]
+    public function aFailedBulkEditKeepsTheHistory(): void
+    {
+        $request = $this->createStub(RequestService::class);
+        $request->method('analyzeString')->willReturnCallback(
+            static fn(string $name) => $name === 'itemsId' ? '1,2' : null
+        );
+        $request->method('analyzeBool')->willReturnCallback(static fn(string $name) => $name === 'delete_history');
+
+        $accountService = $this->createStub(AccountService::class);
+        $accountService->method('updateBulk')->willThrowException(new NoSuchItemException('gone'));
+
+        $accountHistoryService = $this->createMock(AccountHistoryService::class);
+        $accountHistoryService->expects(self::never())->method('deleteByAccountIdBatch');
+
+        $accountPresetService = $this->createStub(AccountPresetService::class);
+        $accountPresetService->method('checkPasswordExpiry')->willReturnArgument(0);
+
+        $acl = $this->createStub(AclInterface::class);
+        $acl->method('checkUserAccess')->willReturn(true);
+
+        $application = $this->applicationForASignedInUser();
+
+        $this->expectException(NoSuchItemException::class);
+
+        (new SaveBulkEditController(
+            $application,
+            $this->webControllerHelper($acl, $application, 'accountManager', 'saveBulkEdit', $request),
+            $accountService,
+            $accountHistoryService,
+            $accountPresetService
+        ))->saveBulkEditAction();
     }
 }
