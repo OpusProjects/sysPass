@@ -3,6 +3,7 @@ declare(strict_types=1);
 
 namespace SP\Tests\Unit\Infrastructure\Adapter\In\Web\Forms;
 
+use PHPUnit\Framework\Attributes\TestWith;
 use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\MockObject\MockObject;
@@ -378,5 +379,31 @@ final class AccountFormTest extends UnitaryTestCase
         $this->assertSame([21], $accountDto->userGroupsEdit);
         $this->assertSame([31], $accountDto->tags);
         $this->assertSame([], $accountDto->usersEdit);
+    }
+
+    /**
+     * The script sends "Invalid date" for a date that was cleared. Not sent at all, the field was
+     * not there to be cleared.
+     */
+    #[TestWith(['Invalid date', 0])]
+    #[TestWith(['', 0])]
+    #[TestWith([null, null])]
+    public function testEditPassTellsAClearedExpiryFromOneNotShown(?string $sent, ?int $expected): void
+    {
+        $accountPresetService = $this->createStub(AccountPresetService::class);
+        $accountPresetService->method('checkPasswordPreset')->willReturnArgument(0);
+
+        $request = $this->createStub(RequestService::class);
+        $request->method('analyzeEncrypted')->willReturn('newSecret');
+        $request->method('analyzeInt')->willReturn(null);
+        $request->method('analyzeString')->willReturnCallback(
+            static fn(string $param): ?string => $param === 'password_date_expire_unix' ? $sent : null
+        );
+
+        $accountDto = (new AccountForm($this->application, $request, $accountPresetService))
+            ->validateFor(AclActionsInterface::ACCOUNT_EDIT_PASS, 42)
+            ->getItemData();
+
+        $this->assertSame($expected, $accountDto->passDateChange);
     }
 }
