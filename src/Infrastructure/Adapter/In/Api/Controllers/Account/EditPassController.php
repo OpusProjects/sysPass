@@ -83,10 +83,17 @@ final class EditPassController extends AccountBase
      */
     private function buildAccountUpdateDto(): AccountUpdateDto
     {
+        $id = (int)$this->apiService->getParamInt('id', true);
+
+        // An expiry the caller does not send stays, unless it has passed: the new password would
+        // be born expired.
+        $storedExpiry = (int)$this->accountService->getByIdEnriched($id)->getPassDateChange();
+
         return new AccountUpdateDto(
-            id: $this->apiService->getParamInt('id', true),
+            id: $id,
             userEditId: $this->context->getUserData()->id,
-            passDateChange: $this->apiService->getParamInt('expireDate'),
+            passDateChange: $this->apiService->getParamInt('expireDate')
+                            ?? ($storedExpiry > time() ? $storedExpiry : null),
             pass: $this->apiService->getParamRaw('pass', true),
         );
     }
