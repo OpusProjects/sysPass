@@ -142,7 +142,7 @@ final readonly class Acl implements AclActionsInterface, AclInterface
                        || $userProfile->isMgmFiles()
                        || $userProfile->isMgmTags()
                        || $userProfile->isMgmCustomFields()
-                       || $userProfile->isMgmPublicLinks();
+                       || $userProfile->isMgmItemsPreset();
             case self::CONFIG:
                 return $userProfile->isConfigGeneral()
                        || $userProfile->isConfigEncryption()
@@ -237,7 +237,8 @@ final readonly class Acl implements AclActionsInterface, AclInterface
                 return $userProfile->isMgmUsers()
                        || $userProfile->isMgmGroups()
                        || $userProfile->isMgmProfiles()
-                       || $userProfile->isMgmApiTokens();
+                       || $userProfile->isMgmApiTokens()
+                       || $userProfile->isMgmPublicLinks();
             case self::SECURITY_MANAGE:
                 return $userProfile->isEvl()
                        || $userProfile->isMgmUsers();

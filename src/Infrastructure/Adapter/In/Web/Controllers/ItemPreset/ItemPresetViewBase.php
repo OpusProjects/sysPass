@@ -109,7 +109,7 @@ abstract class ItemPresetViewBase extends ControllerBase
         }
 
         $this->view->assign('preset', $itemPresetData);
-        $this->view->assign('nextAction', $this->acl->getRouteFor(AclActionsInterface::ACCESS_MANAGE));
+        $this->view->assign('nextAction', $this->acl->getRouteFor(AclActionsInterface::ITEMS_MANAGE));
 
         if ($isView === true) {
             $this->view->assign('disabled', 'disabled');
