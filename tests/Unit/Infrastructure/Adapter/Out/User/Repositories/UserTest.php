@@ -802,4 +802,28 @@ class UserTest extends UnitaryTestCase
             $queryFactory,
         );
     }
+
+    /**
+     * A directory with no address for the user says nothing about the one that was set here.
+     *
+     * @throws ConstraintException
+     * @throws QueryException
+     */
+    public function testUpdateOnLoginKeepsWhatTheDirectoryDoesNotTell()
+    {
+        $this->database
+            ->expects($this->once())
+            ->method('runQuery')
+            ->with(
+                self::callback(static function (QueryData $queryData) {
+                    $params = $queryData->getQuery()->getBindValues();
+
+                    return !array_key_exists('email', $params)
+                           && !array_key_exists('name', $params)
+                           && $params['login'] === 'a_login';
+                })
+            );
+
+        $this->user->updateOnLogin(new UserModel(['login' => 'a_login', 'pass' => 'a_hash', 'name' => '']));
+    }
 }

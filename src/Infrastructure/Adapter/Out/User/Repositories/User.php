@@ -473,15 +473,16 @@ final class User extends BaseRepository implements UserRepository
      */
     public function updateOnLogin(UserModel $user): int
     {
+        // What the directory does not hold stays as it was set here
+        $known = array_filter(
+            ['name' => $user->getName(), 'email' => $user->getEmail()],
+            static fn(?string $value) => $value !== null && $value !== ''
+        );
+
         $query = $this->queryFactory
             ->newUpdate()
             ->table(UserModel::TABLE)
-            ->cols([
-                       'pass' => $user->getPass(),
-                       'name' => $user->getName(),
-                       'email' => $user->getEmail(),
-                       'isLdap' => $user->isLdap()
-                   ])
+            ->cols(['pass' => $user->getPass(), 'isLdap' => $user->isLdap(), ...$known])
             ->set('hashSalt', "''")
             ->set('lastLogin', 'NOW()')
             ->set('lastUpdate', 'NOW()')
