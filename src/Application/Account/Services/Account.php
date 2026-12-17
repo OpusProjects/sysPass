@@ -324,25 +324,6 @@ final class Account extends Service implements AccountService
     }
 
     /**
-     * The privacy flags a restore may write, decided the way every other write decides them.
-     *
-     * @param AccountHistoryDto $dto
-     *
-     * @return AccountHistoryDto
-     */
-    private function constrainPrivacyToPermission(AccountHistoryDto $dto): AccountHistoryDto
-    {
-        [$mayBePrivate, $mayBePrivateGroup] = $this->privacyAllowedFor($dto->userId, $dto->userGroupId);
-
-        return $dto->mutate(
-            [
-                'isPrivate' => $mayBePrivate ? $dto->isPrivate : 0,
-                'isPrivateGroup' => $mayBePrivateGroup ? $dto->isPrivateGroup : 0,
-            ]
-        );
-    }
-
-    /**
      * The privacy flags a create or an edit may write, for the account's effective owner and group.
      *
      * @template T of AccountCreateDto|AccountUpdateDto
@@ -351,18 +332,22 @@ final class Account extends Service implements AccountService
      * @return T
      */
     private function constrainAccountPrivacy(
-        AccountCreateDto|AccountUpdateDto $dto,
+        AccountCreateDto|AccountUpdateDto|AccountHistoryDto $dto,
         ?int $ownerId,
-        ?int $groupId
-    ): AccountCreateDto|AccountUpdateDto {
+        ?int $groupId,
+        ?AccountModel $stored = null
+    ): AccountCreateDto|AccountUpdateDto|AccountHistoryDto {
         [$mayBePrivate, $mayBePrivateGroup] = $this->privacyAllowedFor($ownerId, $groupId);
 
-        if (!$mayBePrivate) {
-            $dto = $dto->withPrivate(false);
+        // Whoever may not set a flag may not clear it either: the account keeps the one it has, and
+        // a new account has none. Clearing it here showed a private account to everybody it was
+        // shared with as soon as somebody without the permission edited it.
+        if (!$mayBePrivate || $dto->isPrivate === null) {
+            $dto = $dto->withPrivate((bool)$stored?->getIsPrivate());
         }
 
-        if (!$mayBePrivateGroup) {
-            $dto = $dto->withPrivateGroup(false);
+        if (!$mayBePrivateGroup || $dto->isPrivateGroup === null) {
+            $dto = $dto->withPrivateGroup((bool)$stored?->getIsPrivateGroup());
         }
 
         return $dto;
@@ -575,7 +560,12 @@ final class Account extends Service implements AccountService
                 $ownerId = $changeOwner ? $accountUpdateDto->userId : $account->getUserId();
                 $groupId = $changeUserGroup ? $accountUpdateDto->userGroupId : $account->getUserGroupId();
 
-                $accountUpdateDto = $this->constrainAccountPrivacy($accountUpdateDto, $ownerId, $groupId);
+                $accountUpdateDto = $this->constrainAccountPrivacy(
+                    $accountUpdateDto,
+                    $ownerId,
+                    $groupId,
+                    $account
+                );
                 $accountUpdateDto = $this->setPresetPrivate($accountUpdateDto, $ownerId, $groupId);
 
                 if ($accountUpdateDto->userEditId === null) {
@@ -710,7 +700,12 @@ final class Account extends Service implements AccountService
                 // account private — and `AccountAcl` tests privacy *before* the administrator
                 // branch, so a private account disappears for account administrators too — or strip
                 // the privacy from one that had it.
-                $dto = $this->constrainPrivacyToPermission($dto);
+                $dto = $this->constrainAccountPrivacy(
+                    $dto,
+                    $changeOwner ? $dto->userId : $account->getUserId(),
+                    $changeUserGroup ? $dto->userGroupId : $account->getUserGroupId(),
+                    $account
+                );
 
                 $this->addHistoryFor($account);
 
