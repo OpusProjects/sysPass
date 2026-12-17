@@ -180,6 +180,11 @@ class AuthTokenTest extends IntegrationTestCase
     #[Test]
     public function deleteSingle()
     {
+        $this->addDatabaseMapperResolver(
+            AuthToken::class,
+            new QueryResult([AuthTokenGenerator::factory()->buildAuthToken()])
+        );
+
         $container = $this->buildContainer(
             IntegrationTestCase::buildRequest('get', 'index.php', ['r' => 'authToken/delete/100'])
         );
@@ -274,6 +279,11 @@ class AuthTokenTest extends IntegrationTestCase
     #[Test]
     public function saveEdit()
     {
+        $this->addDatabaseMapperResolver(
+            AuthToken::class,
+            new QueryResult([AuthTokenGenerator::factory()->buildAuthToken()])
+        );
+
         $data = [
             'users' => self::$faker->numberBetween(1, 999),
             'actions' => AclActionsInterface::ACCOUNT_SEARCH,
@@ -309,6 +319,11 @@ class AuthTokenTest extends IntegrationTestCase
             // row simulates another token already using this user/action pair.
             if (str_contains($statement, 'id <>')) {
                 return new QueryResult([new Simple(['id' => 999])]);
+            }
+
+            // The stored token, whose owner the caller has to be allowed to manage.
+            if ($queryData->getMapClassName() === AuthToken::class) {
+                return new QueryResult([AuthTokenGenerator::factory()->buildAuthToken()]);
             }
 
             return new QueryResult([], 1, 100);
@@ -419,6 +434,11 @@ class AuthTokenTest extends IntegrationTestCase
                 && !array_key_exists('id', $bindValues)
             ) {
                 $refreshQueriesRan++;
+            }
+
+            // The stored token, whose owner the caller has to be allowed to manage.
+            if ($queryData->getMapClassName() === AuthToken::class) {
+                return new QueryResult([AuthTokenGenerator::factory()->buildAuthToken()]);
             }
 
             return new QueryResult([], 1, 100);
