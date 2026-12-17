@@ -199,7 +199,7 @@ final class XmlVerify extends Service implements XmlVerifyService
     {
         $dataNodes = (new DOMXPath($this->document))->query('/Root/Encrypted/Data');
 
-        /** @var $node DOMElement */
+        /** @var DOMElement $node */
         foreach ($dataNodes as $node) {
             $data = self::ciphertextFrom($node->nodeValue ?? '');
 

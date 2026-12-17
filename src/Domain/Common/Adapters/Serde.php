@@ -65,7 +65,7 @@ final class Serde
      * @param string $data
      * @param class-string<T>|null $class
      * @param class-string ...$nestedClasses Additional classes contained within the serialized object graph
-     * @return T&object|array
+     * @return ($class is null ? object|mixed[]|string|int : T)
      *
      * @throws SPException
      */

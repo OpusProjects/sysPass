@@ -43,7 +43,7 @@ trait EncryptedModel
      * @param string $password
      * @param CryptInterface $crypt
      *
-     * @return EncryptedModel
+     * @return static
      * @throws CryptException
      */
     public function encrypt(string $password, CryptInterface $crypt): static
@@ -79,7 +79,7 @@ trait EncryptedModel
      * @param string $password
      * @param CryptInterface $crypt
      *
-     * @return EncryptedModel
+     * @return static
      * @throws CryptException
      */
     public function decrypt(string $password, CryptInterface $crypt): static

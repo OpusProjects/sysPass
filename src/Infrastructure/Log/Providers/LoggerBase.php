@@ -71,7 +71,6 @@ abstract class LoggerBase extends Provider implements EventReceiver
     /**
      * Update event
      *
-     * @param string $eventType Event name
      * @param Event $event Event object
      *
      * @throws InvalidClassException

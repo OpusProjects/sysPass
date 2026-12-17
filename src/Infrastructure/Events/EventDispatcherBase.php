@@ -89,7 +89,6 @@ abstract class EventDispatcherBase implements EventDispatcherInterface
     /**
      * Notify to receivers
      *
-     * @param string $eventName event's name
      * @param Event $event event's object
      *
      */

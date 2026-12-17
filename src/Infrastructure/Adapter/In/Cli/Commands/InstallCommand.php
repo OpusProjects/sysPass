@@ -340,9 +340,6 @@ final class InstallCommand extends CommandBase
         return is_string($password) ? $password : '';
     }
 
-    /**
-     * @return array|false|mixed|string
-     */
     private function getLanguage(
         InputInterface $input,
         StyleInterface $style

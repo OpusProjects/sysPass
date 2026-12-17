@@ -49,7 +49,7 @@ final class DataGridHeaderSort extends DataGridHeaderBase
     /**
      * @return SplObjectStorage<DataGridSortInterface, null>
      */
-    public function getSortFields(): ?SplObjectStorage
+    public function getSortFields(): SplObjectStorage
     {
         return $this->sortFields;
     }

@@ -73,7 +73,7 @@ final class UserDto extends Dto
      * @throws SPException
      */
     #[DtoTransformation('preferences')]
-    private static function transformPreferences(User $user): UserPreferences
+    public static function transformPreferences(User $user): UserPreferences
     {
         return $user->hydrate(UserPreferences::class);
     }

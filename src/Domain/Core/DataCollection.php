@@ -31,7 +31,7 @@ use ArrayObject;
 /**
  * Class DataCollection
  *
- * @template TKey
+ * @template TKey of array-key
  * @template TValue
  * @template-extends ArrayObject<TKey, TValue>
  */

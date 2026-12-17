@@ -36,7 +36,7 @@ interface HydratableModel
     /**
      * Deserialize the hydratable property and returns the object.
      *
-     * @template THydrate
+     * @template THydrate of object
      * @param class-string<THydrate> $class
      *
      * @return THydrate|null

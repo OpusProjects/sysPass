@@ -50,7 +50,7 @@ final readonly class Theme implements ThemeInterface
     ) {
     }
 
-    public static function getThemeName(ConfigDataInterface $configData, Context $context): ?string
+    public static function getThemeName(ConfigDataInterface $configData, Context $context): string
     {
         $name = $configData->getSiteTheme();
 

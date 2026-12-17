@@ -82,7 +82,7 @@ abstract class PluginBase implements Plugin
 
     /**
      * @param int $id
-     * @param mixed $data
+     * @param object $data
      *
      * @throws CryptoException
      * @throws ConstraintException

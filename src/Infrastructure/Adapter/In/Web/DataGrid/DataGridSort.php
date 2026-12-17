@@ -92,7 +92,7 @@ final class DataGridSort implements DataGridSortInterface
         return $this;
     }
 
-    public function getIconUp(): ?IconInterface
+    public function getIconUp(): IconInterface
     {
         return $this->iconUp;
     }
@@ -104,7 +104,7 @@ final class DataGridSort implements DataGridSortInterface
         return $this;
     }
 
-    public function getIconDown(): ?IconInterface
+    public function getIconDown(): IconInterface
     {
         return $this->iconDown;
     }

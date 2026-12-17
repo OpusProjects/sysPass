@@ -122,9 +122,6 @@ final class GetEnvironmentController extends SimpleControllerBase
         return FileSystem::require(FileSystem::buildPath($this->pathsContext[Path::RESOURCES], 'strings.js.inc'));
     }
 
-    /**
-     * @return ActionResponse
-     */
     private function getNotificationsEnabled(): bool
     {
         if ($this->session->isLoggedIn()) {
@@ -134,9 +131,6 @@ final class GetEnvironmentController extends SimpleControllerBase
         return false;
     }
 
-    /**
-     * @return ActionResponse
-     */
     private function getCookiesEnabled(): bool
     {
         return $this->router->request()->cookies->get(session_name()) !== null;
@@ -156,9 +150,6 @@ final class GetEnvironmentController extends SimpleControllerBase
         return [];
     }
 
-    /**
-     * @return ActionResponse
-     */
     private function getAuthBasicAutologinEnabled(): bool
     {
         return $this->browser->getServerAuthUser() !== null && $this->configData->isAuthBasicAutoLoginEnabled();

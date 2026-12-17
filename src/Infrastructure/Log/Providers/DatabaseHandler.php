@@ -70,7 +70,6 @@ final class DatabaseHandler extends Provider implements EventReceiver
     /**
      * Update event
      *
-     * @param string $eventType Event name
      * @param Event $event Event object
      *
      * @throws InvalidClassException
@@ -131,9 +130,9 @@ final class DatabaseHandler extends Provider implements EventReceiver
     /**
      * Returns the events implemented by the observer as a string
      *
-     * @return string|null
+     * @return string
      */
-    public function getEvents(): ?string
+    public function getEvents(): string
     {
         return $this->events;
     }

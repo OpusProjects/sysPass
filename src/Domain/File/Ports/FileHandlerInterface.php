@@ -42,7 +42,6 @@ interface FileHandlerInterface
     /**
      * Opens the file
      *
-     * @return resource
      * @throws FileException
      */
     public function open(string $mode = 'rb', ?bool $lock = false): FileHandlerInterface;
