@@ -239,6 +239,19 @@ class AccountHistoryHelperTest extends UnitaryTestCase
     }
 
     /**
+     * An entry of an account that never expires says no expiry date, rather than the first of 1970.
+     */
+    #[Test]
+    public function anEntryWithNoExpiryShowsNoDate(): void
+    {
+        $this->accountAclService->method('getAcl')->willReturn($this->permission(canEdit: true));
+
+        $this->helperGrantedAccessToTheHistoryPage()->setViewForAccount($this->buildDto());
+
+        self::assertSame(0, $this->assigned['accountPassDateChange']);
+    }
+
+    /**
      * The context has to be session-backed — HelperBase refuses anything else — and carries the
      * signed-in user the actions helper reads for the overflow menu.
      */
