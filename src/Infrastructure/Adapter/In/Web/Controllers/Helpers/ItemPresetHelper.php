@@ -127,8 +127,16 @@ final class ItemPresetHelper extends HelperBase
      */
     public function makeSessionTimeoutView(ItemPreset $itemPresetData): void
     {
+        $clientAddress = $this->request->getClientAddress();
+
+        // A new preset suggests the client's own address. These presets are for IPv4 ones, so whoever
+        // comes from another is suggested an example instead of an error.
+        if (filter_var($clientAddress, FILTER_VALIDATE_IP, FILTER_FLAG_IPV4) === false) {
+            $clientAddress = '127.0.0.1';
+        }
+
         $sessionTimeout = $itemPresetData->hydrate(SessionTimeout::class)
-                          ?? new SessionTimeout($this->request->getClientAddress(), 3600);
+                          ?? new SessionTimeout($clientAddress, 3600);
 
         $this->view->assign('typeTemplate', 'item_preset-session_timeout');
         $this->view->assign('presetName', __('Session Timeout Preset'));

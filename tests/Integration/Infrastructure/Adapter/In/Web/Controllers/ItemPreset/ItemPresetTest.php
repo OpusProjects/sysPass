@@ -560,4 +560,26 @@ class ItemPresetTest extends IntegrationTestCase
 
         self::assertSame((string)$days, $crawler->filterXPath('//input[@name="expire_time"]')->attr('value'));
     }
+
+    /**
+     * The address of whoever opened the form is the suggested one, and from an IPv6 one the form
+     * did not open at all.
+     *
+     * @throws ContainerExceptionInterface
+     * @throws Exception
+     * @throws NotFoundExceptionInterface
+     */
+    #[Test]
+    #[BodyChecker('outputCheckerForm')]
+    public function createFromAnIPv6Address(): void
+    {
+        $request = IntegrationTestCase::buildRequest(
+            'get',
+            'index.php',
+            ['r' => 'itemPreset/create/' . ItemPresetInterface::ITEM_TYPE_SESSION_TIMEOUT]
+        );
+        $request->server->set('REMOTE_ADDR', '2001:db8::1');
+
+        IntegrationTestCase::runApp($this->buildContainer($request));
+    }
 }
