@@ -233,10 +233,10 @@ abstract class Model implements JsonSerializable, ArrayAccess
 
     /**
      * @param string $name
-     * @param $value
+     * @param mixed $value
      * @return void
      */
-    public function __set(string $name, $value): void
+    public function __set(string $name, mixed $value): void
     {
         throw new Error('Dynamic properties not allowed');
     }

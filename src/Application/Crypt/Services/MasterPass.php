@@ -177,7 +177,7 @@ final class MasterPass extends Service implements MasterPassService
      * @throws ConstraintException
      * @throws QueryException
      */
-    public function updateConfig($hash): void
+    public function updateConfig(string $hash): void
     {
         $this->configService->save(self::PARAM_MASTER_PASS_HASH, $hash);
         $this->configService->save(self::PARAM_MASTER_PASS_TIME, (string)time());

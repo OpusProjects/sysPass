@@ -473,7 +473,7 @@ interface ConfigDataInterface extends JsonSerializable, IteratorAggregate
 
     public function isAuthBasicEnabled(): bool;
 
-    public function setAuthBasicEnabled(?bool $authBasicEnabled);
+    public function setAuthBasicEnabled(?bool $authBasicEnabled): ConfigDataInterface;
 
     public function getAuthBasicDomain(): ?string;
 

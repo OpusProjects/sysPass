@@ -40,7 +40,7 @@ interface ThemeContextInterface
 
     public function getPath(): string;
 
-    public function getViewsPath();
+    public function getViewsPath(): string;
 
     public function getUri(): string;
 

@@ -46,7 +46,7 @@ interface SessionContext extends Context
      *
      * @param $theme string The visual theme to use
      */
-    public function setTheme(string $theme);
+    public function setTheme(string $theme): void;
 
     /**
      * @return AccountSearchFilterDto|null
@@ -58,7 +58,7 @@ interface SessionContext extends Context
      */
     public function setSearchFilters(AccountSearchFilterDto $searchFilters): void;
 
-    public function resetAccountAcl();
+    public function resetAccountAcl(): void;
 
     /**
      * Set whether the user is fully authorized
@@ -68,7 +68,7 @@ interface SessionContext extends Context
     /**
      * Return whether the user is fully logged in
      */
-    public function getAuthCompleted();
+    public function getAuthCompleted(): bool;
 
     /**
      * Return the temporary master password

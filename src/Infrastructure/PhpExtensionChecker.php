@@ -95,7 +95,7 @@ final class PhpExtensionChecker implements PhpExtensionCheckerService
      * @param array<int, mixed> $arguments
      * @throws CheckException
      */
-    public function __call(string $name, array $arguments)
+    public function __call(string $name, array $arguments): bool
     {
         if (str_contains($name, 'check')) {
             $extension = strtolower(str_replace('check', '', $name));

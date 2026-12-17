@@ -73,7 +73,13 @@ interface Plugin extends EventReceiver
 
     public function saveData(int $id, object $data): void;
 
+    /**
+     * @return void
+     */
     public function onLoad();
 
+    /**
+     * @return void
+     */
     public function onUpgrade(string $version);
 }

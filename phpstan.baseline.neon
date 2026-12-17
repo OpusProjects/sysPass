@@ -19,54 +19,6 @@ parameters:
 			path: src/Application/Account/Services/AccountSearch.php
 
 		-
-			message: '#^Method SP\\Application\\Api\\Ports\\ApiService\:\:getParamArray\(\) has parameter \$default with no type specified\.$#'
-			identifier: missingType.parameter
-			count: 1
-			path: src/Application/Api/Ports/ApiService.php
-
-		-
-			message: '#^Method SP\\Application\\Api\\Ports\\ApiService\:\:getParamInt\(\) has parameter \$default with no type specified\.$#'
-			identifier: missingType.parameter
-			count: 1
-			path: src/Application/Api/Ports/ApiService.php
-
-		-
-			message: '#^Method SP\\Application\\Api\\Ports\\ApiService\:\:getParamRaw\(\) has parameter \$default with no type specified\.$#'
-			identifier: missingType.parameter
-			count: 1
-			path: src/Application/Api/Ports/ApiService.php
-
-		-
-			message: '#^Method SP\\Application\\Api\\Ports\\ApiService\:\:getParamString\(\) has parameter \$default with no type specified\.$#'
-			identifier: missingType.parameter
-			count: 1
-			path: src/Application/Api/Ports/ApiService.php
-
-		-
-			message: '#^Method SP\\Application\\Api\\Services\\Api\:\:getParamArray\(\) has parameter \$default with no type specified\.$#'
-			identifier: missingType.parameter
-			count: 1
-			path: src/Application/Api/Services/Api.php
-
-		-
-			message: '#^Method SP\\Application\\Api\\Services\\Api\:\:getParamInt\(\) has parameter \$default with no type specified\.$#'
-			identifier: missingType.parameter
-			count: 1
-			path: src/Application/Api/Services/Api.php
-
-		-
-			message: '#^Method SP\\Application\\Api\\Services\\Api\:\:getParamRaw\(\) has parameter \$default with no type specified\.$#'
-			identifier: missingType.parameter
-			count: 1
-			path: src/Application/Api/Services/Api.php
-
-		-
-			message: '#^Method SP\\Application\\Api\\Services\\Api\:\:getParamString\(\) has parameter \$default with no type specified\.$#'
-			identifier: missingType.parameter
-			count: 1
-			path: src/Application/Api/Services/Api.php
-
-		-
 			message: '#^Call to function is_array\(\) with array\<mixed, mixed\> will always evaluate to true\.$#'
 			identifier: function.alreadyNarrowedType
 			count: 1
@@ -83,24 +35,6 @@ parameters:
 			identifier: return.type
 			count: 1
 			path: src/Application/Client/Services/Client.php
-
-		-
-			message: '#^Method SP\\Application\\Config\\Ports\\ConfigService\:\:getByParam\(\) has parameter \$default with no type specified\.$#'
-			identifier: missingType.parameter
-			count: 1
-			path: src/Application/Config/Ports/ConfigService.php
-
-		-
-			message: '#^Method SP\\Application\\Crypt\\Ports\\MasterPassService\:\:updateConfig\(\) has parameter \$hash with no type specified\.$#'
-			identifier: missingType.parameter
-			count: 1
-			path: src/Application/Crypt/Ports/MasterPassService.php
-
-		-
-			message: '#^Method SP\\Application\\Crypt\\Services\\MasterPass\:\:updateConfig\(\) has parameter \$hash with no type specified\.$#'
-			identifier: missingType.parameter
-			count: 1
-			path: src/Application/Crypt/Services/MasterPass.php
 
 		-
 			message: '#^Template type T of method SP\\Application\\CustomField\\Services\\CustomFieldType\:\:getAll\(\) is not referenced in a parameter\.$#'
@@ -143,12 +77,6 @@ parameters:
 			identifier: return.type
 			count: 1
 			path: src/Application/ItemPreset/Services/ItemPreset.php
-
-		-
-			message: '#^Method SP\\Application\\Notification\\Services\\Mail\:\:getSubjectForAction\(\) has parameter \$action with no type specified\.$#'
-			identifier: missingType.parameter
-			count: 1
-			path: src/Application/Notification/Services/Mail.php
 
 		-
 			message: '#^PHPDoc tag @param references unknown parameter\: \$eventType$#'
@@ -283,12 +211,6 @@ parameters:
 			path: src/Domain/Auth/Providers/Ldap/LdapParams.php
 
 		-
-			message: '#^Method SP\\Domain\\Common\\Adapters\\Adapter\:\:transform\(\) has no return type specified\.$#'
-			identifier: missingType.return
-			count: 1
-			path: src/Domain/Common/Adapters/Adapter.php
-
-		-
 			message: '#^Method SP\\Domain\\Common\\Adapters\\Date\:\:getDateFromUnix\(\) never returns int so it can be removed from the return type\.$#'
 			identifier: return.unusedType
 			count: 1
@@ -329,12 +251,6 @@ parameters:
 			identifier: return.phpDocType
 			count: 1
 			path: src/Domain/Common/Models/HydratableModel.php
-
-		-
-			message: '#^Method SP\\Domain\\Common\\Models\\Model\:\:__set\(\) has parameter \$value with no type specified\.$#'
-			identifier: missingType.parameter
-			count: 1
-			path: src/Domain/Common/Models/Model.php
 
 		-
 			message: '#^Unsafe usage of new static\(\)\.$#'
@@ -385,12 +301,6 @@ parameters:
 			path: src/Domain/Config/Adapters/ConfigData.php
 
 		-
-			message: '#^Method SP\\Domain\\Config\\Ports\\ConfigDataInterface\:\:setAuthBasicEnabled\(\) has no return type specified\.$#'
-			identifier: missingType.return
-			count: 1
-			path: src/Domain/Config/Ports/ConfigDataInterface.php
-
-		-
 			message: '#^Call to function is_array\(\) with array\{SP\\Domain\\Core\\Bootstrap\\Path, string\} will always evaluate to true\.$#'
 			identifier: function.alreadyNarrowedType
 			count: 1
@@ -401,78 +311,6 @@ parameters:
 			identifier: return.unusedType
 			count: 1
 			path: src/Domain/Core/Bootstrap/PathsContext.php
-
-		-
-			message: '#^Method SP\\Domain\\Core\\Context\\Context\:\:initialize\(\) has no return type specified\.$#'
-			identifier: missingType.return
-			count: 1
-			path: src/Domain/Core/Context/Context.php
-
-		-
-			message: '#^Method SP\\Domain\\Core\\Context\\Context\:\:setAppStatus\(\) has no return type specified\.$#'
-			identifier: missingType.return
-			count: 1
-			path: src/Domain/Core/Context/Context.php
-
-		-
-			message: '#^Method SP\\Domain\\Core\\Context\\Context\:\:setConfigTime\(\) has no return type specified\.$#'
-			identifier: missingType.return
-			count: 1
-			path: src/Domain/Core/Context/Context.php
-
-		-
-			message: '#^Method SP\\Domain\\Core\\Context\\Context\:\:setLocale\(\) has no return type specified\.$#'
-			identifier: missingType.return
-			count: 1
-			path: src/Domain/Core/Context/Context.php
-
-		-
-			message: '#^Method SP\\Domain\\Core\\Context\\Context\:\:setPluginKey\(\) has no return type specified\.$#'
-			identifier: missingType.return
-			count: 1
-			path: src/Domain/Core/Context/Context.php
-
-		-
-			message: '#^Method SP\\Domain\\Core\\Context\\Context\:\:setTemporaryMasterPass\(\) has no return type specified\.$#'
-			identifier: missingType.return
-			count: 1
-			path: src/Domain/Core/Context/Context.php
-
-		-
-			message: '#^Method SP\\Domain\\Core\\Context\\Context\:\:setTrasientKey\(\) has no return type specified\.$#'
-			identifier: missingType.return
-			count: 1
-			path: src/Domain/Core/Context/Context.php
-
-		-
-			message: '#^Method SP\\Domain\\Core\\Context\\Context\:\:setUserData\(\) has no return type specified\.$#'
-			identifier: missingType.return
-			count: 1
-			path: src/Domain/Core/Context/Context.php
-
-		-
-			message: '#^Method SP\\Domain\\Core\\Context\\Context\:\:setUserProfile\(\) has no return type specified\.$#'
-			identifier: missingType.return
-			count: 1
-			path: src/Domain/Core/Context/Context.php
-
-		-
-			message: '#^Method SP\\Domain\\Core\\Context\\SessionContext\:\:getAuthCompleted\(\) has no return type specified\.$#'
-			identifier: missingType.return
-			count: 1
-			path: src/Domain/Core/Context/SessionContext.php
-
-		-
-			message: '#^Method SP\\Domain\\Core\\Context\\SessionContext\:\:resetAccountAcl\(\) has no return type specified\.$#'
-			identifier: missingType.return
-			count: 1
-			path: src/Domain/Core/Context/SessionContext.php
-
-		-
-			message: '#^Method SP\\Domain\\Core\\Context\\SessionContext\:\:setTheme\(\) has no return type specified\.$#'
-			identifier: missingType.return
-			count: 1
-			path: src/Domain/Core/Context/SessionContext.php
 
 		-
 			message: '#^Type mixed in generic type ArrayObject\<mixed, mixed\> in PHPDoc tag @extends is not subtype of template type TKey of \(int\|string\) of class ArrayObject\.$#'
@@ -491,12 +329,6 @@ parameters:
 			identifier: new.static
 			count: 1
 			path: src/Domain/Core/Messages/MessageBase.php
-
-		-
-			message: '#^Method SP\\Domain\\Core\\UI\\ThemeContextInterface\:\:getViewsPath\(\) has no return type specified\.$#'
-			identifier: missingType.return
-			count: 1
-			path: src/Domain/Core/UI/ThemeContextInterface.php
 
 		-
 			message: '#^Method SP\\Domain\\Database\\Ports\\DatabaseInterface\:\:runQuery\(\) return type with generic class SP\\Domain\\Common\\Dtos\\QueryResult does not specify its types\: T$#'
@@ -547,18 +379,6 @@ parameters:
 			path: src/Domain/Plugin/Models/PluginData.php
 
 		-
-			message: '#^Method SP\\Domain\\Plugin\\Ports\\Plugin\:\:onLoad\(\) has no return type specified\.$#'
-			identifier: missingType.return
-			count: 1
-			path: src/Domain/Plugin/Ports/Plugin.php
-
-		-
-			message: '#^Method SP\\Domain\\Plugin\\Ports\\Plugin\:\:onUpgrade\(\) has no return type specified\.$#'
-			identifier: missingType.return
-			count: 1
-			path: src/Domain/Plugin/Ports/Plugin.php
-
-		-
 			message: '#^PHPDoc tag @param for parameter \$data with type mixed is not subtype of native type object\.$#'
 			identifier: parameter.phpDocType
 			count: 2
@@ -587,12 +407,6 @@ parameters:
 			identifier: return.phpDocType
 			count: 1
 			path: src/Domain/Plugin/Services/PluginOperation.php
-
-		-
-			message: '#^Method SP\\Domain\\Upgrade\\Ports\\UpgradeService\:\:upgrade\(\) has no return type specified\.$#'
-			identifier: missingType.return
-			count: 1
-			path: src/Domain/Upgrade/Ports/UpgradeService.php
 
 		-
 			message: '#^Static method SP\\Domain\\User\\Dtos\\UserDto\:\:transformPreferences\(\) is unused\.$#'
@@ -841,12 +655,6 @@ parameters:
 			path: src/Infrastructure/Adapter/In/Web/Controllers/Helpers/Account/AccountSearchHelper.php
 
 		-
-			message: '#^Method SP\\Infrastructure\\Adapter\\In\\Web\\Controllers\\Helpers\\ExtensibleTabControllerInterface\:\:addTab\(\) has no return type specified\.$#'
-			identifier: missingType.return
-			count: 1
-			path: src/Infrastructure/Adapter/In/Web/Controllers/Helpers/ExtensibleTabControllerInterface.php
-
-		-
 			message: '#^Result of && is always false\.$#'
 			identifier: booleanAnd.alwaysFalse
 			count: 2
@@ -1069,66 +877,6 @@ parameters:
 			path: src/Infrastructure/Adapter/In/Web/DataGrid/DataGridBase.php
 
 		-
-			message: '#^Method SP\\Infrastructure\\Adapter\\In\\Web\\DataGrid\\DataGridInterface\:\:setData\(\) has no return type specified\.$#'
-			identifier: missingType.return
-			count: 1
-			path: src/Infrastructure/Adapter/In/Web/DataGrid/DataGridInterface.php
-
-		-
-			message: '#^Method SP\\Infrastructure\\Adapter\\In\\Web\\DataGrid\\DataGridInterface\:\:setDataActionsTemplate\(\) has no return type specified\.$#'
-			identifier: missingType.return
-			count: 1
-			path: src/Infrastructure/Adapter/In/Web/DataGrid/DataGridInterface.php
-
-		-
-			message: '#^Method SP\\Infrastructure\\Adapter\\In\\Web\\DataGrid\\DataGridInterface\:\:setDataHeaderTemplate\(\) has no return type specified\.$#'
-			identifier: missingType.return
-			count: 1
-			path: src/Infrastructure/Adapter/In/Web/DataGrid/DataGridInterface.php
-
-		-
-			message: '#^Method SP\\Infrastructure\\Adapter\\In\\Web\\DataGrid\\DataGridInterface\:\:setDataPagerTemplate\(\) has no return type specified\.$#'
-			identifier: missingType.return
-			count: 1
-			path: src/Infrastructure/Adapter/In/Web/DataGrid/DataGridInterface.php
-
-		-
-			message: '#^Method SP\\Infrastructure\\Adapter\\In\\Web\\DataGrid\\DataGridInterface\:\:setDataRowTemplate\(\) has no return type specified\.$#'
-			identifier: missingType.return
-			count: 1
-			path: src/Infrastructure/Adapter/In/Web/DataGrid/DataGridInterface.php
-
-		-
-			message: '#^Method SP\\Infrastructure\\Adapter\\In\\Web\\DataGrid\\DataGridInterface\:\:setHeader\(\) has no return type specified\.$#'
-			identifier: missingType.return
-			count: 1
-			path: src/Infrastructure/Adapter/In/Web/DataGrid/DataGridInterface.php
-
-		-
-			message: '#^Method SP\\Infrastructure\\Adapter\\In\\Web\\DataGrid\\DataGridInterface\:\:setId\(\) has no return type specified\.$#'
-			identifier: missingType.return
-			count: 1
-			path: src/Infrastructure/Adapter/In/Web/DataGrid/DataGridInterface.php
-
-		-
-			message: '#^Method SP\\Infrastructure\\Adapter\\In\\Web\\DataGrid\\DataGridInterface\:\:setOnCloseAction\(\) has no return type specified\.$#'
-			identifier: missingType.return
-			count: 1
-			path: src/Infrastructure/Adapter/In/Web/DataGrid/DataGridInterface.php
-
-		-
-			message: '#^Method SP\\Infrastructure\\Adapter\\In\\Web\\DataGrid\\DataGridInterface\:\:setPager\(\) has no return type specified\.$#'
-			identifier: missingType.return
-			count: 1
-			path: src/Infrastructure/Adapter/In/Web/DataGrid/DataGridInterface.php
-
-		-
-			message: '#^Method SP\\Infrastructure\\Adapter\\In\\Web\\DataGrid\\DataGridInterface\:\:setTime\(\) has no return type specified\.$#'
-			identifier: missingType.return
-			count: 1
-			path: src/Infrastructure/Adapter/In/Web/DataGrid/DataGridInterface.php
-
-		-
 			message: '#^Method SP\\Infrastructure\\Adapter\\In\\Web\\DataGrid\\DataGridSort\:\:getIconDown\(\) never returns null so it can be removed from the return type\.$#'
 			identifier: return.unusedType
 			count: 1
@@ -1151,66 +899,6 @@ parameters:
 			identifier: return.unusedType
 			count: 1
 			path: src/Infrastructure/Adapter/In/Web/DataGrid/Layout/DataGridHeaderSort.php
-
-		-
-			message: '#^Method SP\\Infrastructure\\Adapter\\In\\Web\\DataGrid\\Layout\\DataGridPagerInterface\:\:setIconFirst\(\) has no return type specified\.$#'
-			identifier: missingType.return
-			count: 1
-			path: src/Infrastructure/Adapter/In/Web/DataGrid/Layout/DataGridPagerInterface.php
-
-		-
-			message: '#^Method SP\\Infrastructure\\Adapter\\In\\Web\\DataGrid\\Layout\\DataGridPagerInterface\:\:setIconLast\(\) has no return type specified\.$#'
-			identifier: missingType.return
-			count: 1
-			path: src/Infrastructure/Adapter/In/Web/DataGrid/Layout/DataGridPagerInterface.php
-
-		-
-			message: '#^Method SP\\Infrastructure\\Adapter\\In\\Web\\DataGrid\\Layout\\DataGridPagerInterface\:\:setIconNext\(\) has no return type specified\.$#'
-			identifier: missingType.return
-			count: 1
-			path: src/Infrastructure/Adapter/In/Web/DataGrid/Layout/DataGridPagerInterface.php
-
-		-
-			message: '#^Method SP\\Infrastructure\\Adapter\\In\\Web\\DataGrid\\Layout\\DataGridPagerInterface\:\:setIconPrev\(\) has no return type specified\.$#'
-			identifier: missingType.return
-			count: 1
-			path: src/Infrastructure/Adapter/In/Web/DataGrid/Layout/DataGridPagerInterface.php
-
-		-
-			message: '#^Method SP\\Infrastructure\\Adapter\\In\\Web\\DataGrid\\Layout\\DataGridPagerInterface\:\:setOnClickArgs\(\) has no return type specified\.$#'
-			identifier: missingType.return
-			count: 1
-			path: src/Infrastructure/Adapter/In/Web/DataGrid/Layout/DataGridPagerInterface.php
-
-		-
-			message: '#^Method SP\\Infrastructure\\Adapter\\In\\Web\\DataGrid\\Layout\\DataGridPagerInterface\:\:setOnClickFunction\(\) has no return type specified\.$#'
-			identifier: missingType.return
-			count: 1
-			path: src/Infrastructure/Adapter/In/Web/DataGrid/Layout/DataGridPagerInterface.php
-
-		-
-			message: '#^Method SP\\Infrastructure\\Adapter\\In\\Web\\DataGrid\\Layout\\DataGridPagerInterface\:\:setSortKey\(\) has no return type specified\.$#'
-			identifier: missingType.return
-			count: 1
-			path: src/Infrastructure/Adapter/In/Web/DataGrid/Layout/DataGridPagerInterface.php
-
-		-
-			message: '#^Method SP\\Infrastructure\\Adapter\\In\\Web\\DataGrid\\Layout\\DataGridPagerInterface\:\:setSortOrder\(\) has no return type specified\.$#'
-			identifier: missingType.return
-			count: 1
-			path: src/Infrastructure/Adapter/In/Web/DataGrid/Layout/DataGridPagerInterface.php
-
-		-
-			message: '#^Method SP\\Infrastructure\\Adapter\\In\\Web\\DataGrid\\Layout\\DataGridPagerInterface\:\:setSourceAction\(\) has no return type specified\.$#'
-			identifier: missingType.return
-			count: 1
-			path: src/Infrastructure/Adapter/In/Web/DataGrid/Layout/DataGridPagerInterface.php
-
-		-
-			message: '#^Method SP\\Infrastructure\\Adapter\\In\\Web\\DataGrid\\Layout\\DataGridPagerInterface\:\:setTotalRows\(\) has no return type specified\.$#'
-			identifier: missingType.return
-			count: 1
-			path: src/Infrastructure/Adapter/In/Web/DataGrid/Layout/DataGridPagerInterface.php
 
 		-
 			message: '#^Method SP\\Infrastructure\\Adapter\\Out\\Account\\Repositories\\Account\:\:deleteByIdBatch\(\) should return SP\\Domain\\Common\\Dtos\\QueryResult\<SP\\Domain\\Common\\Models\\Simple\> but returns SP\\Domain\\Common\\Dtos\\QueryResult\<object\>\.$#'
@@ -1525,22 +1213,10 @@ parameters:
 			path: src/Infrastructure/Log/Providers/LoggerBase.php
 
 		-
-			message: '#^Method SP\\Infrastructure\\PhpExtensionChecker\:\:__call\(\) has no return type specified\.$#'
-			identifier: missingType.return
-			count: 1
-			path: src/Infrastructure/PhpExtensionChecker.php
-
-		-
 			message: '#^Method SP\\Infrastructure\\UI\\Theme\:\:getThemeName\(\) never returns null so it can be removed from the return type\.$#'
 			identifier: return.unusedType
 			count: 1
 			path: src/Infrastructure/UI/Theme.php
-
-		-
-			message: '#^Method SP\\Infrastructure\\Util\\Chainable\:\:__construct\(\) has parameter \$args with no type specified\.$#'
-			identifier: missingType.parameter
-			count: 1
-			path: src/Infrastructure/Util/Chainable.php
 
 		-
 			message: '#^Method SP\\Infrastructure\\Util\\Util\:\:getMethodParameterTypes\(\) should return array\<ReflectionNamedType\> but returns array\<ReflectionType\>\.$#'

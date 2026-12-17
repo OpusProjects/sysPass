@@ -401,7 +401,7 @@ final class Api extends Service implements ApiService
     /**
      * @throws ServiceException
      */
-    public function getParamInt(string $param, bool $required = false, $default = null): ?int
+    public function getParamInt(string $param, bool $required = false, ?int $default = null): ?int
     {
         $value = $this->getParam($param, $required, $default);
 
@@ -419,7 +419,7 @@ final class Api extends Service implements ApiService
     /**
      * @throws ServiceException
      */
-    public function getParamString(string $param, bool $required = false, $default = null): ?string
+    public function getParamString(string $param, bool $required = false, ?string $default = null): ?string
     {
         $value = $this->getParam($param, $required, $default);
 
@@ -445,10 +445,11 @@ final class Api extends Service implements ApiService
     }
 
     /**
+     * @param array<int|string, int|float|string|null>|null $default
      * @return array<int|string, int|float|string|null>|null
      * @throws ServiceException
      */
-    public function getParamArray(string $param, bool $required = false, $default = null): ?array
+    public function getParamArray(string $param, bool $required = false, ?array $default = null): ?array
     {
         $value = $this->getParam($param, $required, $default);
 
@@ -473,7 +474,7 @@ final class Api extends Service implements ApiService
     /**
      * @throws ServiceException
      */
-    public function getParamRaw(string $param, bool $required = false, $default = null): ?string
+    public function getParamRaw(string $param, bool $required = false, ?string $default = null): ?string
     {
         $value = $this->getParam($param, $required, $default);
 

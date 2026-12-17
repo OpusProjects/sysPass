@@ -40,7 +40,7 @@ interface DataGridPagerInterface
      *
      * @param int $sortKey
      */
-    public function setSortKey(int $sortKey);
+    public function setSortKey(int $sortKey): static;
 
     /**
      * Return the search field
@@ -86,7 +86,7 @@ interface DataGridPagerInterface
      *
      * @param int $totalRows
      */
-    public function setTotalRows(int $totalRows);
+    public function setTotalRows(int $totalRows): static;
 
     /**
      * Return the total number of records retrieved
@@ -116,7 +116,7 @@ interface DataGridPagerInterface
      *
      * @param string $function
      */
-    public function setOnClickFunction(string $function);
+    public function setOnClickFunction(string $function): static;
 
     /**
      * Return the javascript function used for pagination
@@ -130,7 +130,7 @@ interface DataGridPagerInterface
      *
      * @param string $args
      */
-    public function setOnClickArgs(string $args);
+    public function setOnClickArgs(string $args): static;
 
     /**
      * Return the function to go to the first page
@@ -168,7 +168,7 @@ interface DataGridPagerInterface
     /**
      * @param IconInterface $iconPrev
      */
-    public function setIconPrev(IconInterface $iconPrev);
+    public function setIconPrev(IconInterface $iconPrev): static;
 
     /**
      * @return IconInterface
@@ -178,7 +178,7 @@ interface DataGridPagerInterface
     /**
      * @param IconInterface $iconNext
      */
-    public function setIconNext(IconInterface $iconNext);
+    public function setIconNext(IconInterface $iconNext): static;
 
     /**
      * @return IconInterface
@@ -188,7 +188,7 @@ interface DataGridPagerInterface
     /**
      * @param IconInterface $iconFirst
      */
-    public function setIconFirst(IconInterface $iconFirst);
+    public function setIconFirst(IconInterface $iconFirst): static;
 
     /**
      * @return IconInterface
@@ -198,12 +198,12 @@ interface DataGridPagerInterface
     /**
      * @param IconInterface $iconLast
      */
-    public function setIconLast(IconInterface $iconLast);
+    public function setIconLast(IconInterface $iconLast): static;
 
     /**
      * @param DataGridActionSearch $sourceAction
      */
-    public function setSourceAction(DataGridActionSearch $sourceAction);
+    public function setSourceAction(DataGridActionSearch $sourceAction): static;
 
     /**
      * @return int
@@ -213,7 +213,7 @@ interface DataGridPagerInterface
     /**
      * @param int $sortOrder
      */
-    public function setSortOrder(int $sortOrder);
+    public function setSortOrder(int $sortOrder): static;
 
     /**
      * @return int
