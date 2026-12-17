@@ -479,7 +479,7 @@ class MySQLTest extends UnitaryTestCase
     {
         $this->configData->setDbUser(self::$faker->userName());
 
-        // No rollback here: the caller (Installer) rolls back on failure
+        // The caller only drops a database that this method has returned from, so this one goes here
         $execArguments = [
             [
                 sprintf(
@@ -495,9 +495,10 @@ class MySQLTest extends UnitaryTestCase
                     $this->installData->getDbAuthHost()
                 ),
             ],
+            [sprintf('DROP DATABASE IF EXISTS `%s`', $this->installData->getDbName())],
         ];
 
-        $matcher = $this->exactly(2);
+        $matcher = $this->exactly(3);
 
         $this->pdo->expects($matcher)
                   ->method('exec')
@@ -1086,5 +1087,37 @@ class MySQLTest extends UnitaryTestCase
         $params->setDbAuthHost(self::$faker->ipv4());
 
         return $params;
+    }
+
+    /**
+     * A server that does not resolve names ignores a user made for one, and refused to give it
+     * permissions: the installation stopped there.
+     *
+     * @throws SPException
+     */
+    public function testAServerThatDoesNotResolveNamesGetsTheAddressOnly(): void
+    {
+        $this->installData->setDbAuthHost('192.0.2.1');
+        $this->installData->setDbAuthHostDns('a-host');
+
+        $statement = $this->createStub(PDOStatement::class);
+        $statement->method('fetchColumn')->willReturn(1);
+        $this->pdo->method('query')->willReturn($statement);
+        $this->pdo->method('quote')->willReturnArgument(0);
+
+        $queries = [];
+        $this->pdo->method('exec')->willReturnCallback(
+            static function (string $query) use (&$queries): int {
+                $queries[] = $query;
+
+                return 1;
+            }
+        );
+
+        $this->mysqlService->createDBUser('a_user', 'a_pass');
+        $this->mysqlService->createDatabase('a_user');
+
+        self::assertStringContainsString('a_user@192.0.2.1', implode('|', $queries));
+        self::assertStringNotContainsString('a-host', implode('|', $queries));
     }
 }

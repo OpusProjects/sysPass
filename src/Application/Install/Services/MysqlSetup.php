@@ -126,8 +126,7 @@ final readonly class MysqlSetup implements DatabaseSetupService
             );
             $createdHosts[] = $this->installData->getDbAuthHost() ?? '';
 
-            if (!empty($this->installData->getDbAuthHostDns())
-                && $this->installData->getDbAuthHost() !== $this->installData->getDbAuthHostDns()
+            if ($this->isHostNameUsed($dbc)
             ) {
                 $dbc->exec(
                     sprintf(
@@ -168,6 +167,24 @@ final readonly class MysqlSetup implements DatabaseSetupService
                 $e
             );
         }
+    }
+
+    /**
+     * Whether the user is created for the name of this host too, besides its address
+     *
+     * A server that does not resolve names ignores such a user, and refused to give it permissions.
+     */
+    private function isHostNameUsed(PDO $dbc): bool
+    {
+        $name = $this->installData->getDbAuthHostDns();
+
+        if (empty($name) || $name === $this->installData->getDbAuthHost()) {
+            return false;
+        }
+
+        $statement = $dbc->query('SELECT @@skip_name_resolve');
+
+        return $statement === false || (int)$statement->fetchColumn() === 0;
     }
 
     /**
@@ -277,8 +294,7 @@ final readonly class MysqlSetup implements DatabaseSetupService
                 )
             );
 
-            if (!empty($this->installData->getDbAuthHostDns())
-                && $this->installData->getDbAuthHost() !== $this->installData->getDbAuthHostDns()
+            if ($this->isHostNameUsed($dbc)
             ) {
                 $dbc->exec(
                     sprintf(
@@ -292,6 +308,10 @@ final readonly class MysqlSetup implements DatabaseSetupService
 
             $dbc->exec('FLUSH PRIVILEGES');
         } catch (PDOException $e) {
+            // It was created above, and there is nothing in it. Left behind, the next try found that
+            // the database already existed.
+            $this->execBestEffort($dbc, sprintf('DROP DATABASE IF EXISTS `%s`', $this->installData->getDbName()));
+
             throw new SPException(
                 sprintf(__('Error while setting the database permissions (\'%s\')'), $e->getMessage()),
                 SPException::CRITICAL,
