@@ -50,16 +50,19 @@ final class AccountToFavorite extends Service implements AccountToFavoriteServic
     /**
      * Get an array with the IDs of the favorite accounts
      *
-     * @return Simple[]
+     * @return int[]
      * @throws ConstraintException
      * @throws QueryException
      * @throws SPException
      */
     public function getForUserId(int $id): array
     {
-        return $this->accountFavoriteRepository
-            ->getForUserId($id)
-            ->getDataAsArray();
+        return array_map(
+            static fn(Simple $favorite) => (int)$favorite['accountId'],
+            $this->accountFavoriteRepository
+                ->getForUserId($id)
+                ->getDataAsArray()
+        );
     }
 
     /**

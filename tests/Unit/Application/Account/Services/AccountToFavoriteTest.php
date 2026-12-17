@@ -25,6 +25,7 @@ declare(strict_types=1);
 
 namespace SP\Tests\Unit\Application\Account\Services;
 
+use SP\Domain\Common\Models\Simple;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\MockObject\MockObject;
 use SP\Domain\Account\Ports\AccountToFavoriteRepository;
@@ -54,7 +55,11 @@ class AccountToFavoriteTest extends UnitaryTestCase
     public function testGetForUserId()
     {
         $userId = self::$faker->randomNumber();
-        $result = new QueryResult([['userId' => $userId, 'accountId' => self::$faker->randomNumber()]]);
+        // What the repository answers with: one row per favorite, not the ids themselves.
+        $result = new QueryResult([
+            new Simple(['userId' => $userId, 'accountId' => 12]),
+            new Simple(['userId' => $userId, 'accountId' => 34]),
+        ]);
 
         $this->accountToFavoriteRepository
             ->expects(self::once())
@@ -64,7 +69,7 @@ class AccountToFavoriteTest extends UnitaryTestCase
 
         $actual = $this->accountToFavorite->getForUserId($userId);
 
-        $this->assertEquals($result->getDataAsArray(), $actual);
+        $this->assertSame([12, 34], $actual);
     }
 
     /**
