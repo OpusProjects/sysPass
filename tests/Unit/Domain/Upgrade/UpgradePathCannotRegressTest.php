@@ -153,12 +153,14 @@ class UpgradePathCannotRegressTest extends TestCase
     /**
      * A migration that is refused part way leaves the operator something to run again.
      *
-     * Three ways to satisfy it, and each is a real answer rather than a formality:
+     * Four ways to satisfy it, and each is a real answer rather than a formality:
      *
      * - one statement, which the server applies whole;
      * - every statement inside one transaction, which only works while none of them is DDL,
      *   because DDL commits and would end the transaction under the ones that follow;
-     * - DDL written so that re-running it is harmless (`IF NOT EXISTS`, `IF EXISTS`).
+     * - DDL written so that re-running it is harmless (`IF NOT EXISTS`, `IF EXISTS`);
+     * - DDL that states how the table ends up rather than a step towards it (`CONVERT TO`,
+     *   `MODIFY COLUMN`), which the server accepts again when it is already so.
      */
     #[Test]
     #[DataProvider('migrationProvider')]
@@ -195,7 +197,7 @@ class UpgradePathCannotRegressTest extends TestCase
 
         foreach ($ddl as $statement) {
             self::assertMatchesRegularExpression(
-                '/\bIF\s+(NOT\s+)?EXISTS\b/i',
+                '/\bIF\s+(NOT\s+)?EXISTS\b|\bCONVERT\s+TO\b|^\s*ALTER\s+TABLE\s+\S+\s+MODIFY\s+COLUMN\b[^,]*$/i',
                 $statement,
                 sprintf(
                     "%s applies more than one statement and one of them is DDL, which commits on "

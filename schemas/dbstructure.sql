@@ -327,7 +327,7 @@ CREATE TABLE `CustomFieldData`
     KEY `idx_CustomFieldData_02` (`itemId`, `moduleId`),
     KEY `idx_CustomFieldData_03` (`moduleId`),
     KEY `uk_CustomFieldData_01` (`moduleId`, `itemId`, `definitionId`),
-    CONSTRAINT `fk_CustomFieldData_definitionId` FOREIGN KEY (`definitionId`) REFERENCES `CustomFieldDefinition` (`id`) ON DELETE CASCADE
+    CONSTRAINT `fk_CustomFieldData_definitionId_01` FOREIGN KEY (`definitionId`) REFERENCES `CustomFieldDefinition` (`id`) ON DELETE CASCADE
 ) ENGINE = InnoDB
   DEFAULT CHARSET = utf8mb4
   COLLATE = utf8mb4_unicode_ci;
@@ -404,7 +404,7 @@ CREATE TABLE `EventLog`
 (
     `id`          int(10) unsigned NOT NULL AUTO_INCREMENT,
     `date`        int(10) unsigned NOT NULL,
-    `login`       varchar(25)          DEFAULT NULL,
+    `login`       varchar(50)          DEFAULT NULL,
     `userId`      smallint(5) unsigned DEFAULT NULL,
     `ipAddress`   varchar(45)      NOT NULL,
     `action`      varchar(50)      NOT NULL,
