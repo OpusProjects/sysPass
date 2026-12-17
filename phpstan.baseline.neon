@@ -793,12 +793,6 @@ parameters:
 			path: src/Infrastructure/Adapter/In/Web/Controllers/ConfigGeneral/DownloadLogController.php
 
 		-
-			message: '#^Parameter \#1 \$id of method SP\\Infrastructure\\Adapter\\In\\Web\\DataGrid\\Action\\DataGridActionBase\:\:setId\(\) expects string, int given\.$#'
-			identifier: argument.type
-			count: 16
-			path: src/Infrastructure/Adapter/In/Web/Controllers/Helpers/Account/AccountActionsHelper.php
-
-		-
 			message: '#^Access to an undefined property SP\\Domain\\Common\\Models\\Item\:\:\$isEdit\.$#'
 			identifier: property.notFound
 			count: 4
@@ -847,124 +841,10 @@ parameters:
 			path: src/Infrastructure/Adapter/In/Web/Controllers/Helpers/Account/AccountSearchHelper.php
 
 		-
-			message: '#^Parameter \#1 \$id of method SP\\Infrastructure\\Adapter\\In\\Web\\DataGrid\\Action\\DataGridActionBase\:\:setId\(\) expects string, int given\.$#'
-			identifier: argument.type
-			count: 1
-			path: src/Infrastructure/Adapter/In/Web/Controllers/Helpers/Account/AccountSearchHelper.php
-
-		-
 			message: '#^Method SP\\Infrastructure\\Adapter\\In\\Web\\Controllers\\Helpers\\ExtensibleTabControllerInterface\:\:addTab\(\) has no return type specified\.$#'
 			identifier: missingType.return
 			count: 1
 			path: src/Infrastructure/Adapter/In/Web/Controllers/Helpers/ExtensibleTabControllerInterface.php
-
-		-
-			message: '#^Parameter \#1 \$id of method SP\\Infrastructure\\Adapter\\In\\Web\\DataGrid\\Action\\DataGridActionBase\:\:setId\(\) expects string, int given\.$#'
-			identifier: argument.type
-			count: 4
-			path: src/Infrastructure/Adapter/In/Web/Controllers/Helpers/Grid/AccountGrid.php
-
-		-
-			message: '#^Parameter \#1 \$id of method SP\\Infrastructure\\Adapter\\In\\Web\\DataGrid\\Action\\DataGridActionBase\:\:setId\(\) expects string, int given\.$#'
-			identifier: argument.type
-			count: 3
-			path: src/Infrastructure/Adapter/In/Web/Controllers/Helpers/Grid/AccountHistoryGrid.php
-
-		-
-			message: '#^Parameter \#1 \$id of method SP\\Infrastructure\\Adapter\\In\\Web\\DataGrid\\Action\\DataGridActionBase\:\:setId\(\) expects string, int given\.$#'
-			identifier: argument.type
-			count: 5
-			path: src/Infrastructure/Adapter/In/Web/Controllers/Helpers/Grid/AuthTokenGrid.php
-
-		-
-			message: '#^Parameter \#1 \$id of method SP\\Infrastructure\\Adapter\\In\\Web\\DataGrid\\Action\\DataGridActionBase\:\:setId\(\) expects string, int given\.$#'
-			identifier: argument.type
-			count: 4
-			path: src/Infrastructure/Adapter/In/Web/Controllers/Helpers/Grid/CategoryGrid.php
-
-		-
-			message: '#^Parameter \#1 \$id of method SP\\Infrastructure\\Adapter\\In\\Web\\DataGrid\\Action\\DataGridActionBase\:\:setId\(\) expects string, int given\.$#'
-			identifier: argument.type
-			count: 4
-			path: src/Infrastructure/Adapter/In/Web/Controllers/Helpers/Grid/ClientGrid.php
-
-		-
-			message: '#^Parameter \#1 \$id of method SP\\Infrastructure\\Adapter\\In\\Web\\DataGrid\\Action\\DataGridActionBase\:\:setId\(\) expects string, int given\.$#'
-			identifier: argument.type
-			count: 4
-			path: src/Infrastructure/Adapter/In/Web/Controllers/Helpers/Grid/CustomFieldGrid.php
-
-		-
-			message: '#^Parameter \#1 \$id of method SP\\Infrastructure\\Adapter\\In\\Web\\DataGrid\\Action\\DataGridActionBase\:\:setId\(\) expects string, int given\.$#'
-			identifier: argument.type
-			count: 3
-			path: src/Infrastructure/Adapter/In/Web/Controllers/Helpers/Grid/EventlogGrid.php
-
-		-
-			message: '#^Parameter \#1 \$id of method SP\\Infrastructure\\Adapter\\In\\Web\\DataGrid\\Action\\DataGridActionBase\:\:setId\(\) expects string, int given\.$#'
-			identifier: argument.type
-			count: 4
-			path: src/Infrastructure/Adapter/In/Web/Controllers/Helpers/Grid/FileGrid.php
-
-		-
-			message: '#^Parameter \#1 \$id of method SP\\Infrastructure\\Adapter\\In\\Web\\DataGrid\\Action\\DataGridActionBase\:\:setId\(\) expects string, int given\.$#'
-			identifier: argument.type
-			count: 7
-			path: src/Infrastructure/Adapter/In/Web/Controllers/Helpers/Grid/ItemPresetGrid.php
-
-		-
-			message: '#^Parameter \#1 \$id of method SP\\Infrastructure\\Adapter\\In\\Web\\DataGrid\\Action\\DataGridActionBase\:\:setId\(\) expects string, int given\.$#'
-			identifier: argument.type
-			count: 6
-			path: src/Infrastructure/Adapter/In/Web/Controllers/Helpers/Grid/NotificationGrid.php
-
-		-
-			message: '#^Parameter \#1 \$id of method SP\\Infrastructure\\Adapter\\In\\Web\\DataGrid\\Action\\DataGridActionBase\:\:setId\(\) expects string, int given\.$#'
-			identifier: argument.type
-			count: 6
-			path: src/Infrastructure/Adapter/In/Web/Controllers/Helpers/Grid/PluginGrid.php
-
-		-
-			message: '#^Parameter \#1 \$id of method SP\\Infrastructure\\Adapter\\In\\Web\\DataGrid\\Action\\DataGridActionBase\:\:setId\(\) expects string, int given\.$#'
-			identifier: argument.type
-			count: 5
-			path: src/Infrastructure/Adapter/In/Web/Controllers/Helpers/Grid/PublicLinkGrid.php
-
-		-
-			message: '#^Parameter \#1 \$id of method SP\\Infrastructure\\Adapter\\In\\Web\\DataGrid\\Action\\DataGridActionBase\:\:setId\(\) expects string, int given\.$#'
-			identifier: argument.type
-			count: 4
-			path: src/Infrastructure/Adapter/In/Web/Controllers/Helpers/Grid/TagGrid.php
-
-		-
-			message: '#^Parameter \#1 \$id of method SP\\Infrastructure\\Adapter\\In\\Web\\DataGrid\\Action\\DataGridActionBase\:\:setId\(\) expects string, int given\.$#'
-			identifier: argument.type
-			count: 4
-			path: src/Infrastructure/Adapter/In/Web/Controllers/Helpers/Grid/TrackGrid.php
-
-		-
-			message: '#^Parameter \#1 \$id of method SP\\Infrastructure\\Adapter\\In\\Web\\DataGrid\\Action\\DataGridActionBase\:\:setId\(\) expects string, int given\.$#'
-			identifier: argument.type
-			count: 6
-			path: src/Infrastructure/Adapter/In/Web/Controllers/Helpers/Grid/UserGrid.php
-
-		-
-			message: '#^Parameter \#1 \$id of method SP\\Infrastructure\\Adapter\\In\\Web\\DataGrid\\Action\\DataGridActionBase\:\:setId\(\) expects string, int given\.$#'
-			identifier: argument.type
-			count: 5
-			path: src/Infrastructure/Adapter/In/Web/Controllers/Helpers/Grid/UserGroupGrid.php
-
-		-
-			message: '#^Parameter \#1 \$id of method SP\\Infrastructure\\Adapter\\In\\Web\\DataGrid\\Action\\DataGridActionBase\:\:setId\(\) expects string, int given\.$#'
-			identifier: argument.type
-			count: 5
-			path: src/Infrastructure/Adapter/In/Web/Controllers/Helpers/Grid/UserProfileGrid.php
-
-		-
-			message: '#^Parameter \#1 \$id of method SP\\Infrastructure\\Adapter\\In\\Web\\DataGrid\\Action\\DataGridActionBase\:\:setId\(\) expects string, int given\.$#'
-			identifier: argument.type
-			count: 6
-			path: src/Infrastructure/Adapter/In/Web/Controllers/Helpers/LayoutHelper.php
 
 		-
 			message: '#^Result of && is always false\.$#'
