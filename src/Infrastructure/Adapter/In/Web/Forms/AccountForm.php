@@ -89,7 +89,7 @@ final class AccountForm extends FormBase implements FormInterface
                   ->resolve(),
             AclActionsInterface::ACCOUNT_CREATE,
             AclActionsInterface::ACCOUNT_COPY =>
-            $chain->next(fn(AccountDto $dto) => $this->analyzeItems($dto))
+            $chain->next(fn(AccountDto $dto) => $this->analyzeItems($dto, true))
                   ->next(fn(AccountDto $dto) => $this->checkCommon($dto))
                   ->next(fn(AccountDto $dto) => $this->checkPassword($dto))
                   ->next(
@@ -168,29 +168,35 @@ final class AccountForm extends FormBase implements FormInterface
     }
 
     /**
+     * Reads the people, the groups and the tags of the account
+     *
+     * The form says which of the lists were touched, so that the others are left as they are. A new
+     * account has nothing to leave: the people a preset had put in the form were lost unless
+     * somebody touched the list too.
+     *
      * @throws SPException
      */
-    private function analyzeItems(AccountDto $accountDto): AccountDto
+    private function analyzeItems(AccountDto $accountDto, bool $isNew = false): AccountDto
     {
-        if ($this->request->analyzeInt('other_users_view_update') === 1) {
+        if ($isNew || $this->request->analyzeInt('other_users_view_update') === 1) {
             $accountDto = $accountDto->withUsersView($this->request->analyzeArray('other_users_view', null, []));
         }
 
-        if ($this->request->analyzeInt('other_users_edit_update') === 1) {
+        if ($isNew || $this->request->analyzeInt('other_users_edit_update') === 1) {
             $accountDto = $accountDto->withUsersEdit($this->request->analyzeArray('other_users_edit', null, []));
         }
 
-        if ($this->request->analyzeInt('other_usergroups_view_update') === 1) {
+        if ($isNew || $this->request->analyzeInt('other_usergroups_view_update') === 1) {
             $accountDto =
                 $accountDto->withUserGroupsView($this->request->analyzeArray('other_usergroups_view', null, []));
         }
 
-        if ($this->request->analyzeInt('other_usergroups_edit_update') === 1) {
+        if ($isNew || $this->request->analyzeInt('other_usergroups_edit_update') === 1) {
             $accountDto =
                 $accountDto->withUserGroupsEdit($this->request->analyzeArray('other_usergroups_edit', null, []));
         }
 
-        if ($this->request->analyzeInt('tags_update') === 1) {
+        if ($isNew || $this->request->analyzeInt('tags_update') === 1) {
             $accountDto = $accountDto->withTags($this->request->analyzeArray('tags', null, []));
         }
 

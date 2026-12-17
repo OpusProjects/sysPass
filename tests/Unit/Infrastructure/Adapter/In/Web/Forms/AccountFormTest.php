@@ -67,6 +67,7 @@ final class AccountFormTest extends UnitaryTestCase
             }
         );
         $request->method('analyzeEncrypted')->willReturn('a_password');
+        $request->method('analyzeArray')->willReturn([]);
         $request->method('analyzeBool')->willReturnCallback(
             static fn(string $param) => in_array($param, ['private_enabled', 'private_group_enabled'], true)
         );
@@ -355,5 +356,27 @@ final class AccountFormTest extends UnitaryTestCase
         self::assertNull(
             $form->validateFor(AclActionsInterface::ACCOUNTMGR_BULK_EDIT, 42)->getItemData()->userId
         );
+    }
+
+    /**
+     * A new account takes the lists as the form shows them. A preset fills them in, and nobody has to
+     * touch them for that to count.
+     */
+    public function testANewAccountTakesTheListsNobodyTouched(): void
+    {
+        $form = $this->buildForm(
+            $this->mockAccountRequest(
+                arrays: ['other_users_view' => [11], 'other_usergroups_edit' => [21], 'tags' => [31]],
+                password: 'secret',
+                passwordRepeat: 'secret'
+            )
+        );
+
+        $accountDto = $form->validateFor(AclActionsInterface::ACCOUNT_CREATE)->getItemData();
+
+        $this->assertSame([11], $accountDto->usersView);
+        $this->assertSame([21], $accountDto->userGroupsEdit);
+        $this->assertSame([31], $accountDto->tags);
+        $this->assertSame([], $accountDto->usersEdit);
     }
 }
