@@ -153,4 +153,30 @@ class IndexControllerTest extends IntegrationTestCase
     {
         return [...parent::getConfigData(), 'isLdapDatabaseEnabled' => true];
     }
+
+    /**
+     * Saving has to stay possible with LDAP switched off, or it could never be switched off.
+     *
+     * @throws ContainerExceptionInterface
+     * @throws Exception
+     * @throws NotFoundExceptionInterface
+     */
+    #[Test]
+    #[BodyChecker('outputCheckerLdapSave')]
+    public function theLdapSaveButtonIsNotHiddenWithTheLdapFields()
+    {
+        IntegrationTestCase::runApp(
+            $this->buildContainer(IntegrationTestCase::buildRequest('get', 'index.php', ['r' => 'configManager/index']))
+        );
+    }
+
+    private function outputCheckerLdapSave(string $output): void
+    {
+        self::assertCount(
+            1,
+            (new Crawler($output))->filterXPath(
+                '//button[@form="frmLdap"][not(ancestor::*[contains(@class, "ldap-fields")])]'
+            )
+        );
+    }
 }

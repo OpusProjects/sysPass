@@ -657,7 +657,7 @@ endif; ?>
     </table>
 
 
-    <div class="tab-actions ldap-fields" style="<?php echo $configData->isLdapEnabled() ? '' : 'display:none'; ?>">
+    <div class="tab-actions">
         <ul>
             <li>
                 <button id="btnBack" type="button"
@@ -669,7 +669,7 @@ endif; ?>
                         echo $icons->back()->getIcon(); ?></i>
                 </button>
             </li>
-            <li>
+            <li class="ldap-fields" style="<?php echo $configData->isLdapEnabled() ? '' : 'display:none'; ?>">
                 <button type="button"
                         class="btn-action mdl-button mdl-js-button mdl-button--fab mdl-button--mini-fab mdl-button--colored <?php
                         echo $icons->check()->getClassButton(); ?>"
