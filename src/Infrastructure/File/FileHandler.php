@@ -117,8 +117,18 @@ final class FileHandler extends SplFileObject implements FileHandlerInterface
     {
         $this->autoDetectEOL();
 
+        // Excel writes a mark at the start of a UTF-8 file. Read as text it became part of the first
+        // field, and kept its quotes from being seen.
+        $this->fseek(0);
+
+        if ($this->fread(3) !== "\xEF\xBB\xBF") {
+            $this->fseek(0);
+        }
+
         while (!$this->eof()) {
-            $data = $this->fgetcsv($delimiter, '"', '\\');
+            // No escape character: a quote is written twice, which is what spreadsheets do. With a
+            // backslash as one, a password ending in it took the rest of the line with it.
+            $data = $this->fgetcsv($delimiter, '"', '');
 
             if ($data === false) {
                 throw FileException::error(__u('Error while reading the CSV file file'), $this->file);

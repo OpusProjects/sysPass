@@ -711,6 +711,27 @@ class FileHandlerTest extends TestCase
 
         self::assertSame(0, (new FileHandler($this->file))->getFileTime());
     }
+
+    /**
+     * A file as Excel writes it: marked as UTF-8, with a backslash in a password like any other.
+     *
+     * @throws FileException
+     */
+    public function testReadFromCsvWithAMarkAndABackslash()
+    {
+        $file = tempnam(sys_get_temp_dir(), 'csv');
+        file_put_contents($file, "\xEF\xBB\xBF\"A name\",\"pass\\\",\"a \"\"note\"\"\"\n\"Other\",b,c\n");
+
+        try {
+            $lines = iterator_to_array((new FileHandler($file))->readFromCsv(','), false);
+        } finally {
+            unlink($file);
+        }
+
+        $this->assertSame(['A name', 'pass\\', 'a "note"'], $lines[0]);
+        $this->assertSame(['Other', 'b', 'c'], $lines[1]);
+    }
+
 }
 
 /**
