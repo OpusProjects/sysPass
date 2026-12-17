@@ -120,13 +120,20 @@ final class Html
     }
 
     /**
-     * The text of an HTML fragment, with its lines kept and its entities decoded
+     * The text of an HTML fragment, with its lines kept and its entities decoded.
+     *
+     * A link is replaced by its address: what it shows can be a shortened one, of no use as text.
      */
     public static function toText(string $html): string
     {
         $text = preg_replace(
-            ['#<br\s*/?>|</(?:div|p|h\d|li|footer)>#i', '#</span>#i', '/<[^>]*>/'],
-            [PHP_EOL, ' ', ''],
+            [
+                '#<a\s[^>]*?href="([^"]+)"[^>]*>.*?</a>#is',
+                '#<br\s*/?>|</(?:div|p|h\d|li|footer)>#i',
+                '#</span>#i',
+                '/<[^>]*>/'
+            ],
+            ['$1', PHP_EOL, ' ', ''],
             $html
         ) ?? '';
 

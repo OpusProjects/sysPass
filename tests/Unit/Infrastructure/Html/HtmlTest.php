@@ -225,4 +225,19 @@ class HtmlTest extends UnitaryTestCase
         self::assertSame("one\ntwo", Html::toText('<div>one<br>two</div>'));
         self::assertSame('', Html::toText(''));
     }
+
+    /**
+     * A long address is shortened in what its link shows. As text it has to be the whole one, or the
+     * reader of an access request is left with an address that goes nowhere.
+     */
+    public function testToTextKeepsTheWholeAddressOfALink(): void
+    {
+        self::assertSame(
+            'Link https://passwords.example.com/index.php?r=account/view/12&a=1',
+            Html::toText(
+                '<div><span>Link</span><a href="https://passwords.example.com/index.php?r=account/view/12&amp;a=1">'
+                . 'https://passwords.example.com/...</a></div>'
+            )
+        );
+    }
 }
