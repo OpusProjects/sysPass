@@ -26,6 +26,8 @@ declare(strict_types=1);
 
 namespace SP\Tests\Integration\Infrastructure\Adapter\In\Web\Controllers\ConfigMail;
 
+use SP\Domain\Notification\Dtos\MailParams;
+use SP\Application\Notification\Ports\MailService;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\Attributes\TestWith;
@@ -392,5 +394,50 @@ class ConfigMailTest extends IntegrationTestCase
         $configData['isMailEnabled'] = true;
 
         return $configData;
+    }
+
+    /**
+     * The form holds a mask in place of the stored password. The check signs in with the password
+     * it stands for, and only to the server and as the user it was saved for.
+     *
+     * @throws ContainerExceptionInterface
+     * @throws NotFoundExceptionInterface
+     * @throws Exception
+     */
+    #[Test]
+    #[TestWith(['smtp.example.com', 'mailer', 'the_stored_one'])]
+    #[TestWith(['smtp.elsewhere.test', 'mailer', '***'])]
+    #[TestWith(['smtp.example.com', 'somebody_else', '***'])]
+    public function checkWithTheMaskedPassword(string $server, string $user, string $expected): void
+    {
+        $configData = $this->newConfigData();
+        $configData->setMailServer('smtp.example.com');
+        $configData->setMailUser('mailer');
+        $configData->setMailPass('the_stored_one');
+
+        $config = $this->createStub(ConfigFileService::class);
+        $config->method('getConfigData')->willReturn($configData);
+
+        $mailService = $this->createMock(MailService::class);
+        $mailService
+            ->expects($this->once())
+            ->method('check')
+            ->with(self::callback(static fn(MailParams $params) => $params->getPass() === $expected));
+
+        $container = $this->buildContainer(
+            IntegrationTestCase::buildRequest('post', 'index.php', ['r' => 'configMail/check'], [
+                'mail_server' => $server,
+                'mail_user' => $user,
+                'mail_pass' => '***',
+                'mail_from' => 'me@example.com',
+                'mail_recipients' => 'you@example.com',
+                'mail_auth_enabled' => true,
+            ]),
+            [ConfigFileService::class => $config, MailService::class => $mailService]
+        );
+
+        $this->expectOutputRegex('/"status":"OK"/');
+
+        IntegrationTestCase::runApp($container);
     }
 }

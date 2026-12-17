@@ -96,11 +96,25 @@ final class CheckController extends SimpleControllerBase
      */
     private function handleMailConfig(): MailParams
     {
+        $server = $this->request->analyzeString('mail_server') ?? '';
+        $user = $this->request->analyzeString('mail_user') ?? '';
+        $pass = $this->request->analyzeEncrypted('mail_pass') ?? '';
+
+        // The form shows a mask instead of the stored password. It stands for that password only
+        // with the server and the user it was saved for, or it would be sent to whatever server
+        // the form names.
+        if ($pass === '***'
+            && $server === $this->configData->getMailServer()
+            && $user === $this->configData->getMailUser()
+        ) {
+            $pass = $this->configData->getMailPass() ?? '';
+        }
+
         return new MailParams(
-            $this->request->analyzeString('mail_server') ?? '',
+            $server,
             $this->request->analyzeInt('mail_port', 25),
-            $this->request->analyzeString('mail_user') ?? '',
-            $this->request->analyzeEncrypted('mail_pass') ?? '',
+            $user,
+            $pass,
             $this->request->analyzeString('mail_security') ?? '',
             $this->request->analyzeEmail('mail_from') ?? '',
             $this->request->analyzeBool('mail_auth_enabled', false)
