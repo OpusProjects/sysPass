@@ -26,6 +26,7 @@ declare(strict_types=1);
 
 namespace SP\Tests\Unit\Infrastructure\Adapter\Out\Account\Repositories;
 
+use Aura\SqlQuery\Common\SelectInterface;
 use Aura\SqlQuery\QueryFactory;
 use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\Attributes\Group;
@@ -887,5 +888,31 @@ class AccountTest extends UnitaryTestCase
             $this->application->getEventDispatcher(),
             $this->accountFilterUser
         );
+    }
+
+    /**
+     * Whatever is searched for, a private account stays out of the list of the ones it is not for.
+     *
+     * @throws Exception
+     */
+    public function testSearchKeepsThePrivateRuleBesideTheText(): void
+    {
+        $this->accountFilterUser
+            ->method('buildFilterPrivate')
+            ->willReturnCallback(static fn(SelectInterface $query) => $query->where('a_private_rule'));
+
+        $this->database
+            ->expects(self::once())
+            ->method('runQuery')
+            ->with(
+                new Callback(static function (QueryData $arg) {
+                    $where = preg_replace('/\s+/', ' ', explode('WHERE', $arg->getQuery()->getStatement())[1]);
+
+                    return preg_match('/a_private_rule AND \(name LIKE [^()]+\)/', $where) === 1;
+                }),
+                true
+            );
+
+        $this->account->search(new ItemSearchDto('test'));
     }
 }
