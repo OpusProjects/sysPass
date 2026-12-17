@@ -24,6 +24,7 @@
 
 namespace SP\Infrastructure\Adapter\In\Web\Forms;
 
+use SP\Domain\Common\Providers\Surrogates;
 use SP\Application\Application;
 use SP\Domain\Account\Dtos\AccountCreateDto;
 use SP\Domain\Account\Dtos\AccountDto;
@@ -126,7 +127,7 @@ final class AccountForm extends FormBase implements FormInterface
             'login' => $this->request->analyzeString('login'),
             'clientId' => $this->request->analyzeInt('client_id'),
             'categoryId' => $this->request->analyzeInt('category_id'),
-            'pass' => $this->request->analyzeEncrypted('password'),
+            'pass' => $this->readPassword('password'),
             // No default: an owner the form leaves blank is "no change" in an edit, and the service
             // gives a new account to whoever creates it. Defaulting to the signed-in user here
             // made them the owner of every account in a bulk edit.
@@ -146,6 +147,16 @@ final class AccountForm extends FormBase implements FormInterface
         return $this->itemId === null ? AccountCreateDto::fromArray($properties) : AccountUpdateDto::fromArray(
             $properties
         );
+    }
+
+    /**
+     * A password as it was typed
+     */
+    private function readPassword(string $param): ?string
+    {
+        $password = $this->request->analyzeEncrypted($param);
+
+        return $password === null ? null : Surrogates::join($password);
     }
 
     /**
@@ -174,11 +185,12 @@ final class AccountForm extends FormBase implements FormInterface
             return $accountDto;
         }
 
-        if (!$accountDto->pass) {
+        // Not a falsy one: "0" is a password.
+        if ($accountDto->pass === null || $accountDto->pass === '') {
             throw new ValidationException(__u('A key is needed'));
         }
 
-        if ($this->request->analyzeEncrypted('password_repeat') !== $accountDto->pass) {
+        if ($this->readPassword('password_repeat') !== $accountDto->pass) {
             throw new ValidationException(__u('Passwords do not match'));
         }
 

@@ -24,6 +24,7 @@
 
 namespace SP\Infrastructure\Adapter\In\Api\Controllers\Account;
 
+use SP\Domain\Common\Providers\Surrogates;
 use SP\Application\Application;
 use SP\Infrastructure\Bootstrap\Router;
 use SP\Domain\Core\Events\Event;
@@ -112,6 +113,6 @@ final class ViewPassController extends AccountBase
                     ->addDetail('ID', $id)
         ));
 
-        return ApiResponse::makeSuccess(["password" => $password]);
+        return ApiResponse::makeSuccess(["password" => Surrogates::join($password)]);
     }
 }

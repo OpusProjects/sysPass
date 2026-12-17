@@ -26,6 +26,7 @@ declare(strict_types=1);
 
 namespace SP\Application\Account\Services;
 
+use SP\Domain\Common\Providers\Surrogates;
 use SP\Domain\Http\Code;
 use Defuse\Crypto\Exception\CryptoException;
 use Defuse\Crypto\Exception\EnvironmentIsBrokenException;
@@ -209,10 +210,12 @@ final class PublicLink extends Service implements PublicLinkService
         $account = $this->accountService->getDataForLink($itemId);
 
         $properties = [
-            'pass' => $this->crypt->decrypt(
-                $account['pass'],
-                $account['key'],
-                $this->getMasterKeyFromContext()
+            'pass' => Surrogates::join(
+                $this->crypt->decrypt(
+                    $account['pass'],
+                    $account['key'],
+                    $this->getMasterKeyFromContext()
+                )
             ),
             'key' => null,
         ];

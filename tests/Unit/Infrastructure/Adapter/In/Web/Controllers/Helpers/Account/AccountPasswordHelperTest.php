@@ -133,7 +133,7 @@ class AccountPasswordHelperTest extends UnitaryTestCase
 
     /**
      * The stored password is decrypted with the account's own key and the session key, and comes
-     * back trimmed — a stored value padded with whitespace would otherwise be copied with it.
+     * back as it was saved: a space at either end is part of it.
      *
      * @throws CryptException
      * @throws HelperException
@@ -150,7 +150,7 @@ class AccountPasswordHelperTest extends UnitaryTestCase
             ->with('encrypted-pass', 'account-key', 'session-key')
             ->willReturn("  the secret  ");
 
-        self::assertSame('the secret', $this->helper->getPasswordClear($this->buildAccountPass()));
+        self::assertSame('  the secret  ', $this->helper->getPasswordClear($this->buildAccountPass()));
     }
 
     /**

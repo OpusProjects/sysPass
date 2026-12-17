@@ -26,6 +26,7 @@ declare(strict_types=1);
 
 namespace SP\Tests\Unit\Infrastructure\Crypt;
 
+use PHPUnit\Framework\Attributes\TestWith;
 use phpseclib4\Exception\NoKeyLoadedException;
 use phpseclib4\Crypt\RSA\PrivateKey;
 use phpseclib4\Crypt\RSA;
@@ -54,19 +55,21 @@ class CryptPKITest extends UnitaryTestCase
     /**
      * @throws FileException
      */
-    public function testDecryptRSA()
+    #[TestWith(['test'])]
+    #[TestWith(['0'])]
+    public function testDecryptRSA(string $text)
     {
         // Round-trip with a real key pair: encrypt with the public key the way the
         // browser (JSEncrypt, PKCS#1 v1.5) would, then decrypt through CryptPKI.
         $keyPair = RSA::createKey(CryptPKI::KEY_SIZE);
         $encrypted = $keyPair->getPublicKey()
                              ->withPadding(RSA::ENCRYPTION_PKCS1)
-                             ->encrypt('test');
+                             ->encrypt($text);
 
         $this->privateKey->expects(once())->method('checkFileExists')->willReturnSelf();
         $this->privateKey->expects(once())->method('readToString')->willReturn((string)$keyPair);
 
-        $this->assertSame('test', $this->cryptPki->decryptRSA($encrypted));
+        $this->assertSame($text, $this->cryptPki->decryptRSA($encrypted));
     }
 
     /**

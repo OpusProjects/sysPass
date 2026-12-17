@@ -24,6 +24,7 @@
 
 namespace SP\Infrastructure\Adapter\In\Web\Controllers\Helpers\Account;
 
+use SP\Domain\Common\Providers\Surrogates;
 use SP\Application\Application;
 use SP\Domain\Crypt\Ports\SessionKeyService;
 use SP\Domain\Account\Adapters\AccountPassItemWithIdAndName;
@@ -138,7 +139,9 @@ final class AccountPasswordHelper extends HelperBase
             );
         }
 
-        return trim(
+        // As it is: a space at either end is part of it. Those saved before have the halves of an
+        // emoji apart.
+        return Surrogates::join(
             $this->crypt->decrypt(
                 $accountPassItemWithIdAndName->getPass() ?? '',
                 $accountPassItemWithIdAndName->getKey() ?? '',
