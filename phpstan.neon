@@ -1,6 +1,6 @@
-includes:
-    - phpstan.baseline.neon
-
 parameters:
+    # Set by the environment, so its value in src/Base.php says nothing about the running one
+    dynamicConstantNames:
+        - DEBUG
     bootstrapFiles:
         - src/Base.php

@@ -37,7 +37,7 @@ git push -u origin <type>/<short-name>
 - Follow the existing hexagonal structure — see [`docs/architecture.md`](docs/architecture.md).
   Domain code must not depend on Infrastructure.
 - **PSR2** code style, enforced by PHPCS (`composer phpcs`); **PHPStan level 6**
-  static analysis, shrink-only against `phpstan.baseline.neon` — see
+  static analysis, with no ignored errors — see
   ["Static analysis"](docs/testing.md#static-analysis) in `docs/testing.md`.
 - No comments unless the *why* is non-obvious.
 - No feature flags or backwards-compatibility shims — just change the code.
@@ -72,7 +72,7 @@ npm run build:js && git diff --exit-code public/vendor/js/
 ```
 
 All test suites must pass before merging. CI's `lint` job runs three gates:
-**PHPStan** (level 6, shrink-only against `phpstan.baseline.neon`), **PHPCS**
+**PHPStan** (level 6, with no ignored errors), **PHPCS**
 (PSR2), and the **vendored-assets drift check**. See
 [`docs/testing.md`](docs/testing.md) for details on test layout, groups, and
 writing new tests, and its ["What CI runs"](docs/testing.md#what-ci-runs)

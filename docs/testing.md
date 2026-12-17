@@ -111,22 +111,12 @@ Prerequisites: Node/npm on the host, and the Docker stack up (`docker compose up
 ## Static analysis
 
 CI's `lint` job runs [PHPStan](https://phpstan.org/) at **level 6** against `src/`.
-The repo also carries **`phpstan.baseline.neon`** — a grandfathered snapshot of
-findings that predate strict static analysis, replayed as ignore rules so CI
-stays green without requiring every legacy error to be fixed up front.
+There is no baseline and nothing is ignored: every reported error fails the build.
 
-**The baseline is shrink-only:**
-
-- New code must pass PHPStan level 6 clean — never add a baseline entry for
-  code you're writing. Baseline entries are only for old findings you're not
-  touching.
-- If you do need to add one anyway (e.g. a documented, deliberate false
-  positive), it **must carry an explanatory comment** above the entry saying
-  why it's there and why it isn't being fixed.
-- If your change happens to fix an already-baselined error, its `message:`
-  regex stops matching anything PHPStan reports — an **unmatched ignore**,
-  which PHPStan treats as a hard failure. Prune the now-stale entry from
-  `phpstan.baseline.neon` in the same PR.
+- Fix what it reports rather than silencing it. Most reports are a missing or a wrong type,
+  and some are real bugs.
+- If a report is a limit of PHPStan itself, an ignore rule in `phpstan.neon` **must carry a
+  comment** saying why it is there and why the code is right.
 
 Run the same check locally (CI itself runs
 `phpstan analyse --level 6 --error-format=github src`, which renders as inline
