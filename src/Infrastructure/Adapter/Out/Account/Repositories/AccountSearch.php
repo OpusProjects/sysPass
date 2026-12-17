@@ -319,19 +319,21 @@ final class AccountSearch extends BaseRepository implements AccountSearchReposit
      */
     public function withFilterForUser(int $userId, int $userGroupId): SelectInterface
     {
+        // Names of their own: the access filter binds :userId and :userGroupId for the signed-in
+        // user in this same statement, and whichever is bound last answers for both.
         $where = [
-            'Account.userId = :userId',
-            'Account.userGroupId = :userGroupId',
-            'Account.id IN (SELECT AccountToUser.accountId FROM AccountToUser WHERE AccountToUser.accountId = Account.id AND AccountToUser.userId = :userId
+            'Account.userId = :searchUserId',
+            'Account.userGroupId = :searchUserGroupId',
+            'Account.id IN (SELECT AccountToUser.accountId FROM AccountToUser WHERE AccountToUser.accountId = Account.id AND AccountToUser.userId = :searchUserId
                                     UNION
-                                    SELECT AccountToUserGroup.accountId FROM AccountToUserGroup WHERE AccountToUserGroup.accountId = Account.id AND AccountToUserGroup.userGroupId = :userGroupId)',
+                                    SELECT AccountToUserGroup.accountId FROM AccountToUserGroup WHERE AccountToUserGroup.accountId = Account.id AND AccountToUserGroup.userGroupId = :searchUserGroupId)',
         ];
 
         return $this->query
             ->where(sprintf('(%s)', join(sprintf(' %s ', AccountSearchConstants::FILTER_CHAIN_OR), $where)))
             ->bindValues([
-                             'userId' => $userId,
-                             'userGroupId' => $userGroupId,
+                             'searchUserId' => $userId,
+                             'searchUserGroupId' => $userGroupId,
                          ]);
     }
 
@@ -344,10 +346,10 @@ final class AccountSearch extends BaseRepository implements AccountSearchReposit
     {
         return $this->query
             ->where(
-                '(Account.userGroupId = :userGroupId OR Account.id IN (SELECT AccountToUserGroup.accountId FROM AccountToUserGroup WHERE AccountToUserGroup.accountId = id AND AccountToUserGroup.userGroupId = :userGroupId))'
+                '(Account.userGroupId = :searchGroupId OR Account.id IN (SELECT AccountToUserGroup.accountId FROM AccountToUserGroup WHERE AccountToUserGroup.accountId = id AND AccountToUserGroup.userGroupId = :searchGroupId))'
             )
             ->bindValues([
-                             'userGroupId' => $userGroupId,
+                             'searchGroupId' => $userGroupId,
                          ]);
     }
 
@@ -456,9 +458,9 @@ final class AccountSearch extends BaseRepository implements AccountSearchReposit
     public function withFilterForAccountNameRegex(string $accountName): SelectInterface
     {
         return $this->query
-            ->where('Account.name REGEXP :name')
+            ->where('Account.name REGEXP :nameRegex')
             ->bindValues([
-                             'name' => $accountName,
+                             'nameRegex' => $accountName,
                          ]);
     }
 

@@ -82,8 +82,8 @@ class AccountSearchTest extends UnitaryTestCase
     {
         $out = $this->accountSearch->withFilterForAccountNameRegex('test_account');
 
-        $bind = ['name' => 'test_account'];
-        $query = '`Account`.`name` REGEXP :name';
+        $bind = ['nameRegex' => 'test_account'];
+        $query = '`Account`.`name` REGEXP :nameRegex';
 
         $this->assertEquals($bind, $out->getBindValues());
         $this->checkQueryRegex($out->getStatement(), $query);
@@ -113,8 +113,8 @@ class AccountSearchTest extends UnitaryTestCase
     {
         $out = $this->accountSearch->withFilterForGroup(123);
 
-        $bind = ['userGroupId' => 123];
-        $query = '(`Account`.`userGroupId` = :userGroupId OR `Account`.`id` IN (SELECT `AccountToUserGroup`.`accountId` FROM AccountToUserGroup WHERE `AccountToUserGroup`.`accountId` = id AND `AccountToUserGroup`.`userGroupId` = :userGroupId))';
+        $bind = ['searchGroupId' => 123];
+        $query = '(`Account`.`userGroupId` = :searchGroupId OR `Account`.`id` IN (SELECT `AccountToUserGroup`.`accountId` FROM AccountToUserGroup WHERE `AccountToUserGroup`.`accountId` = id AND `AccountToUserGroup`.`userGroupId` = :searchGroupId))';
 
         $this->assertEquals($bind, $out->getBindValues());
         $this->checkQueryRegex($out->getStatement(), $query);
@@ -157,8 +157,8 @@ class AccountSearchTest extends UnitaryTestCase
     {
         $out = $this->accountSearch->withFilterForUser(123, 456);
 
-        $bind = ['userId' => 123, 'userGroupId' => 456];
-        $query = '(`Account`.`userId` = :userId or `Account`.`userGroupId` = :userGroupId or `Account`.`id` IN (SELECT `AccountToUser`.`accountId` FROM AccountToUser WHERE `AccountToUser`.`accountId` = `Account`.`id` AND `AccountToUser`.`userId` = :userId UNION SELECT `AccountToUserGroup`.`accountId` FROM AccountToUserGroup WHERE `AccountToUserGroup`.`accountId` = `Account`.`id` AND `AccountToUserGroup`.`userGroupId` = :userGroupId))';
+        $bind = ['searchUserId' => 123, 'searchUserGroupId' => 456];
+        $query = '(`Account`.`userId` = :searchUserId or `Account`.`userGroupId` = :searchUserGroupId or `Account`.`id` IN (SELECT `AccountToUser`.`accountId` FROM AccountToUser WHERE `AccountToUser`.`accountId` = `Account`.`id` AND `AccountToUser`.`userId` = :searchUserId UNION SELECT `AccountToUserGroup`.`accountId` FROM AccountToUserGroup WHERE `AccountToUserGroup`.`accountId` = `Account`.`id` AND `AccountToUserGroup`.`userGroupId` = :searchUserGroupId))';
 
         $this->assertEquals($bind, $out->getBindValues());
         $this->checkQueryRegex($out->getStatement(), $query);
