@@ -24,6 +24,7 @@
 
 namespace SP\Infrastructure\Adapter\In\Web\Controllers\User;
 
+use SP\Domain\Core\Exceptions\ValidationException;
 use SP\Domain\Core\Events\EventMessage;
 use SP\Domain\Core\Events\Event;
 use SP\Application\User\Ports\UserTotpService;
@@ -123,6 +124,15 @@ abstract class UserSaveBase extends ControllerBase
     {
         if (!$this->request->analyzeBool('totp_reset', false)) {
             return;
+        }
+
+        // Before anything changes: update() refuses a user the caller may not manage, but by then
+        // the second factor was already gone, so a user manager could strip an administrator's.
+        $this->userService->assertManageable($userId);
+
+        // One's own is removed from the preferences, which ask for a code.
+        if ($userId === $this->userDto->id) {
+            throw new ValidationException(__u('You don\'t have permission to do this operation'));
         }
 
         $this->userTotpService->disable($userId);

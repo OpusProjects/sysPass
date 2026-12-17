@@ -52,6 +52,8 @@ class TotpResetTest extends IntegrationTestCase
 
     private UserTotpService|MockObject $userTotpService;
     private int $userUpdates = 0;
+    private int $callerId = 1;
+    private bool $callerIsAdmin = true;
 
     protected function setUp(): void
     {
@@ -70,7 +72,7 @@ class TotpResetTest extends IntegrationTestCase
 
     protected function getUserDataDto(): UserDto
     {
-        return parent::getUserDataDto()->mutate(['id' => 1, 'isAdminApp' => true]);
+        return parent::getUserDataDto()->mutate(['id' => $this->callerId, 'isAdminApp' => $this->callerIsAdmin]);
     }
 
     /**
@@ -122,6 +124,50 @@ class TotpResetTest extends IntegrationTestCase
 
         self::assertSame('ERROR', $json->status);
         self::assertSame('Ey, this is a DEMO!!', $json->description);
+        self::assertSame(0, $this->userUpdates);
+    }
+
+    /**
+     * A user manager may not act on an administrator. The save refused it, but only after the
+     * administrator's second factor had been removed.
+     *
+     * @throws ContainerExceptionInterface
+     * @throws Exception
+     * @throws NotFoundExceptionInterface
+     */
+    #[Test]
+    public function aUserManagerCannotResetAnAdministrators(): void
+    {
+        $this->callerIsAdmin = false;
+        $this->databaseQueryResolver = null;
+        $this->addDatabaseMapperResolver(
+            User::class,
+            new QueryResult([
+                UserDataGenerator::factory()->buildUserData()->mutate(['id' => self::EDITED_ID, 'isAdminApp' => true])
+            ])
+        );
+        $this->userTotpService->expects($this->never())->method('disable');
+
+        $json = $this->saveEdit(['totp_reset' => 'on']);
+
+        self::assertSame('ERROR', $json->status);
+        self::assertSame('User not found', $json->description);
+    }
+
+    /**
+     * Removing one's own asks for a code in the preferences, and this is not a way around it.
+     *
+     * @throws ContainerExceptionInterface
+     * @throws Exception
+     * @throws NotFoundExceptionInterface
+     */
+    #[Test]
+    public function nobodyResetsTheirOwn(): void
+    {
+        $this->callerId = self::EDITED_ID;
+        $this->userTotpService->expects($this->never())->method('disable');
+
+        self::assertSame('ERROR', $this->saveEdit(['totp_reset' => 'on'])->status);
         self::assertSame(0, $this->userUpdates);
     }
 
