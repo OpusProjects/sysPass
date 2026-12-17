@@ -453,4 +453,24 @@ class LdapActionsTest extends UnitaryTestCase
 
         self::assertSame(['cn=any'], $this->ldapActions->searchGroupsDn('(a=b)'));
     }
+
+    /**
+     * The values come as a plain list, with no count of them. Looking for one ended the sign-in with
+     * an error in debug mode and kept only the first group otherwise.
+     *
+     * @throws LdapException
+     */
+    public function testGetAttributesKeepsEveryGroup(): void
+    {
+        $groups = ['cn=First,dc=org', 'cn=Second,dc=org'];
+
+        $this->ldap->method('search')->willReturn(
+            new ArrayIterator([['dn' => 'cn=John,dc=org', 'memberof' => $groups, 'givenname' => ['John', 'Johnny']]])
+        );
+
+        $out = $this->ldapActions->getAttributes('a_filter');
+
+        self::assertSame($groups, $out->get('group'));
+        self::assertSame('John', $out->get('name'));
+    }
 }
