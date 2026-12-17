@@ -88,7 +88,26 @@ endif; ?>
                                 <span class="mdl-list__item-sub-title">
                                     <?php
                                     echo __('Enables authentication against an LDAP server.'); ?>
-                                    <br>
+                                </span>
+                            </span>
+                    </li>
+
+                    <li class="mdl-list__item mdl-list__item--two-line ldap-fields" style="<?php echo $configData->isLdapEnabled() ? '' : 'display:none'; ?>">
+                        <div class="mdl-switch__box">
+                            <label class="mdl-switch mdl-js-switch mdl-js-ripple-effect"
+                                   for="ldap_database_enabled">
+                                <input type="checkbox"
+                                       id="ldap_database_enabled"
+                                       class="mdl-switch__input"
+                                       name="ldap_database_enabled" <?php
+                                echo $configData->isLdapDatabaseEnabled() ? 'checked' : ''; ?>/>
+                            </label>
+                        </div>
+
+                        <span class="mdl-list__item-primary-content">
+                                <span><?php
+                                    echo __('Database'); ?></span>
+                                <span class="mdl-list__item-sub-title">
                                     <?php
                                     echo __('This method will use MySQL as fallback.'); ?>
                                 </span>

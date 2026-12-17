@@ -123,4 +123,34 @@ class IndexControllerTest extends IntegrationTestCase
         self::assertCount(1, $value);
         self::assertSame(php_sapi_name(), trim($value->text()));
     }
+
+    /**
+     * Whether database users can still sign in is a setting of its own. It had no field, and saving
+     * the page read the missing one as "no".
+     *
+     * @throws ContainerExceptionInterface
+     * @throws Exception
+     * @throws NotFoundExceptionInterface
+     */
+    #[Test]
+    #[BodyChecker('outputCheckerLdapDatabase')]
+    public function theLdapTabHasTheDatabaseFallbackSwitch()
+    {
+        IntegrationTestCase::runApp(
+            $this->buildContainer(IntegrationTestCase::buildRequest('get', 'index.php', ['r' => 'configManager/index']))
+        );
+    }
+
+    private function outputCheckerLdapDatabase(string $output): void
+    {
+        $switch = (new Crawler($output))->filterXPath('//form[@id="frmLdap"]//input[@name="ldap_database_enabled"]');
+
+        self::assertCount(1, $switch);
+        self::assertNotNull($switch->attr('checked'));
+    }
+
+    protected function getConfigData(): array
+    {
+        return [...parent::getConfigData(), 'isLdapDatabaseEnabled' => true];
+    }
 }
