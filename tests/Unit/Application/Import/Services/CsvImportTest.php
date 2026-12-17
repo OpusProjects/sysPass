@@ -26,6 +26,7 @@ declare(strict_types=1);
 
 namespace SP\Tests\Unit\Application\Import\Services;
 
+use PHPUnit\Framework\Attributes\TestWith;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Constraint\Callback;
 use PHPUnit\Framework\MockObject\MockObject;
@@ -472,5 +473,35 @@ class CsvImportTest extends UnitaryTestCase
         $this->fileHandler = $this->createMock(FileHandlerInterface::class);
 
         $this->csvImport = new CsvImport($this->application, $importHelper, $crypt, $this->fileHandler);
+    }
+
+    /**
+     * An account without a name is called after its address or its login.
+     *
+     * @throws ImportException
+     * @throws FileException
+     */
+    #[TestWith(['a_url', 'a_login', 'a_url'])]
+    #[TestWith(['', 'a_login', 'a_login'])]
+    #[TestWith(['', '', '-'])]
+    public function testDoImportNamesTheAccountsThatHaveNoName(string $url, string $login, string $name)
+    {
+        $params = new CsvImportParamsDto($this->fileHandler, 1, 1);
+
+        $this->fileHandler
+            ->method('readFromCsv')
+            ->willReturnCallback(static function () use ($url, $login) {
+                yield ['', 'Client_name', 'Category_name', $url, $login, 'a_password', 'a_note'];
+            });
+
+        $this->clientService->method('getByName')->willReturn(new Client(['id' => 1]));
+        $this->categoryService->method('getByName')->willReturn(new Category(['id' => 2]));
+        $this->accountService
+            ->expects(self::once())
+            ->method('create')
+            ->with(new Callback(static fn(AccountCreateDto $dto) => $dto->name === $name))
+            ->willReturn(1);
+
+        $this->csvImport->doImport($params);
     }
 }
