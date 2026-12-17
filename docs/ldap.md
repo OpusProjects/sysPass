@@ -91,15 +91,20 @@ group object  (|(objectClass=groupOfNames)(objectClass=groupOfUniqueNames)(objec
 **Active Directory**
 
 ```
-user object   (&(!(UserAccountControl:1.2.840.113556.1.4.804:=32))(|(objectCategory=person)(objectClass=user)))
+user object   (&(!(UserAccountControl:1.2.840.113556.1.4.804:=32))(objectCategory=person)(objectClass=user))
 group object  (objectCategory=group)
 ```
 
 The Active Directory user filter excludes disabled accounts through the `UserAccountControl` bit
-mask, which is why a disabled account fails to be found rather than failing to authenticate.
+mask, which is why a disabled account fails to be found rather than failing to authenticate. Both
+the category and the class are asked for, because a computer is a `user` too and a contact a `person`.
 
 Both types match a typed login against `samaccountname`, `cn`, `uid` and `userPrincipalName` by
 default, so a user may sign in with any of them.
+
+A login that matches **more than one entry** is refused, and the event log names both. The `cn` of one
+person can be the `uid` of another, and nothing tells which of them is signing in. If that happens on
+your directory, set `ldapFilterUserAttributes` to the attribute that is unique there.
 
 The value is composed into the filter as `(&(|<attribute matches>)<object filter>)`, and the typed
 login passes through `ldap_escape($value, '', LDAP_ESCAPE_FILTER)` first — a login containing

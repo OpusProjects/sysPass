@@ -42,7 +42,7 @@ use function SP\logger;
  */
 final class LdapMsAds extends LdapBase
 {
-    public const DEFAULT_FILTER_USER_OBJECT      = '(&(!(UserAccountControl:1.2.840.113556.1.4.804:=32))(|(objectCategory=person)(objectClass=user)))';
+    public const DEFAULT_FILTER_USER_OBJECT      = '(&(!(UserAccountControl:1.2.840.113556.1.4.804:=32))(objectCategory=person)(objectClass=user))';
     public const DEFAULT_FILTER_GROUP_OBJECT     = '(objectCategory=group)';
     public const DEFAULT_FILTER_USER_ATTRIBUTES  = ['samaccountname', 'cn', 'uid', 'userPrincipalName'];
     public const DEFAULT_FILTER_GROUP_ATTRIBUTES = ['memberOf', 'groupMembership', 'memberof:1.2.840.113556.1.4.1941:'];
