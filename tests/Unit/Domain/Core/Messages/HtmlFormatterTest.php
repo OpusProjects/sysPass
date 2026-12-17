@@ -210,4 +210,19 @@ class HtmlFormatterTest extends UnitaryTestCase
         self::assertStringNotContainsString('<a href="#">', $html);
         self::assertStringContainsString('&lt;a href=&quot;#&quot;&gt;', $html);
     }
+
+    /**
+     * The mail to change a password showed the tag of its link as text: whoever wrote it had built
+     * the link, and everything in a line is escaped.
+     */
+    public function testALineThatIsAnAddressIsALink(): void
+    {
+        $url = 'https://a.example/?r=a&b=1';
+
+        self::assertSame(
+            '<div class="description-line"><a href="' . htmlspecialchars($url) . '">'
+            . htmlspecialchars($url) . '</a></div>',
+            $this->formatter->formatDescription([$url])
+        );
+    }
 }
