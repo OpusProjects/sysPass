@@ -45,7 +45,7 @@ use function SP\processException;
 final class CheckReleaseController extends StatusBase
 {
 
-    private const TAG_VERSION_REGEX = '/v?(?P<major>\d+)\.(?P<minor>\d+)\.(?P<patch>\d+)\.(?P<build>\d+)(?P<pre_release>\-[a-z0-9\.]+)?$/';
+    private const TAG_VERSION_REGEX = '/v?(?P<major>\d+)\.(?P<minor>\d+)\.(?P<patch>\d+)(?:\.(?P<build>\d+))?(?P<pre_release>\-[a-z0-9\.]+)?$/';
 
     /**
      * checkReleaseAction
@@ -78,7 +78,7 @@ final class CheckReleaseController extends StatusBase
                                   $matches['minor'].
                                   $matches['patch'].
                                   '.'.
-                                  $matches['build'];
+                                  ($matches['build'] ?? '' ?: '0');
 
                     if (Version::checkVersion(Version::getVersionStringNormalized(), $pubVersion)) {
                         return ActionResponse::ok('', [
