@@ -51,7 +51,7 @@ final class SaveController extends SimpleControllerBase
     }
 
     /**
-     * @param EventMessage<mixed> $eventMessage
+     * @param EventMessage $eventMessage
      */
     private function handleEventsConfig(ConfigDataInterface $configData, EventMessage $eventMessage): void
     {
