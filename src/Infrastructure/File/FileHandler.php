@@ -72,7 +72,7 @@ final class FileHandler extends SplFileObject implements FileHandlerInterface
      */
     public function write(string $data): FileHandlerInterface
     {
-        if ($this->fwrite($data) === false) {
+        if ($this->fwrite($data) !== strlen($data)) {
             throw FileException::error(sprintf(__('Unable to read/write the file (%s)'), $this->file));
         }
 
@@ -219,11 +219,16 @@ final class FileHandler extends SplFileObject implements FileHandlerInterface
         try {
             @chmod($temp, 0600);
 
-            if (fwrite($handle, $data) === false) {
+            // Less than all of it is what a full disk takes, and the rest of the configuration was lost.
+            if (fwrite($handle, $data) !== strlen($data)) {
                 throw FileException::error(sprintf(__('Unable to read/write the file (%s)'), $this->file));
             }
 
             fflush($handle);
+        } catch (FileException $e) {
+            @unlink($temp);
+
+            throw $e;
         } finally {
             fclose($handle);
         }
