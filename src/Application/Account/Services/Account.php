@@ -690,9 +690,12 @@ final class Account extends Service implements AccountService
                 $changeOwner = false;
                 $changeUserGroup = false;
 
-                if (AccountAcl::getShowPermission($userData, $userProfile)) {
-                    $account = $this->getById($dto->accountId);
+                // A private account does not exist for anybody but its owner, here as everywhere.
+                // The history manager restores by id, and reached one without this.
+                $account = $this->getById($dto->accountId);
+                $this->assertNotWithheldAsPrivate($account);
 
+                if (AccountAcl::getShowPermission($userData, $userProfile)) {
                     $changeOwner = $this->userCanChangeOwner($userData, $userProfile, $account);
                     $changeUserGroup = $this->userCanChangeGroup($userData, $userProfile, $account);
                 }
@@ -709,7 +712,7 @@ final class Account extends Service implements AccountService
                 // the privacy from one that had it.
                 $dto = $this->constrainPrivacyToPermission($dto);
 
-                $this->addHistory($dto->accountId);
+                $this->addHistoryFor($account);
 
                 $result = $this->accountRepository->restoreModified(
                     $dto->accountId,
