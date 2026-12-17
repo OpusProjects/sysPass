@@ -26,6 +26,7 @@ declare(strict_types=1);
 
 namespace SP\Infrastructure\Util;
 
+use ReflectionType;
 use ReflectionException;
 use ReflectionMethod;
 use ReflectionNamedType;
@@ -141,9 +142,13 @@ final class Util
             return [];
         }
 
-        return $reflectionType instanceof ReflectionUnionType
-            ? $reflectionType->getTypes()
-            : [$reflectionType];
+        // An intersection has no single name to convert a request's value to
+        return array_values(
+            array_filter(
+                $reflectionType instanceof ReflectionUnionType ? $reflectionType->getTypes() : [$reflectionType],
+                static fn(ReflectionType $type) => $type instanceof ReflectionNamedType
+            )
+        );
     }
 
     /**

@@ -296,9 +296,7 @@ abstract class BootstrapBase implements BootstrapInterface
     }
 
     /**
-     * @template T of object
-     * @param class-string<T> $class
-     * @return T&object
+     * @param class-string $class
      */
     final protected function buildInstanceFor(string $class): object
     {

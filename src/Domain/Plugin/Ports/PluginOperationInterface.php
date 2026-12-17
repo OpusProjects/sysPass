@@ -39,7 +39,7 @@ interface PluginOperationInterface
 {
     /**
      * @param int $itemId
-     * @param mixed $data
+     * @param object $data
      *
      * @return int
      * @throws CryptoException
@@ -52,7 +52,7 @@ interface PluginOperationInterface
 
     /**
      * @param int $itemId
-     * @param mixed $data
+     * @param object $data
      *
      * @return int
      * @throws CryptoException
@@ -71,7 +71,7 @@ interface PluginOperationInterface
     public function delete(int $itemId): void;
 
     /**
-     * @template T
+     * @template T of object
      *
      * @param int $itemId
      * @param class-string<T> $class

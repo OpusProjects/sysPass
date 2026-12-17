@@ -36,7 +36,9 @@ use SP\Domain\Common\Attributes\Hydratable;
 trait SerializedModel
 {
     /**
-     * @inheritDoc
+     * @template THydrate of object
+     * @param class-string<THydrate> $class
+     * @return THydrate|null
      */
     public function hydrate(string $class): ?object
     {
@@ -58,13 +60,18 @@ trait SerializedModel
         );
     }
 
-    private static function deserializeWithFallback(string $data, string $class): ?object
+    /**
+     * @template T of object
+     * @param class-string<T> $class
+     * @return T
+     */
+    private static function deserializeWithFallback(string $data, string $class): object
     {
         if (str_starts_with($data, '{') || str_starts_with($data, '[')) {
             return Serde::deserializeObjectFromJson($data, $class);
         }
 
-        return Serde::deserialize($data, $class) ?: null;
+        return Serde::deserialize($data, $class);
     }
 
     private function parseAttribute(callable $callback): mixed

@@ -107,7 +107,7 @@ final class DownloadBackupDbController extends SimpleControllerBase
             ResponseStatus::OK,
             function (ResponseService $response) use ($file) {
                 $response->header('Cache-Control', 'max-age=60, must-revalidate')
-                         ->header('Content-length', $file->getFileSize())
+                         ->header('Content-length', (string)$file->getFileSize())
                          ->header('Content-type', $file->getFileType())
                          ->header('Content-Description', ' sysPass file')
                          ->header('Content-transfer-encoding', 'chunked')

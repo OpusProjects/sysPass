@@ -114,12 +114,6 @@ final class JsonMessage implements JsonSerializable
      */
     public function getJsonArray(): array
     {
-        $out = [];
-
-        foreach ($this as $key => $value) {
-            $out[$key] = $value;
-        }
-
-        return $out;
+        return get_object_vars($this);
     }
 }

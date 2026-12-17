@@ -63,7 +63,6 @@ final class NotificationEvent extends Service implements EventReceiver
     /**
      * Update event
      *
-     * @param string $eventType Event name
      * @param Event $event Event object
      */
     public function update(Event $event): void

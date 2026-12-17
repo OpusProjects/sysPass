@@ -59,7 +59,7 @@ abstract class DataGridBase implements DataGridInterface
      * The matrix data
      */
     protected ?DataGridDataInterface $data = null;
-    protected ?DataGridPagerBase $pager = null;
+    protected ?DataGridPagerInterface $pager = null;
     /**
      * The actions associated with the matrix elements
      *

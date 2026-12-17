@@ -44,9 +44,9 @@ final class DataGridActionSearch extends DataGridActionBase
     /**
      * DataGridActionSearch constructor.
      */
-    public function __construct(?string $id = null)
+    public function __construct(int|string|null $id = null)
     {
-        parent::__construct($id);
+        parent::__construct($id !== null ? (string)$id : null);
 
         $this->setSkip(true);
     }

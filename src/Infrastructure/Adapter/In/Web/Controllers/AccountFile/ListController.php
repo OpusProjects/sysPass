@@ -64,7 +64,7 @@ final class ListController extends AccountFileBase
 
         $files = $this->accountFileService->getByAccountId($accountId);
 
-        $this->view->assign('deleteEnabled', $this->request->analyzeInt('del', false));
+        $this->view->assign('deleteEnabled', $this->request->analyzeInt('del', 0));
         $this->view->assign('files', $files);
         $this->view->assign('fileViewRoute', $this->acl->getRouteFor(AclActionsInterface::ACCOUNT_FILE_VIEW));
         $this->view->assign(
