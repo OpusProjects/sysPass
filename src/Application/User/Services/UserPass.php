@@ -65,7 +65,9 @@ final class UserPass extends Service implements UserPassService
                 'id' => $id,
                 'pass' => Hash::hashPassword($userPass),
                 'isChangePass' => false,
-                'isChangedPass' => true,
+                // It is the same password under another hash, and the master password is still kept
+                // with it. Told that it had changed, the next sign-in asked for the previous one.
+                'isChangedPass' => false,
                 'isMigrate' => false
             ]
         );
