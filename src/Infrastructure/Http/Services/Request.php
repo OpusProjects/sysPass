@@ -424,7 +424,7 @@ class Request implements RequestService
         // Check in style of RFC 7239
         if (!empty($forwarded)
             && preg_match_all(
-                '/proto=(?P<proto>(\w+))|host=(?P<host>([\w.]+))/i',
+                '/proto=(?P<proto>(\w+))|host="?(?P<host>[\w.:\[\]\-]+)"?/i',
                 $forwarded,
                 $matches
             )

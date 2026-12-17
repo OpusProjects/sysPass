@@ -26,6 +26,7 @@ declare(strict_types=1);
 
 namespace SP\Tests\Unit\Infrastructure\Http\Services;
 
+use PHPUnit\Framework\Attributes\TestWith;
 use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
@@ -904,5 +905,22 @@ class RequestTest extends UnitaryTestCase
         $this->paramsGet = $this->symfonyRequest->query;
         $this->server = $this->symfonyRequest->server;
         $this->files = $this->symfonyRequest->files;
+    }
+
+    /**
+     * A host can have a dash and a port, and with a port the standard has it quoted.
+     */
+    #[TestWith(['pass.my-company.com', 'pass.my-company.com'])]
+    #[TestWith(['"pass.my-company.com:8443"', 'pass.my-company.com:8443'])]
+    #[TestWith(['"[2001:db8::1]:8443"', '[2001:db8::1]:8443'])]
+    public function testGetForwardedDataReadsTheWholeHost(string $sent, string $expected)
+    {
+        $this->ensureGet();
+        $this->headers->set('Forwarded', sprintf('for=192.0.2.1;host=%s;proto=https', $sent));
+
+        $this->assertSame(
+            $expected,
+            (new Request($this->symfonyRequest, $this->cryptPKI))->getForwardedData()['host']
+        );
     }
 }
