@@ -104,7 +104,9 @@ final readonly class DatabaseAuth implements DatabaseAuthService
                 return false;
             }
 
-            if (Hash::checkHashKey($userLoginDto->getLoginPass() ?? '', $userDto->pass)) {
+            // A user imported from the directory has no password here until the first sign-in. It costs
+            // the same to refuse as any other, for the reason that the catch block below gives.
+            if (Hash::checkHashKey($userLoginDto->getLoginPass() ?? '', $userDto->pass ?: self::ABSENT_USER_HASH)) {
                 $this->rehashIfOutdated($userDto, $userLoginDto->getLoginPass() ?? '');
 
                 return $userDto;

@@ -154,7 +154,8 @@ class LdapImportTest extends UnitaryTestCase
                 'notes' => 'Imported from LDAP',
                 'userGroupId' => 100,
                 'userProfileId' => 200,
-                'isLdap' => true
+                'isLdap' => true,
+                'pass' => ''
             ]
         );
 
@@ -214,7 +215,8 @@ class LdapImportTest extends UnitaryTestCase
                 'notes' => 'Imported from LDAP',
                 'userGroupId' => 100,
                 'userProfileId' => 200,
-                'isLdap' => true
+                'isLdap' => true,
+                'pass' => ''
             ]
         );
 
@@ -300,7 +302,8 @@ class LdapImportTest extends UnitaryTestCase
                 'notes' => 'Imported from LDAP',
                 'userGroupId' => 100,
                 'userProfileId' => 200,
-                'isLdap' => true
+                'isLdap' => true,
+                'pass' => ''
             ]
         );
 
@@ -511,6 +514,28 @@ class LdapImportTest extends UnitaryTestCase
             $this->userGroupService,
             $this->ldapActionsService,
             $this->createStub(LdapConnectionHandler::class)
+        );
+    }
+
+    /**
+     * Every user was refused by the database, which takes no null for the password.
+     *
+     * @throws LdapException
+     */
+    public function testAUserIsImportedWithAnEmptyHash()
+    {
+        $this->ldapActionsService->method('getObjects')->willReturn(
+            new LdapResults(new ArrayIterator([['test_user' => ['Test User'], 'test_login' => ['a_login', 'another']]]))
+        );
+        $this->userService->expects($this->once())
+                          ->method('create')
+                          ->with(self::callback(
+                              static fn(User $user) => $user->getPass() === '' && $user->getLogin() === 'a_login'
+                          ));
+
+        $this->ldapImport->importUsers(
+            new LdapParams('localhost', LdapTypeEnum::STD, 'a_user', 'a_password'),
+            new LdapImportParamsDto(100, 200, 'test_login', 'test_user', 'test_group', 'test_filter')
         );
     }
 }
