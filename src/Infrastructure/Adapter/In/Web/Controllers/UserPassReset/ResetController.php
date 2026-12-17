@@ -44,7 +44,9 @@ final class ResetController extends ControllerBase
     {
         $this->layoutHelper->getCustomLayout('reset', 'userpassreset');
 
-        if ($hash !== null && $this->configData->isMailEnabled()) {
+        // Not only mails bring here: who has to change the password is sent to it when signing in, and
+        // was left out for good without mail. The hash is what is checked, when saving.
+        if ($hash !== null) {
             $this->view->assign('hash', $hash);
         } else {
             // Not rendered here: the action returns the rendered view below, and echoing it as

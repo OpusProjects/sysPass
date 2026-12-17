@@ -68,17 +68,23 @@ class UnavailablePageTest extends IntegrationTestCase
     }
 
     /**
-     * The reset page is reached from the mailed link, so it is unavailable for the same reason.
+     * Who has to change the password is sent to the reset page when signing in, with mail or not.
      *
      * @throws ContainerExceptionInterface
      * @throws Exception
      * @throws NotFoundExceptionInterface
      */
     #[Test]
-    #[BodyChecker('outputCheckerUnavailable')]
-    public function theResetPageSaysSoWhenMailIsOff()
+    #[BodyChecker('outputCheckerReset')]
+    public function theResetPageIsTheFormWhenMailIsOff()
     {
-        $this->whenAsking(['r' => 'userPassReset/reset/' . self::$faker->sha1()]);
+        $this->whenAsking(['r' => 'userPassReset/reset/abcdef']);
+    }
+
+    private function outputCheckerReset(string $output): void
+    {
+        self::assertStringNotContainsString('Option unavailable', $output);
+        self::assertStringContainsString('value="abcdef"', $output);
     }
 
     /**
