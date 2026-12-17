@@ -914,6 +914,20 @@ class ApiTest extends UnitaryTestCase
         $this->assertNull($this->apiService->getParamArray($param));
     }
 
+    /**
+     * Clients that send their unset fields as null get the default, like those that leave them out.
+     *
+     * @throws ServiceException
+     */
+    public function testGetParamArrayReturnsDefaultWhenNull(): void
+    {
+        $param = self::$faker->colorName();
+
+        $this->apiRequest->expects(self::once())->method('get')->with($param)->willReturn(null);
+
+        $this->assertSame([], $this->apiService->getParamArray($param, false, []));
+    }
+
     #[DataProvider('getParamRawDataProvider')]
     public function testGetParamRaw(mixed $value, mixed $expected, bool $required, bool $present)
     {
