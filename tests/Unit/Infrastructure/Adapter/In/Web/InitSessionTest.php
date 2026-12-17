@@ -111,11 +111,15 @@ class InitSessionTest extends UnitaryTestCase
     public function testAnExpiredSessionIsRestarted(): void
     {
         $this->configData->setSessionTimeout(60);
+        $this->session->setUserData(new UserDto(login: 'a_user'));
         $this->session->setLastActivity(time() - 3600);
 
         $this->invokeInitUserSession();
 
-        self::assertArrayNotHasKey('context', $_SESSION);
+        // Neither the stored session nor the one this request goes on with: it was still served.
+        self::assertFalse($this->session->isLoggedIn());
+        self::assertSame(0, $this->session->getLastActivity());
+        self::assertNull($_SESSION['context']->get('user'));
     }
 
     /**
@@ -172,7 +176,7 @@ class InitSessionTest extends UnitaryTestCase
 
         $this->invokeInitUserSession();
 
-        self::assertArrayNotHasKey('context', $_SESSION);
+        self::assertFalse($this->session->isLoggedIn());
     }
 
     /**
@@ -291,11 +295,11 @@ class InitSessionTest extends UnitaryTestCase
         $this->userService = $this->createStub(UserService::class);
         $this->userService->method('getById')->willReturn(new User(['id' => 7, 'isDisabled' => true]));
 
-        $init = $this->buildInitForAFreshSession(new Session());
+        $init = $this->buildInitForAFreshSession($session = new Session());
 
         $init->initialize(IndexController::class);
 
-        self::assertArrayNotHasKey('context', $_SESSION, 'the session must be gone');
+        self::assertFalse($session->isLoggedIn(), 'the session must be gone');
     }
 
     /**
@@ -317,9 +321,9 @@ class InitSessionTest extends UnitaryTestCase
         $this->configService = $this->createStub(ConfigService::class);
         $this->configService->method('getByParam')->willReturn((string)($vault->getTimeSet() + $changedAfter));
 
-        $this->buildInitForAFreshSession(new Session())->initialize(IndexController::class);
+        $this->buildInitForAFreshSession($session = new Session())->initialize(IndexController::class);
 
-        self::assertSame($isEnded, !array_key_exists('context', $_SESSION));
+        self::assertSame($isEnded, $session->getVault() === null);
     }
 
     /**
