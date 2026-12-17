@@ -628,4 +628,29 @@ class SessionTest extends UnitaryTestCase
 
         self::assertFalse($next->isLoggedIn());
     }
+
+    /**
+     * A session whose id was renewed by another request is gone for this one. It must not make a new
+     * one, nor change the id that this request goes on with.
+     *
+     * @throws ContextException
+     * @throws SPException
+     */
+    #[Test]
+    public function aRenewedSessionIsNotOpenedAgain()
+    {
+        $session = $this->givenAStartedSession();
+        $sessionId = session_id();
+        Session::close();
+
+        session_start();
+        session_destroy();
+        session_id($sessionId);
+
+        $session->setLocale('es_ES');
+
+        self::assertSame($sessionId, session_id());
+        self::assertSame(PHP_SESSION_NONE, session_status());
+        self::assertSame('es_ES', $session->getLocale());
+    }
 }
