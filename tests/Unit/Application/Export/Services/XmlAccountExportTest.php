@@ -25,6 +25,7 @@ declare(strict_types=1);
 
 namespace SP\Tests\Unit\Application\Export\Services;
 
+use SP\Domain\Account\Models\Account;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\MockObject\Exception;
 use PHPUnit\Framework\MockObject\MockObject;
@@ -154,5 +155,25 @@ class XmlAccountExportTest extends UnitaryTestCase
             $this->accountService,
             $this->accountToTagService
         );
+    }
+
+    /**
+     * A linked account has the password of the other one, and its own is an old one or none.
+     *
+     * @throws Exception
+     * @throws ServiceException
+     */
+    public function testALinkedAccountIsExportedWithThePasswordItHas()
+    {
+        $parent = new Account(['id' => 1, 'name' => 'parent', 'pass' => 'the_pass', 'key' => 'the_key']);
+        $linked = new Account(['id' => 2, 'name' => 'linked', 'parentId' => 1, 'pass' => 'old', 'key' => 'old']);
+
+        $this->accountService->method('getAllBasic')->willReturn([$linked, $parent]);
+        $this->accountToTagService->method('getTagsByAccountIds')->willReturn([]);
+
+        $nodes = $this->xmlAccountExport->export()->firstChild->childNodes;
+
+        $this->assertEquals('the_pass', $nodes->item(6)->nodeValue);
+        $this->assertEquals('the_key', $nodes->item(7)->nodeValue);
     }
 }

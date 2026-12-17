@@ -78,15 +78,25 @@ final class XmlAccountExport extends XmlExportEntityBase implements XmlAccountEx
                 array_map(static fn($account) => $account->getId() ?? 0, $accounts)
             );
 
+            $accountsById = [];
+
             foreach ($accounts as $account) {
+                $accountsById[$account->getId() ?? 0] = $account;
+            }
+
+            foreach ($accounts as $account) {
+                // A linked account has the password of the one it is linked to. Its own is an old one,
+                // or none, and the link itself is not exported.
+                $secret = $accountsById[$account->getParentId() ?? 0] ?? $account;
+
                 $accountName = $this->createTextElement('name', $account->getName() ?? '');
                 $accountCustomerId = $this->document->createElement('clientId', (string)$account->getClientId());
                 $accountCategoryId = $this->document->createElement('categoryId', (string)$account->getCategoryId());
                 $accountLogin = $this->createTextElement('login', $account->getLogin() ?? '');
                 $accountUrl = $this->createTextElement('url', $account->getUrl() ?? '');
                 $accountNotes = $this->createTextElement('notes', $account->getNotes() ?? '');
-                $accountPass = $this->createTextElement('pass', $account->getPass() ?? '');
-                $accountIV = $this->createTextElement('key', $account->getKey() ?? '');
+                $accountPass = $this->createTextElement('pass', $secret->getPass() ?? '');
+                $accountIV = $this->createTextElement('key', $secret->getKey() ?? '');
                 $tags = $this->document->createElement('tags');
 
                 foreach ($tagsByAccount[$account->getId() ?? 0] ?? [] as $itemData) {
