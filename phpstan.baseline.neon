@@ -229,40 +229,10 @@ parameters:
 			path: src/Domain/Common/Adapters/Serde.php
 
 		-
-			message: '#^Call to function is_string\(\) with string will always evaluate to true\.$#'
-			identifier: function.alreadyNarrowedType
-			count: 1
-			path: src/Domain/Common/Dtos/Dto.php
-
-		-
-			message: '#^Method SP\\Domain\\Common\\Dtos\\Dto\:\:getConstructorParametersFromClass\(\) should return array\<null\> but returns array\<string, int\<0, max\>\>\.$#'
-			identifier: return.type
-			count: 1
-			path: src/Domain/Common/Dtos/Dto.php
-
-		-
-			message: '#^Unsafe usage of new static\(\)\.$#'
-			identifier: new.static
-			count: 3
-			path: src/Domain/Common/Dtos/Dto.php
-
-		-
 			message: '#^PHPDoc tag @return with type THydrate\|null is not subtype of native type object\|null\.$#'
 			identifier: return.phpDocType
 			count: 1
 			path: src/Domain/Common/Models/HydratableModel.php
-
-		-
-			message: '#^Unsafe usage of new static\(\)\.$#'
-			identifier: new.static
-			count: 3
-			path: src/Domain/Common/Models/Model.php
-
-		-
-			message: '#^PHPDoc tag @return with type SP\\Domain\\Common\\Ports\\Dto is not subtype of native type static\(SP\\Domain\\Common\\Ports\\Dto\)\.$#'
-			identifier: return.phpDocType
-			count: 1
-			path: src/Domain/Common/Ports/Dto.php
 
 		-
 			message: '#^Comparison operation "\>\=" between int\<80400, 80699\> and 80400 is always true\.$#'
@@ -317,18 +287,6 @@ parameters:
 			identifier: generics.notSubtype
 			count: 1
 			path: src/Domain/Core/DataCollection.php
-
-		-
-			message: '#^Unsafe usage of new static\(\)\.$#'
-			identifier: new.static
-			count: 5
-			path: src/Domain/Core/Exceptions/SPException.php
-
-		-
-			message: '#^Unsafe usage of new static\(\)\.$#'
-			identifier: new.static
-			count: 1
-			path: src/Domain/Core/Messages/MessageBase.php
 
 		-
 			message: '#^Method SP\\Domain\\Database\\Ports\\DatabaseInterface\:\:runQuery\(\) return type with generic class SP\\Domain\\Common\\Dtos\\QueryResult does not specify its types\: T$#'
@@ -1175,12 +1133,6 @@ parameters:
 			identifier: parameter.notFound
 			count: 1
 			path: src/Infrastructure/Events/EventDispatcherBase.php
-
-		-
-			message: '#^Unsafe usage of new static\(\)\.$#'
-			identifier: new.static
-			count: 1
-			path: src/Infrastructure/File/FileCacheBase.php
 
 		-
 			message: '#^Negated boolean expression is always true\.$#'

@@ -50,14 +50,4 @@ interface Dto
      * @param array<string, mixed> $properties
      */
     public static function fromArray(array $properties): static;
-
-    /**
-     * Set any properties in batch mode. This allows to set any property from dynamic calls.
-     *
-     * @param string[] $properties
-     * @param mixed[] $values
-     *
-     * @return Dto Returns a new instance with the poperties set.
-     */
-    public function setBatch(array $properties, array $values): static;
 }

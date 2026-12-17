@@ -79,7 +79,7 @@ final class AccountAclEnforcer
         );
 
         if ($accountPermission->checkAccountAccess($actionId) === false) {
-            throw new AccountPermissionException(SPException::INFO);
+            throw new AccountPermissionException(type: SPException::INFO);
         }
     }
 }

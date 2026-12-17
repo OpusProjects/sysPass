@@ -29,6 +29,10 @@ use Throwable;
 
 /**
  * Extends the Exception class to provide hints within messages
+ *
+ * Its factories build the class they are called on, so every constructor takes the same parameters
+ *
+ * @phpstan-consistent-constructor
  */
 class SPException extends \Exception
 {

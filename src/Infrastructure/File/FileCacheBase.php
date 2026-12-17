@@ -33,6 +33,8 @@ use function SP\__;
 
 /**
  * Class FileCacheBase
+ *
+ * @phpstan-consistent-constructor
  */
 abstract class FileCacheBase implements FileCacheService
 {

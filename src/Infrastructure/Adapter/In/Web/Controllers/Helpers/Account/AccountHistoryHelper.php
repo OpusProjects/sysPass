@@ -163,7 +163,7 @@ final class AccountHistoryHelper extends AccountHelperBase
         $this->accountPermission = $this->accountAclService->getAcl($this->actionId, $acccountAclDto, true);
 
         if ($this->accountPermission->checkAccountAccess($this->actionId) === false) {
-            throw new AccountPermissionException(SPException::INFO);
+            throw new AccountPermissionException(type: SPException::INFO);
         }
     }
 

@@ -79,16 +79,14 @@ abstract class Dto implements DtoInterface
         try {
             return $reflectionClass->newInstanceArgs($parameters);
         } catch (ReflectionException $e) {
-            processException($e);
+            throw SPException::from($e);
         }
-
-        return new static();
     }
 
     /**
      * @template T of object
      * @param ReflectionClass<T> $reflectionClass
-     * @return null[]
+     * @return array<string, int> The names of the parameters, to be filled in by the caller
      * @throws SPException
      */
     private static function getConstructorParametersFromClass(ReflectionClass $reflectionClass): array
@@ -97,9 +95,8 @@ abstract class Dto implements DtoInterface
             throw SPException::error('Cannot mutate a class without a constructor');
         }
 
-        return array_map(
-            null,
-            array_flip(array_map(static fn($p) => $p->getName(), $reflectionClass->getConstructor()->getParameters()))
+        return array_flip(
+            array_map(static fn($p) => $p->getName(), $reflectionClass->getConstructor()->getParameters())
         );
     }
 
@@ -190,22 +187,6 @@ abstract class Dto implements DtoInterface
     }
 
     /**
-     * @inheritDoc
-     * @param string[] $properties
-     * @param mixed[] $values
-     */
-    public function setBatch(array $properties, array $values): static
-    {
-        $filteredProperties = array_filter(
-            array_combine($properties, $values),
-            fn($key) => is_string($key),
-            ARRAY_FILTER_USE_KEY
-        );
-
-        return new static($filteredProperties);
-    }
-
-    /**
      * @param array<string, mixed> $properties
      * @throws SPException
      */
@@ -223,9 +204,7 @@ abstract class Dto implements DtoInterface
         try {
             return $reflectionClass->newInstanceArgs($parameters);
         } catch (ReflectionException $e) {
-            processException($e);
+            throw SPException::from($e);
         }
-
-        return new static();
     }
 }

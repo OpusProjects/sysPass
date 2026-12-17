@@ -53,7 +53,7 @@ final class ClearController extends TrackBase
     {
         try {
             if (!$this->acl->checkUserAccess(AclActionsInterface::TRACK_CLEAR)) {
-                throw new UnauthorizedActionException(SPException::ERROR);
+                throw new UnauthorizedActionException(type: SPException::ERROR);
             }
 
             $this->trackService->clear();
