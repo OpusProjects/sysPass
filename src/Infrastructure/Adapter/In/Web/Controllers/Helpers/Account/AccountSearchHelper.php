@@ -290,7 +290,7 @@ final class AccountSearchHelper extends HelperBase
         $userPreferences = $this->context->getUserData()->preferences ?? new UserPreferences();
         $showOptionalActions = $userPreferences->isOptionalActions()
                                || $userPreferences->isResultsAsCards()
-                               || ($userPreferences->getUserId() === 0
+                               || (!$userPreferences->getUserId()
                                    && $this->configData->isResultsAsCards());
 
         $dataGrid = new DataGrid($this->theme);
