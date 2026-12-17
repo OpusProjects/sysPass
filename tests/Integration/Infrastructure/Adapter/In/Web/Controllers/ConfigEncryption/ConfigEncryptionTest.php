@@ -26,6 +26,7 @@ declare(strict_types=1);
 
 namespace SP\Tests\Integration\Infrastructure\Adapter\In\Web\Controllers\ConfigEncryption;
 
+use SP\Application\Crypt\Ports\MasterPassService;
 use SP\Domain\Crypt\Ports\SessionKeyService;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
@@ -215,6 +216,33 @@ class ConfigEncryptionTest extends IntegrationTestCase
         IntegrationTestCase::runApp(
             $this->buildContainer(
                 IntegrationTestCase::buildRequest('get', 'index.php', ['r' => 'configEncryption/refresh'])
+            )
+        );
+    }
+
+    /**
+     * A second change in the session that made the first one answered "Master password updated" and
+     * changed nothing.
+     *
+     * @throws ContainerExceptionInterface
+     * @throws NotFoundExceptionInterface
+     * @throws Exception
+     */
+    #[Test]
+    public function saveDoesNotSayItChangedWhatItDidNot(): void
+    {
+        $masterPassService = $this->createMock(MasterPassService::class);
+        $masterPassService->method('checkUserUpdateMPass')->willReturn(false);
+        $masterPassService->expects($this->never())->method('changeMasterPassword');
+
+        $this->expectOutputString(
+            '{"status":"WARNING","description":"Please, restart the session for update it","data":null}'
+        );
+
+        IntegrationTestCase::runApp(
+            $this->buildContainer(
+                IntegrationTestCase::buildRequest('post', 'index.php', ['r' => 'configEncryption/save']),
+                [MasterPassService::class => $masterPassService]
             )
         );
     }

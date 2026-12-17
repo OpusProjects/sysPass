@@ -86,7 +86,9 @@ final class SaveController extends SimpleControllerBase
 
 
         if (!$this->masterPassService->checkUserUpdateMPass($this->session->getUserData()->lastUpdateMPass ?? 0)) {
-            return ActionResponse::ok(__u('Master password updated'), __u('Please, restart the session for update it'));
+            // Nothing is changed here. Said as a success, a second change in the same session was
+            // taken as done, with the password that was not set.
+            return ActionResponse::warning(__u('Please, restart the session for update it'));
         }
 
         if (empty($newMasterPass) || empty($currentMasterPass)) {
