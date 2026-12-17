@@ -179,7 +179,7 @@ class LdapAuthTest extends UnitaryTestCase
             ->willReturn($attributes);
 
         $this->ldap
-            ->expects(self::once())
+            ->expects(self::never())
             ->method('isUserInGroup')
             ->with($attributes->get('dn'), $userLoginData->getLoginUser(), $attributes->get('group'))
             ->willReturn(true);
@@ -201,9 +201,8 @@ class LdapAuthTest extends UnitaryTestCase
         $ldapActions = $this->createMock(LdapActionsService::class);
 
         $this->ldap
-            ->expects(self::once())
-            ->method('connect')
-            ->with(null, null);
+            ->expects(self::exactly(2))
+            ->method('connect');
 
         $filter = 'test';
 
@@ -219,6 +218,7 @@ class LdapAuthTest extends UnitaryTestCase
             ->willReturn($ldapActions);
 
         $attributes = $this->buildAttributes();
+        $attributes->set('expire', 0);
 
         $ldapActions
             ->expects(self::once())
@@ -680,9 +680,8 @@ class LdapAuthTest extends UnitaryTestCase
                                                ]);
 
         $this->ldap
-            ->expects(self::once())
-            ->method('connect')
-            ->with(null, null);
+            ->expects(self::exactly(2))
+            ->method('connect');
 
         $this->ldap
             ->expects(self::once())
@@ -725,10 +724,10 @@ class LdapAuthTest extends UnitaryTestCase
         AttributeCollection           $attributes,
         bool                          $isInGroup
     ): void {
-        // A successful lookup reconnects with the resolved dn/password, so connect() is called
-        // twice in that case; a failed one never gets that far.
+        // It reconnects with the resolved dn/password, whether in the group or not: what the
+        // lookup of the group says is told afterwards.
         $this->ldap
-            ->expects(self::exactly($isInGroup ? 2 : 1))
+            ->expects(self::exactly(2))
             ->method('connect');
 
         $this->ldap
@@ -763,5 +762,110 @@ class LdapAuthTest extends UnitaryTestCase
         $this->configData = $this->createMock(ConfigDataInterface::class);
 
         $this->ldapAuth = new LdapAuth($this->ldap, $this->eventDispatcher, $this->configData);
+    }
+
+    /**
+     * A wrong service account is refused by the directory as a wrong password is, and it is not the
+     * fault of who signs in: it must not be taken for a wrong login.
+     *
+     * @throws Exception
+     */
+    public function testAWrongServiceAccountIsNotAWrongLogin()
+    {
+        $userLoginData = new UserLoginDto();
+        $userLoginData->setLoginUser('a_user');
+        $userLoginData->setLoginPass('a_password');
+
+        $this->ldap->expects(self::once())
+                   ->method('connect')
+                   ->willThrowException(LdapException::error('Error', null, 49));
+
+        $out = $this->ldapAuth->authenticate($userLoginData);
+
+        self::assertFalse($out->isOk());
+        self::assertSame(1, $out->getStatusCode());
+    }
+
+    /**
+     * The password of the user is the second bind, and its code is the one that counts.
+     *
+     * @throws Exception
+     */
+    public function testAWrongPasswordKeepsItsCode()
+    {
+        $userLoginData = new UserLoginDto();
+        $userLoginData->setLoginUser('a_user');
+        $userLoginData->setLoginPass('a_password');
+
+        $attributes = $this->buildAttributes();
+        $attributes->set('expire', 0);
+
+        $ldapActions = $this->createStub(LdapActionsService::class);
+        $ldapActions->method('getAttributes')->willReturn($attributes);
+
+        $this->ldap->method('getUserDnFilter')->willReturn('test');
+        $this->ldap->method('actions')->willReturn($ldapActions);
+        $this->ldap->method('isUserInGroup')->willReturn(true);
+        $this->ldap->method('connect')->willReturnCallback(static function (?string $dn = null): void {
+            if ($dn !== null) {
+                throw LdapException::error('Error', null, 49);
+            }
+        });
+
+        self::assertSame(49, $this->ldapAuth->authenticate($userLoginData)->getStatusCode());
+    }
+
+    /**
+     * Who is not in the group is told so, and only after the right password: the answer says that
+     * the login exists.
+     *
+     * @throws Exception
+     */
+    public function testAWrongPasswordIsToldBeforeTheGroup()
+    {
+        $userLoginData = new UserLoginDto();
+        $userLoginData->setLoginUser('a_user');
+        $userLoginData->setLoginPass('a_password');
+
+        $attributes = $this->buildAttributes();
+        $attributes->set('expire', 0);
+
+        $ldapActions = $this->createStub(LdapActionsService::class);
+        $ldapActions->method('getAttributes')->willReturn($attributes);
+
+        $this->ldap->method('getUserDnFilter')->willReturn('test');
+        $this->ldap->method('actions')->willReturn($ldapActions);
+        $this->ldap->method('isUserInGroup')->willThrowException(LdapException::error('No group', null, 32));
+        $this->ldap->method('connect')->willReturnCallback(static function (?string $dn, ?string $pass = null): void {
+            if ($dn !== null && $pass !== 'the_right_one') {
+                throw LdapException::error('Error', null, 49);
+            }
+        });
+
+        self::assertSame(49, $this->ldapAuth->authenticate($userLoginData)->getStatusCode());
+
+        $userLoginData->setLoginPass('the_right_one');
+
+        self::assertSame(1, $this->ldapAuth->authenticate($userLoginData)->getStatusCode());
+    }
+
+    /**
+     * The base of the settings may not exist, and the directory says so as if it were the user.
+     *
+     * @throws Exception
+     */
+    public function testAWrongBaseIsNotAWrongLogin()
+    {
+        $userLoginData = new UserLoginDto();
+        $userLoginData->setLoginUser('a_user');
+        $userLoginData->setLoginPass('a_password');
+
+        $ldapActions = $this->createStub(LdapActionsService::class);
+        $ldapActions->method('getAttributes')->willThrowException(LdapException::error('No object', null, 32));
+
+        $this->ldap->method('getUserDnFilter')->willReturn('test');
+        $this->ldap->method('actions')->willReturn($ldapActions);
+
+        self::assertSame(1, $this->ldapAuth->authenticate($userLoginData)->getStatusCode());
     }
 }

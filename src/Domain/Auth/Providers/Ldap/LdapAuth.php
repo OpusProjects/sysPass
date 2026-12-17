@@ -68,22 +68,52 @@ final readonly class LdapAuth implements LdapAuthService
         try {
             $ldapAuthData->setServer($this->ldap->getServer());
 
-            $this->ldap->connect();
+            $this->ofTheDirectory(fn() => $this->ldap->connect());
 
-            $this->getAttributes($userLoginDto->getLoginUser() ?? '', $ldapAuthData);
+            $userLogin = $userLoginDto->getLoginUser() ?? '';
+            $attributes = $this->getAttributes($userLogin, $ldapAuthData);
+            $dn = $ldapAuthData->getDn() ?? '';
 
             // Check whether the account is locked or expired
             if ($ldapAuthData->getExpire() > 0) {
                 $ldapAuthData->setStatusCode(LdapAuthService::ACCOUNT_EXPIRED);
 
                 return $ldapAuthData->fail();
-            } elseif (!$ldapAuthData->isInGroup()) {
+            }
+
+            // Looked up now, while the service account is the one connected, and told once the
+            // password is known to be right. Told before, anybody could ask which logins exist, and
+            // the passwords tried on them were not counted.
+            $groupFailure = null;
+
+            try {
+                $ldapAuthData->setInGroup(
+                    $this->ofTheDirectory(
+                        fn() => $this->ldap->isUserInGroup(
+                            $dn,
+                            $userLogin,
+                            (array)$attributes->get('group')
+                        )
+                    )
+                );
+            } catch (LdapException $e) {
+                $groupFailure = $e;
+            }
+
+            // Connecting without a DN is anonymous, and works with any password
+            if ($dn !== '') {
+                $this->ldap->connect($dn, $userLoginDto->getLoginPass());
+            }
+
+            if ($groupFailure !== null) {
+                throw $groupFailure;
+            }
+
+            if ($dn === '' || !$ldapAuthData->isInGroup()) {
                 $ldapAuthData->setStatusCode(LdapAuthService::ACCOUNT_NO_GROUPS);
 
                 return $ldapAuthData->fail();
             }
-
-            $this->ldap->connect($ldapAuthData->getDn(), $userLoginDto->getLoginPass());
 
             return $ldapAuthData->success();
         } catch (LdapException $e) {
@@ -110,13 +140,13 @@ final readonly class LdapAuth implements LdapAuthService
      *
      * @param string $userLogin
      * @param LdapAuthData $ldapAuthData
-     * @return void with the available attributes and their values
+     * @return AttributeCollection with the available attributes and their values
      * @throws LdapException
      */
-    private function getAttributes(string $userLogin, LdapAuthData $ldapAuthData): void
+    private function getAttributes(string $userLogin, LdapAuthData $ldapAuthData): AttributeCollection
     {
         $filter = $this->ldap->getUserDnFilter($userLogin);
-        $attributes = $this->ldap->actions()->getAttributes($filter);
+        $attributes = $this->ofTheDirectory(fn() => $this->ldap->actions()->getAttributes($filter));
 
         if ($attributes->count() === 0) {
             $this->eventDispatcher->notify(new Event(
@@ -161,12 +191,41 @@ final readonly class LdapAuth implements LdapAuthService
 
         $ldapAuthData->setDn($dn);
         $ldapAuthData->setExpire((int)($attributes->get('expire') ?? 0));
-        $ldapAuthData->setInGroup(
-            $this->ldap->isUserInGroup(
-                $dn,
-                $userLogin,
-                (array)$attributes->get('group')
-            )
-        );
+
+        return $attributes;
+    }
+
+    /**
+     * Run a step that depends on the settings and not on who signs in.
+     *
+     * The directory answers the same codes when the service account or the required group is wrong
+     * as when the user is. Those two codes mean a wrong login to whoever reads them, and a mistake
+     * in the settings would be counted against everybody who tries.
+     *
+     * @template T
+     * @param callable():T $step
+     * @return T
+     * @throws LdapException
+     */
+    private function ofTheDirectory(callable $step): mixed
+    {
+        try {
+            return $step();
+        } catch (LdapException $e) {
+            if (in_array(
+                $e->getCode(),
+                [LdapCodeEnum::INVALID_CREDENTIALS->value, LdapCodeEnum::NO_SUCH_OBJECT->value],
+                true
+            )) {
+                throw LdapException::error(
+                    $e->getMessage(),
+                    $e->getHint(),
+                    LdapCodeEnum::OPERATIONS_ERROR->value,
+                    $e
+                );
+            }
+
+            throw $e;
+        }
     }
 }
