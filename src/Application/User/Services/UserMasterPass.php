@@ -79,7 +79,11 @@ final class UserMasterPass extends Service implements UserMasterPassService
         $response = $this->load($userLoginDto, $userDto, $oldUserPass);
 
         if ($response->getUserMasterPassStatus() === UserMasterPassStatus::Ok) {
-            return $this->updateOnLogin($response->getClearMasterPass(), $userLoginDto, $userDto->id);
+            return $this->updateOnLogin(
+                $response->getClearMasterPass(),
+                new UserLoginDto($userDto->login ?? $userLoginDto->getLoginUser(), $userLoginDto->getLoginPass()),
+                $userDto->id
+            );
         }
 
         return new UserMasterPassDto(UserMasterPassStatus::Invalid);
@@ -112,11 +116,12 @@ final class UserMasterPass extends Service implements UserMasterPassService
             }
 
 
-            $key = $this->makeKeyForUser($userLoginDto->getLoginUser(), $userPass ?? $userLoginDto->getLoginPass());
+            $userMasterPass = $this->decryptForUser(
+                $userDataDto,
+                $userLoginDto,
+                $userPass ?? $userLoginDto->getLoginPass() ?? ''
+            );
 
-            $userMasterPass = $this->crypt->decrypt($userDataDto->mPass, $userDataDto->mKey, $key);
-
-            // Check the user's password hash against the stored one
             if (Hash::checkHashKey($userMasterPass, $systemMasterPassHash)) {
                 $this->setMasterKeyInContext($userMasterPass);
 
@@ -136,6 +141,39 @@ final class UserMasterPass extends Service implements UserMasterPassService
         }
 
         return new UserMasterPassDto(UserMasterPassStatus::Invalid);
+    }
+
+    /**
+     * Decrypts the user's copy of the master password
+     *
+     * The key is made from the login and the password. People sign in with any capitalisation of
+     * their login, or with the one of their web server, and each would make another key: the one
+     * typed is tried first and the stored one next.
+     *
+     * @throws CryptException
+     */
+    private function decryptForUser(UserDto $userDataDto, UserLoginDto $userLoginDto, string $userPass): string
+    {
+        $typed = $userLoginDto->getLoginUser() ?? '';
+        $stored = $userDataDto->login ?? $typed;
+
+        try {
+            return $this->crypt->decrypt(
+                $userDataDto->mPass ?? '',
+                $userDataDto->mKey ?? '',
+                $this->makeKeyForUser($typed, $userPass)
+            );
+        } catch (CryptException $e) {
+            if ($stored === $typed) {
+                throw $e;
+            }
+
+            return $this->crypt->decrypt(
+                $userDataDto->mPass ?? '',
+                $userDataDto->mKey ?? '',
+                $this->makeKeyForUser($stored, $userPass)
+            );
+        }
     }
 
     /**

@@ -68,7 +68,7 @@ class UserMasterPassTest extends UnitaryTestCase
                                  ->mutate(['isChangedPass' => false, 'lastUpdateMPass' => 10]);
 
         $userDto = UserDto::fromModel($user);
-        $userLoginDto = new UserLoginDto(self::$faker->userName(), self::$faker->password());
+        $userLoginDto = new UserLoginDto($userDto->login, self::$faker->password());
 
         $this->configService
             ->expects($this->exactly(2))
@@ -105,7 +105,7 @@ class UserMasterPassTest extends UnitaryTestCase
                                  ->mutate(['isChangedPass' => false, 'lastUpdateMPass' => 10]);
 
         $userDto = UserDto::fromModel($user);
-        $userLoginDto = new UserLoginDto(self::$faker->userName(), self::$faker->password());
+        $userLoginDto = new UserLoginDto($userDto->login, self::$faker->password());
 
         $this->configService
             ->expects($this->exactly(2))
@@ -234,7 +234,7 @@ class UserMasterPassTest extends UnitaryTestCase
                                  ->mutate(['isChangedPass' => false, 'lastUpdateMPass' => 0]);
 
         $userDto = UserDto::fromModel($user);
-        $userLoginDto = new UserLoginDto(self::$faker->userName(), self::$faker->password());
+        $userLoginDto = new UserLoginDto($userDto->login, self::$faker->password());
 
         $this->configService
             ->expects($this->exactly(2))
@@ -290,7 +290,7 @@ class UserMasterPassTest extends UnitaryTestCase
                                  ->mutate(['isChangedPass' => false, 'lastUpdateMPass' => 10]);
 
         $userDto = UserDto::fromModel($user);
-        $userLoginDto = new UserLoginDto(self::$faker->userName(), self::$faker->password());
+        $userLoginDto = new UserLoginDto($userDto->login, self::$faker->password());
 
         $this->configService
             ->expects($this->exactly(2))
@@ -319,7 +319,7 @@ class UserMasterPassTest extends UnitaryTestCase
                                  ->mutate(['isChangedPass' => false, 'lastUpdateMPass' => 10]);
 
         $userDto = UserDto::fromModel($user);
-        $userLoginDto = new UserLoginDto(self::$faker->userName(), self::$faker->password());
+        $userLoginDto = new UserLoginDto($userDto->login, self::$faker->password());
 
         $this->configService
             ->expects($this->exactly(2))
@@ -353,7 +353,7 @@ class UserMasterPassTest extends UnitaryTestCase
                                  ->mutate(['isChangedPass' => false, 'lastUpdateMPass' => 10]);
 
         $userDto = UserDto::fromModel($user);
-        $userLoginDto = new UserLoginDto(self::$faker->userName(), self::$faker->password());
+        $userLoginDto = new UserLoginDto($userDto->login, self::$faker->password());
 
         $this->configService
             ->expects($this->exactly(2))
@@ -384,7 +384,7 @@ class UserMasterPassTest extends UnitaryTestCase
                                  ->mutate(['isChangedPass' => false, 'lastUpdateMPass' => 10]);
 
         $userDto = UserDto::fromModel($user);
-        $userLoginDto = new UserLoginDto(self::$faker->userName(), self::$faker->password());
+        $userLoginDto = new UserLoginDto($userDto->login, self::$faker->password());
 
         $this->configService
             ->expects($this->exactly(3))
@@ -442,7 +442,7 @@ class UserMasterPassTest extends UnitaryTestCase
                                  ->mutate(['isChangedPass' => false, 'lastUpdateMPass' => 10]);
 
         $userDto = UserDto::fromModel($user);
-        $userLoginDto = new UserLoginDto(self::$faker->userName(), self::$faker->password());
+        $userLoginDto = new UserLoginDto($userDto->login, self::$faker->password());
 
         $this->configService
             ->expects($this->exactly(2))
@@ -746,5 +746,34 @@ class UserMasterPassTest extends UnitaryTestCase
             $this->configService,
             $this->crypt
         );
+    }
+
+    /**
+     * The key was made with the stored login, and the user typed it with a capital letter.
+     *
+     * @throws ServiceException
+     * @throws SPException
+     */
+    public function testLoadWithTheLoginTypedInAnotherCase()
+    {
+        $user = UserDataGenerator::factory()
+                                 ->buildUserData()
+                                 ->mutate(['login' => 'ana', 'isChangedPass' => false, 'lastUpdateMPass' => 10]);
+
+        $this->configService->method('getByParam')->willReturn(Hash::hashKey('a_master_pass'), '5');
+
+        $salt = $this->config->getConfigData()->getPasswordSalt();
+
+        $this->crypt
+            ->expects($this->exactly(2))
+            ->method('decrypt')
+            ->willReturnCallback(static fn(string $data, string $securedKey, string $key) => match ($key) {
+                'a_passwordana' . $salt => 'a_master_pass',
+                default => throw CryptException::error('wrong key'),
+            });
+
+        $out = $this->userMasterPass->load(new UserLoginDto('Ana', 'a_password'), UserDto::fromModel($user));
+
+        $this->assertEquals(UserMasterPassStatus::Ok, $out->getUserMasterPassStatus());
     }
 }
