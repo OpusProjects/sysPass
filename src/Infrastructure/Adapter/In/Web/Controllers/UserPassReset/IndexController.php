@@ -40,7 +40,7 @@ final class IndexController extends ControllerBase
     #[Action(ResponseType::PLAIN_TEXT)]
     public function indexAction(): ActionResponse
     {
-        $this->layoutHelper->getCustomLayout('request', strtolower($this->routeContextData->actionName));
+        $this->layoutHelper->getCustomLayout('request', 'userpassreset');
 
         if (!$this->configData->isMailEnabled()) {
             // Not rendered here: the action returns the rendered view below, and echoing it as

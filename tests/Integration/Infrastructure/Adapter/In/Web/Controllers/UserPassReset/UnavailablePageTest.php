@@ -26,6 +26,8 @@ declare(strict_types=1);
 
 namespace SP\Tests\Integration\Infrastructure\Adapter\In\Web\Controllers\UserPassReset;
 
+use PHPUnit\Framework\Attributes\TestWith;
+use Symfony\Component\DomCrawler\Crawler;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\MockObject\Exception;
@@ -143,5 +145,32 @@ class UnavailablePageTest extends IntegrationTestCase
         self::assertStringNotContainsString('Option unavailable', $output);
         self::assertStringContainsString('userPassReset/saveRequest', $output);
         self::assertSame(1, substr_count(strtolower($output), '<html'));
+    }
+
+    /**
+     * Both pages run the scripts named after "userpassreset": the captcha on the form is drawn by
+     * them.
+     *
+     * @throws ContainerExceptionInterface
+     * @throws Exception
+     * @throws NotFoundExceptionInterface
+     */
+    #[Test]
+    #[TestWith(['userPassReset/index'])]
+    #[TestWith(['userPassReset/reset/abcdef'])]
+    #[BodyChecker('outputCheckerPageName')]
+    public function thePagesNameTheirScripts(string $route): void
+    {
+        $this->mailEnabled = true;
+
+        $this->whenAsking(['r' => $route]);
+    }
+
+    private function outputCheckerPageName(string $output): void
+    {
+        self::assertSame(
+            'userpassreset',
+            (new Crawler($output))->filterXPath('//div[@id="container"]')->attr('data-page')
+        );
     }
 }
