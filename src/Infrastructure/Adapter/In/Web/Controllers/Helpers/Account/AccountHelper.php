@@ -445,7 +445,13 @@ final class AccountHelper extends AccountHelperBase
 
         $selectTags = SelectItemAdapter::factory($this->tagService->getAll());
 
-        $this->view->assign('accountPassDateChange', date('Y-m-d', time() + 7776000));
+        $expireTime = $this->configData->getAccountExpireTime();
+
+        // None for no time: today's date would have it expired as soon as it is saved.
+        $this->view->assign(
+            'accountPassDateChange',
+            $expireTime > 0 ? date('Y-m-d', time() + $expireTime) : ''
+        );
         $this->view->assign('users', $selectUsers->getItemsFromModel());
         $this->view->assign('userGroups', $selectUserGroups->getItemsFromModel());
         $this->view->assign('tags', $selectTags->getItemsFromModel());
