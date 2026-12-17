@@ -232,4 +232,24 @@ class UserGroupControllerTest extends ApiTestCase
             [['text' => 'Grupo'], 1],
         ];
     }
+
+    /**
+     * What the caller got wrong was answered as a failure of the server.
+     */
+    public function testWhatTheCallerGotWrongIsNotAFailureOfTheServer(): void
+    {
+        $asked = [
+            [AclActionsInterface::GROUP_CREATE, ['name' => str_repeat('a', 300)]],
+            [AclActionsInterface::GROUP_CREATE, ['name' => 'a group', 'usersId' => ['abc']]],
+            [AclActionsInterface::PROFILE_CREATE, ['name' => 'a profile', 'profile' => 'not json']],
+            [AclActionsInterface::PROFILE_CREATE, ['name' => 'a profile', 'profile' => '{"accView":[1]}']],
+        ];
+
+        foreach ($asked as [$action, $params]) {
+            $r = $this->callApi($action, $params);
+
+            $this->assertSame(400, $r->status, json_encode($params));
+            $this->assertStringNotContainsString('::', $r->body->error->message);
+        }
+    }
 }

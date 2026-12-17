@@ -445,7 +445,7 @@ class AccountControllerTest extends ApiTestCase
 
         $r = $this->callApi($actionId, ['id' => $id] + $extraParams, self::OTHER_USER_ID);
 
-        $this->assertInstanceOf(stdClass::class, $r->body->error);
+        $this->assertSame(403, $r->status);
         $this->assertSame("You don't have permission to access this account", $r->body->error->message);
     }
 
