@@ -199,11 +199,9 @@ final class XmlVerify extends Service implements XmlVerifyService
     {
         $dataNodes = (new DOMXPath($this->document))->query('/Root/Encrypted/Data');
 
-        $decode = Version::checkVersion($this->getXmlVersion(), '320.0');
-
         /** @var $node DOMElement */
         foreach ($dataNodes as $node) {
-            $data = $decode ? base64_decode($node->nodeValue) : $node->nodeValue;
+            $data = self::ciphertextFrom($node->nodeValue ?? '');
 
             try {
                 $xmlDecrypted = $this->crypt->decrypt($data, $node->getAttribute('key'), $password);
@@ -251,5 +249,18 @@ final class XmlVerify extends Service implements XmlVerifyService
         }
 
         return $result;
+    }
+
+    /**
+     * The encrypted text of a <Data> node, whichever way it was written
+     *
+     * It is hexadecimal, and sysPass 3 wraps it in base64. Which one it is shows in the text: telling
+     * it by the version left out the 3.2 releases, whose exports could not be read.
+     */
+    public static function ciphertextFrom(string $value): string
+    {
+        $decoded = base64_decode(trim($value), true);
+
+        return $decoded !== false && ctype_xdigit($decoded) ? $decoded : $value;
     }
 }

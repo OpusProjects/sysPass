@@ -253,4 +253,13 @@ class XmlVerifyTest extends UnitaryTestCase
 
         $this->xmlVerify = new XmlVerify($this->application, $this->crypt, $this->pathsContext[Path::XML_SCHEMA]);
     }
+
+    /**
+     * sysPass 3 wrote the encrypted text in base64 and this version writes it as it is.
+     */
+    public function testTheEncryptedTextIsReadEitherWay()
+    {
+        $this->assertSame('def50200ab12', XmlVerify::ciphertextFrom('def50200ab12'));
+        $this->assertSame('def50200ab12', XmlVerify::ciphertextFrom(base64_encode('def50200ab12')));
+    }
 }
