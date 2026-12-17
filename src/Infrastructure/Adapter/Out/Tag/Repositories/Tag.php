@@ -42,8 +42,7 @@ use function SP\__u;
 /**
  * Class Tag
  *
- * @template T of TagModel
- * @implements TagRepository<T>
+ * @implements TagRepository<TagModel>
  */
 final class Tag extends BaseRepository implements TagRepository
 {
@@ -170,7 +169,7 @@ final class Tag extends BaseRepository implements TagRepository
      *
      * @param int $tagId
      *
-     * @return QueryResult<T>
+     * @return QueryResult<TagModel>
      * @throws ConstraintException
      * @throws QueryException
      */
@@ -194,7 +193,7 @@ final class Tag extends BaseRepository implements TagRepository
      *
      * @param string $name
      *
-     * @return QueryResult<T>
+     * @return QueryResult<TagModel>
      * @throws ConstraintException
      * @throws QueryException
      */
@@ -216,7 +215,7 @@ final class Tag extends BaseRepository implements TagRepository
     /**
      * Returns all the items
      *
-     * @return QueryResult<T>
+     * @return QueryResult<TagModel>
      * @throws ConstraintException
      * @throws QueryException
      */
@@ -243,7 +242,7 @@ final class Tag extends BaseRepository implements TagRepository
     public function deleteByIdBatch(array $ids): QueryResult
     {
         if (empty($ids)) {
-            return new QueryResult();
+            return new QueryResult([]);
         }
 
         $query = $this->queryFactory
@@ -284,7 +283,7 @@ final class Tag extends BaseRepository implements TagRepository
      *
      * @param ItemSearchDto $itemSearchData
      *
-     * @return QueryResult<T>
+     * @return QueryResult<TagModel>
      * @throws ConstraintException
      * @throws QueryException
      */

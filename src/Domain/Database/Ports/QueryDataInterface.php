@@ -28,13 +28,28 @@ namespace SP\Domain\Database\Ports;
 use Aura\SqlQuery\QueryInterface;
 use SP\Domain\Core\Exceptions\QueryException;
 
+/**
+ * A query and the class its rows are built as
+ *
+ * @template-covariant T of object
+ */
 interface QueryDataInterface
 {
     public function getQuery(): QueryInterface;
 
+    /**
+     * @return class-string<T>
+     */
     public function getMapClassName(): string;
 
-    public function setMapClassName(string $class): static;
+    /**
+     * Get this query with its rows built as the given class
+     *
+     * @template U of object
+     * @param class-string<U> $class
+     * @return QueryDataInterface<U>
+     */
+    public function setMapClassName(string $class): QueryDataInterface;
 
     /**
      * @throws QueryException

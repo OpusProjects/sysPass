@@ -40,8 +40,7 @@ use function SP\__u;
 /**
  * Class UserPassRecover
  *
- * @template T of UserPassRecoverModel
- * @implements UserPassRecoverRepository<T>
+ * @implements UserPassRecoverRepository<UserPassRecoverModel>
  */
 final class UserPassRecover extends BaseRepository implements UserPassRecoverRepository
 {
@@ -158,7 +157,7 @@ final class UserPassRecover extends BaseRepository implements UserPassRecoverRep
      * @param string $hash
      * @param int $time
      *
-     * @return QueryResult<T>
+     * @return QueryResult<UserPassRecoverModel>
      * @throws ConstraintException
      * @throws QueryException
      */

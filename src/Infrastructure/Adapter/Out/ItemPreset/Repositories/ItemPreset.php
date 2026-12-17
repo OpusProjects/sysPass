@@ -41,8 +41,7 @@ use function SP\__u;
 /**
  * Class ItemPreset
  *
- * @template T of ItemPresetModel
- * @implements ItemPresetRepository<T>
+ * @implements ItemPresetRepository<ItemPresetModel>
  */
 class ItemPreset extends BaseRepository implements ItemPresetRepository
 {
@@ -127,7 +126,7 @@ class ItemPreset extends BaseRepository implements ItemPresetRepository
      *
      * @param int $itemPresetId
      *
-     * @return QueryResult<T>
+     * @return QueryResult<ItemPresetModel>
      * @throws ConstraintException
      * @throws QueryException
      */
@@ -154,7 +153,7 @@ class ItemPreset extends BaseRepository implements ItemPresetRepository
      * @param int $userGroupId
      * @param int $userProfileId
      *
-     * @return QueryResult<T>
+     * @return QueryResult<ItemPresetModel>
      * @throws ConstraintException
      * @throws QueryException
      */
@@ -224,7 +223,7 @@ class ItemPreset extends BaseRepository implements ItemPresetRepository
     /**
      * Returns all the items
      *
-     * @return QueryResult<T>
+     * @return QueryResult<ItemPresetModel>
      * @throws ConstraintException
      * @throws QueryException
      */
@@ -248,7 +247,7 @@ class ItemPreset extends BaseRepository implements ItemPresetRepository
     public function deleteByIdBatch(array $itemPresetIds): QueryResult
     {
         if (empty($itemPresetIds)) {
-            return new QueryResult();
+            return new QueryResult([]);
         }
 
         $query = $this->queryFactory
@@ -267,7 +266,7 @@ class ItemPreset extends BaseRepository implements ItemPresetRepository
      *
      * @param ItemSearchDto $itemSearchData
      *
-     * @return QueryResult<T>
+     * @return QueryResult<ItemPresetModel>
      *
      * @throws ConstraintException
      * @throws QueryException

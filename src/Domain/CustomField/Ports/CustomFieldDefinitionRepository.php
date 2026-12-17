@@ -25,6 +25,7 @@ declare(strict_types=1);
 
 namespace SP\Domain\CustomField\Ports;
 
+use SP\Domain\CustomField\Models\CustomFieldDefinitionList as CustomFieldDefinitionListModel;
 use Exception;
 use SP\Domain\Common\Ports\Repository;
 use SP\Domain\Core\Dtos\ItemSearchDto;
@@ -106,7 +107,7 @@ interface CustomFieldDefinitionRepository extends Repository
      *
      * @param ItemSearchDto $itemSearchData
      *
-     * @return QueryResult<T>
+     * @return QueryResult<CustomFieldDefinitionListModel>
      * @throws ConstraintException
      * @throws QueryException
      * @throws Exception

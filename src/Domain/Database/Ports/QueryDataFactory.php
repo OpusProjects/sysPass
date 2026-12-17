@@ -8,6 +8,7 @@ interface QueryDataFactory
 {
     /**
      * @param array<int|string, mixed> $values
+     * @return QueryDataInterface<object>
      */
     public function fromRawSql(string $sql, array $values = []): QueryDataInterface;
 }

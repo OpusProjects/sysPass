@@ -63,9 +63,8 @@ final class AccountSearch extends Service implements AccountSearchService
     /**
      * Process the search results
      *
-     * @template T of AccountSearchViewModel
      * @param AccountSearchFilterDto $accountSearchFilter
-     * @return QueryResult<T>
+     * @return QueryResult<AccountSearchViewModel>
      */
     public function getByFilter(AccountSearchFilterDto $accountSearchFilter): QueryResult
     {

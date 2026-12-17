@@ -35,33 +35,39 @@ use function SP\__u;
 
 /**
  * Class QueryData
+ *
+ * @template-covariant T of object
+ * @implements QueryDataInterface<T>
  */
 final class QueryData implements QueryDataInterface
 {
-    private const DEFAULT_MAP_CLASS = Simple::class;
-    protected string  $mapClassName   = self::DEFAULT_MAP_CLASS;
-    protected ?string $onErrorMessage = null;
+    private ?string $onErrorMessage = null;
 
-    public function __construct(private readonly QueryInterface $query)
+    /**
+     * @param class-string<T> $mapClassName The class the rows are built as
+     */
+    public function __construct(private readonly QueryInterface $query, private readonly string $mapClassName)
     {
     }
 
+    /**
+     * Build from a query whose rows have no class of their own
+     *
+     * @return QueryData<Simple>
+     */
     public static function build(QueryInterface $query): QueryData
     {
-        return new self($query);
+        return new self($query, Simple::class);
     }
 
+    /**
+     * @template U of object
+     * @param class-string<U> $class
+     * @return QueryData<U>
+     */
     public static function buildWithMapper(QueryInterface $query, string $class): QueryData
     {
-        $self = new self($query);
-        $self->mapClassName = self::checkClassOrDefault($class);
-
-        return $self;
-    }
-
-    private static function checkClassOrDefault(string $class): string
-    {
-        return class_exists($class) ? $class : self::DEFAULT_MAP_CLASS;
+        return new self($query, $class);
     }
 
     public function getQuery(): QueryInterface
@@ -69,16 +75,27 @@ final class QueryData implements QueryDataInterface
         return $this->query;
     }
 
+    /**
+     * @return class-string<T>
+     */
     public function getMapClassName(): string
     {
         return $this->mapClassName;
     }
 
-    public function setMapClassName(string $class): static
+    /**
+     * Get this query with its rows built as the given class
+     *
+     * @template U of object
+     * @param class-string<U> $class
+     * @return QueryData<U>
+     */
+    public function setMapClassName(string $class): QueryData
     {
-        $this->mapClassName = self::checkClassOrDefault($class);
+        $queryData = new self($this->query, $class);
+        $queryData->onErrorMessage = $this->onErrorMessage;
 
-        return $this;
+        return $queryData;
     }
 
     /**

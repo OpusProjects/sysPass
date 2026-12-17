@@ -25,6 +25,7 @@ declare(strict_types=1);
 
 namespace SP\Application\CustomField\Ports;
 
+use SP\Domain\CustomField\Models\CustomFieldDefinitionList as CustomFieldDefinitionListModel;
 use SP\Domain\Common\Services\ServiceException;
 use SP\Domain\Core\Dtos\ItemSearchDto;
 use SP\Domain\Core\Exceptions\ConstraintException;
@@ -42,7 +43,7 @@ use SP\Domain\Common\Dtos\QueryResult;
 interface CustomFieldDefinitionService
 {
     /**
-     * @return QueryResult<CustomFieldDefinitionModel>
+     * @return QueryResult<CustomFieldDefinitionListModel>
      * @throws ConstraintException
      * @throws QueryException
      */

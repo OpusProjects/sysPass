@@ -42,8 +42,7 @@ use function SP\__u;
 /**
  * Class Plugin
  *
- * @template T of PluginModel
- * @implements PluginRepository<T>
+ * @implements PluginRepository<PluginModel>
  */
 final class Plugin extends BaseRepository implements PluginRepository
 {
@@ -100,7 +99,7 @@ final class Plugin extends BaseRepository implements PluginRepository
     /**
      * Returns the enabled plugins
      *
-     * @return QueryResult<T>
+     * @return QueryResult<PluginModel>
      * @throws ConstraintException
      * @throws QueryException
      */
@@ -122,7 +121,7 @@ final class Plugin extends BaseRepository implements PluginRepository
      *
      * @param int $pluginId
      *
-     * @return QueryResult<T>
+     * @return QueryResult<PluginModel>
      * @throws ConstraintException
      * @throws QueryException
      */
@@ -144,7 +143,7 @@ final class Plugin extends BaseRepository implements PluginRepository
     /**
      * Returns all the items
      *
-     * @return QueryResult<T>
+     * @return QueryResult<PluginModel>
      * @throws ConstraintException
      * @throws QueryException
      */
@@ -164,7 +163,7 @@ final class Plugin extends BaseRepository implements PluginRepository
      *
      * @param int[] $pluginsId
      *
-     * @return QueryResult<T>
+     * @return QueryResult<PluginModel>
      * @throws ConstraintException
      * @throws QueryException
      */
@@ -195,7 +194,7 @@ final class Plugin extends BaseRepository implements PluginRepository
     public function deleteByIdBatch(array $pluginsId): QueryResult
     {
         if (empty($pluginsId)) {
-            return new QueryResult();
+            return new QueryResult([]);
         }
 
         $query = $this->queryFactory
@@ -235,7 +234,7 @@ final class Plugin extends BaseRepository implements PluginRepository
      *
      * @param ItemSearchDto $itemSearchData
      *
-     * @return QueryResult<T>
+     * @return QueryResult<PluginModel>
      * @throws ConstraintException
      * @throws QueryException
      */
@@ -267,7 +266,7 @@ final class Plugin extends BaseRepository implements PluginRepository
      *
      * @param string $name
      *
-     * @return QueryResult<T>
+     * @return QueryResult<PluginModel>
      * @throws ConstraintException
      * @throws QueryException
      */

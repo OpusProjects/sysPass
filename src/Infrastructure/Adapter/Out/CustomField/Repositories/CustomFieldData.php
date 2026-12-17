@@ -39,8 +39,7 @@ use SP\Domain\Common\Dtos\QueryResult;
 /**
  * Class CustomFieldData
  *
- * @template T of CustomFieldDataModel
- * @implements CustomFieldDataRepository<T>
+ * @implements CustomFieldDataRepository<CustomFieldDataModel>
  */
 final class CustomFieldData extends BaseRepository implements CustomFieldDataRepository
 {
@@ -144,7 +143,7 @@ final class CustomFieldData extends BaseRepository implements CustomFieldDataRep
     public function deleteBatch(array $itemIds, int $moduleId): QueryResult
     {
         if (empty($itemIds)) {
-            return new QueryResult();
+            return new QueryResult([]);
         }
 
         $query = $this->queryFactory
@@ -194,7 +193,7 @@ final class CustomFieldData extends BaseRepository implements CustomFieldDataRep
     /**
      * Returns all the items
      *
-     * @return QueryResult<T>
+     * @return QueryResult<CustomFieldDataModel>
      * @throws ConstraintException
      * @throws QueryException
      */
@@ -211,7 +210,7 @@ final class CustomFieldData extends BaseRepository implements CustomFieldDataRep
     /**
      * Returns all the items that were encrypted
      *
-     * @return QueryResult<T>
+     * @return QueryResult<CustomFieldDataModel>
      * @throws ConstraintException
      * @throws QueryException
      */

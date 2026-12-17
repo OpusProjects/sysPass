@@ -43,8 +43,7 @@ use function SP\__u;
 /**
  * Class NotificationService
  *
- * @template T of NotificationModel
- * @implements NotificationService<T>
+ * @implements NotificationService<NotificationModel>
  */
 final class Notification extends Service implements NotificationService
 {
@@ -93,7 +92,7 @@ final class Notification extends Service implements NotificationService
      *
      * @param int[] $ids
      *
-     * @return array<T>
+     * @return array<NotificationModel>
      */
     public function getByIdBatch(array $ids): array
     {
@@ -105,7 +104,7 @@ final class Notification extends Service implements NotificationService
     /**
      * Deletes an item preserving the sticky ones
      *
-     * @return NotificationService<T>
+     * @return NotificationService<NotificationModel>
      * @throws ConstraintException
      * @throws QueryException
      * @throws NoSuchItemException
@@ -130,7 +129,7 @@ final class Notification extends Service implements NotificationService
     /**
      * Deletes an item
      *
-     * @return NotificationService<T>
+     * @return NotificationService<NotificationModel>
      * @throws ConstraintException
      * @throws QueryException
      * @throws NoSuchItemException
@@ -218,7 +217,7 @@ final class Notification extends Service implements NotificationService
     /**
      * Returns all the items
      *
-     * @return array<T>
+     * @return array<NotificationModel>
      */
     public function getAll(): array
     {
@@ -265,7 +264,7 @@ final class Notification extends Service implements NotificationService
      *
      * @param string $component
      * @param int $id
-     * @return array<T>
+     * @return array<NotificationModel>
      */
     public function getForUserIdByDate(string $component, int $id): array
     {
@@ -276,7 +275,7 @@ final class Notification extends Service implements NotificationService
 
     /**
      * @param int $id
-     * @return array<T>
+     * @return array<NotificationModel>
      */
     public function getAllForUserId(int $id): array
     {
@@ -286,7 +285,7 @@ final class Notification extends Service implements NotificationService
     }
 
     /**
-     * @return array<T>
+     * @return array<NotificationModel>
      */
     public function getAllActiveForCurrentUser(): array
     {
@@ -308,7 +307,7 @@ final class Notification extends Service implements NotificationService
      * Searches for items by a given filter
      *
      * @param ItemSearchDto $itemSearchData
-     * @return QueryResult<T>
+     * @return QueryResult<NotificationModel>
      */
     public function search(ItemSearchDto $itemSearchData): QueryResult
     {
@@ -329,7 +328,7 @@ final class Notification extends Service implements NotificationService
      *
      * @param ItemSearchDto $itemSearchData
      * @param int $userId
-     * @return QueryResult<T>
+     * @return QueryResult<NotificationModel>
      */
     public function searchForUserId(ItemSearchDto $itemSearchData, int $userId): QueryResult
     {

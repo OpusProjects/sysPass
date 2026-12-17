@@ -26,6 +26,7 @@ declare(strict_types=1);
 
 namespace SP\Application\Account\Services;
 
+use SP\Domain\Account\Models\FileList as FileListModel;
 use SP\Domain\Http\Code;
 use SP\Application\Application;
 use SP\Domain\Account\Dtos\FileDto;
@@ -153,7 +154,7 @@ final class AccountFile extends Service implements AccountFileService
      *
      * @param ItemSearchDto $searchData
      *
-     * @return QueryResult<FileModel>
+     * @return QueryResult<FileListModel>
      */
     public function search(ItemSearchDto $searchData): QueryResult
     {

@@ -45,8 +45,7 @@ use function SP\__u;
 /**
  * Class AuthToken
  *
- * @template T of AuthTokenModel
- * @implements AuthTokenRepository<T>
+ * @implements AuthTokenRepository<AuthTokenModel>
  */
 final class AuthToken extends BaseRepository implements AuthTokenRepository
 {
@@ -78,7 +77,7 @@ final class AuthToken extends BaseRepository implements AuthTokenRepository
      *
      * @param int $authTokenId
      *
-     * @return QueryResult<T>
+     * @return QueryResult<AuthTokenModel>
      * @throws ConstraintException
      * @throws QueryException
      */
@@ -100,7 +99,7 @@ final class AuthToken extends BaseRepository implements AuthTokenRepository
     /**
      * Returns all the items
      *
-     * @return QueryResult<T>
+     * @return QueryResult<AuthTokenModel>
      * @throws ConstraintException
      * @throws QueryException
      */
@@ -126,7 +125,7 @@ final class AuthToken extends BaseRepository implements AuthTokenRepository
     public function deleteByIdBatch(array $authTokensId): QueryResult
     {
         if (empty($authTokensId)) {
-            return new QueryResult();
+            return new QueryResult([]);
         }
 
         $query = $this->queryFactory
@@ -235,7 +234,7 @@ final class AuthToken extends BaseRepository implements AuthTokenRepository
      * Get a user's API token
      *
      * @param int $userId
-     * @return QueryResult<T>
+     * @return QueryResult<AuthTokenModel>
      * @throws ConstraintException
      * @throws QueryException
      */
@@ -371,7 +370,7 @@ final class AuthToken extends BaseRepository implements AuthTokenRepository
      * @param $actionId int The action ID
      * @param $token    string The security token
      *
-     * @return QueryResult<T>
+     * @return QueryResult<AuthTokenModel>
      * @throws ConstraintException
      * @throws QueryException
      */

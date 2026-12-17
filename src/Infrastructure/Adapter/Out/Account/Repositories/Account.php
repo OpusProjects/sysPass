@@ -411,7 +411,7 @@ final class Account extends BaseRepository implements AccountRepository
         $cols = array_filter($account->toArray($optional), static fn($value) => $value !== null);
 
         if (empty($cols)) {
-            return new QueryResult();
+            return new QueryResult([]);
         }
 
         $query = $this->queryFactory
@@ -515,7 +515,7 @@ final class Account extends BaseRepository implements AccountRepository
     public function deleteByIdBatch(array $accountsId): QueryResult
     {
         if (empty($accountsId)) {
-            return new QueryResult();
+            return new QueryResult([]);
         }
 
         $query = $this->queryFactory

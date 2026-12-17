@@ -53,7 +53,7 @@ interface PublicLinkRepository extends Repository
      * @throws QueryException
      */
     /**
-     * @return QueryResult<PublicLink>
+     * @return QueryResult<Simple>
      */
     public function delete(int $id): QueryResult;
 

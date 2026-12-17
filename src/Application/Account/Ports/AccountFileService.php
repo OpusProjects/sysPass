@@ -26,6 +26,7 @@ declare(strict_types=1);
 
 namespace SP\Application\Account\Ports;
 
+use SP\Domain\Account\Models\FileList as FileListModel;
 use SP\Domain\Account\Dtos\FileDto;
 use SP\Domain\Account\Models\File as FileModel;
 use SP\Domain\Common\Services\ServiceException;
@@ -85,7 +86,7 @@ interface AccountFileService
     /**
      * Searches for items by a given filter
      *
-     * @return QueryResult<FileModel>
+     * @return QueryResult<FileListModel>
      * @throws ConstraintException
      * @throws QueryException
      */

@@ -43,8 +43,7 @@ use function SP\__u;
 /**
  * Class CustomFieldDefinition
  *
- * @template T of CustomFieldDefinitionModel
- * @implements CustomFieldDefinitionRepository<T>
+ * @implements CustomFieldDefinitionRepository<CustomFieldDefinitionModel>
  */
 final class CustomFieldDefinition extends BaseRepository implements CustomFieldDefinitionRepository
 {
@@ -107,7 +106,7 @@ final class CustomFieldDefinition extends BaseRepository implements CustomFieldD
      *
      * @param int $id
      *
-     * @return QueryResult<T>
+     * @return QueryResult<CustomFieldDefinitionModel>
      * @throws ConstraintException
      * @throws QueryException
      */
@@ -129,7 +128,7 @@ final class CustomFieldDefinition extends BaseRepository implements CustomFieldD
     /**
      * Returns all the items
      *
-     * @return QueryResult<T>
+     * @return QueryResult<CustomFieldDefinitionModel>
      * @throws ConstraintException
      * @throws QueryException
      */
@@ -156,7 +155,7 @@ final class CustomFieldDefinition extends BaseRepository implements CustomFieldD
     public function deleteByIdBatch(array $ids): QueryResult
     {
         if (empty($ids)) {
-            return new QueryResult();
+            return new QueryResult([]);
         }
 
         $query = $this->queryFactory
@@ -197,7 +196,7 @@ final class CustomFieldDefinition extends BaseRepository implements CustomFieldD
      *
      * @param ItemSearchDto $itemSearchData
      *
-     * @return QueryResult<T>
+     * @return QueryResult<CustomFieldDefinitionListModel>
      * @throws ConstraintException
      * @throws QueryException
      * @throws Exception

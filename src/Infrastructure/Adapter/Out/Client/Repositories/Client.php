@@ -45,8 +45,7 @@ use function SP\__u;
 /**
  * Class Client
  *
- * @template T of ClientModel
- * @implements ClientRepository<T>
+ * @implements ClientRepository<ClientModel>
  */
 final class Client extends BaseRepository implements ClientRepository
 {
@@ -171,7 +170,7 @@ final class Client extends BaseRepository implements ClientRepository
      *
      * @param int $clientId
      *
-     * @return QueryResult<T>
+     * @return QueryResult<ClientModel>
      * @throws ConstraintException
      * @throws QueryException
      */
@@ -195,7 +194,7 @@ final class Client extends BaseRepository implements ClientRepository
      *
      * @param string $name
      *
-     * @return QueryResult<T>
+     * @return QueryResult<ClientModel>
      * @throws ConstraintException
      * @throws QueryException
      */
@@ -217,7 +216,7 @@ final class Client extends BaseRepository implements ClientRepository
     /**
      * Returns all the items
      *
-     * @return QueryResult<T>
+     * @return QueryResult<ClientModel>
      * @throws ConstraintException
      * @throws QueryException
      */
@@ -234,7 +233,7 @@ final class Client extends BaseRepository implements ClientRepository
     /**
      * Deletes all the items for given ids
      *
-     * Real type, not QueryResult<T> as ClientRepository::deleteByIdBatch() claims: this
+     * Real type, not QueryResult<ClientModel> as ClientRepository::deleteByIdBatch() claims: this
      * builds the delete via QueryData::build() with no mapper, same as delete() below, so
      * rows (if any) hydrate as Simple, never as T. See PR body.
      *
@@ -247,7 +246,7 @@ final class Client extends BaseRepository implements ClientRepository
     public function deleteByIdBatch(array $clientIds): QueryResult
     {
         if (empty($clientIds)) {
-            return new QueryResult();
+            return new QueryResult([]);
         }
 
         $query = $this->queryFactory
@@ -287,7 +286,7 @@ final class Client extends BaseRepository implements ClientRepository
      *
      * @param ItemSearchDto $itemSearchData
      *
-     * @return QueryResult<T>
+     * @return QueryResult<ClientModel>
      * @throws ConstraintException
      * @throws QueryException
      */

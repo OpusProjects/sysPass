@@ -36,8 +36,7 @@ use function SP\__u;
 /**
  * Class UserTotp
  *
- * @template T of UserTotpModel
- * @implements UserTotpRepository<T>
+ * @implements UserTotpRepository<UserTotpModel>
  */
 final class UserTotp extends BaseRepository implements UserTotpRepository
 {

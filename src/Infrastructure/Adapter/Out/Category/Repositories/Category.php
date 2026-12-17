@@ -43,8 +43,7 @@ use function SP\__u;
 /**
  * Class Category
  *
- * @template T of CategoryModel
- * @implements CategoryRepository<T>
+ * @implements CategoryRepository<CategoryModel>
  */
 final class Category extends BaseRepository implements CategoryRepository
 {
@@ -171,7 +170,7 @@ final class Category extends BaseRepository implements CategoryRepository
      *
      * @param int $categoryId
      *
-     * @return QueryResult<T>
+     * @return QueryResult<CategoryModel>
      * @throws ConstraintException
      * @throws QueryException
      */
@@ -195,7 +194,7 @@ final class Category extends BaseRepository implements CategoryRepository
      *
      * @param string $name
      *
-     * @return QueryResult<T>
+     * @return QueryResult<CategoryModel>
      * @throws ConstraintException
      * @throws QueryException
      */
@@ -217,7 +216,7 @@ final class Category extends BaseRepository implements CategoryRepository
     /**
      * Returns all the items
      *
-     * @return QueryResult<T>
+     * @return QueryResult<CategoryModel>
      * @throws ConstraintException
      * @throws QueryException
      */
@@ -243,7 +242,7 @@ final class Category extends BaseRepository implements CategoryRepository
     public function deleteByIdBatch(array $categoryIds): QueryResult
     {
         if (empty($categoryIds)) {
-            return new QueryResult();
+            return new QueryResult([]);
         }
 
         $query = $this->queryFactory
@@ -283,7 +282,7 @@ final class Category extends BaseRepository implements CategoryRepository
      *
      * @param ItemSearchDto $itemSearchData
      *
-     * @return QueryResult<T>
+     * @return QueryResult<CategoryModel>
      * @throws Exception
      */
     public function search(ItemSearchDto $itemSearchData): QueryResult

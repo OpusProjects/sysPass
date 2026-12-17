@@ -24,7 +24,7 @@
 
 namespace SP\Infrastructure\Adapter\In\Web\Controllers\Helpers\Grid;
 
-use SP\Domain\Account\Models\File as FileModel;
+use SP\Domain\Account\Models\FileList as FileListModel;
 use SP\Domain\Core\Acl\AclActionsInterface;
 use SP\Domain\Core\Exceptions\SPException;
 use SP\Infrastructure\Adapter\In\Web\DataGrid\Action\DataGridAction;
@@ -43,17 +43,17 @@ use function SP\getElapsedTime;
  *
  * @package SP\Infrastructure\Adapter\In\Web\Controllers\Helpers\Grid
  *
- * @extends GridBase<FileModel>
+ * @extends GridBase<FileListModel>
  */
 final class FileGrid extends GridBase
 {
     /**
-     * @var QueryResult<FileModel>|null
+     * @var QueryResult<FileListModel>|null
      */
     private ?QueryResult $queryResult = null;
 
     /**
-     * @param QueryResult<FileModel> $queryResult
+     * @param QueryResult<FileListModel> $queryResult
      *
      * @return DataGridTab
      * @throws SPException

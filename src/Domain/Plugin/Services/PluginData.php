@@ -25,6 +25,7 @@ declare(strict_types=1);
 
 namespace SP\Domain\Plugin\Services;
 
+use SP\Domain\Common\Models\Simple;
 use SP\Application\Application;
 use SP\Domain\Common\Services\Service;
 use SP\Domain\Common\Services\ServiceException;
@@ -64,7 +65,7 @@ final class PluginData extends Service implements PluginDataService
      * Creates an item
      *
      * @param PluginDataModel $pluginData
-     * @return QueryResult<PluginDataModel>
+     * @return QueryResult<Simple>
      * @throws ConstraintException
      * @throws CryptException
      * @throws QueryException

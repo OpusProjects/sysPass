@@ -40,9 +40,8 @@ interface AccountSearchRepository extends Repository
     /**
      * Get the accounts matching a search.
      *
-     * @template T of AccountSearchViewModel
      * @param AccountSearchFilterDto $accountSearchFilter
-     * @return QueryResult<T>
+     * @return QueryResult<AccountSearchViewModel>
      */
     public function getByFilter(AccountSearchFilterDto $accountSearchFilter): QueryResult;
 

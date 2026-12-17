@@ -99,11 +99,11 @@ final class Database implements DatabaseInterface
     /**
      * Perform any type of query
      *
-     * The row class is chosen at runtime via QueryData::getMapClassName(): string (a plain
-     * string, not class-string<T>), so QueryResult's T genuinely cannot be bound here — this
-     * return type has to stay bare QueryResult. See DatabaseInterface::runQuery() (same, by
-     * contract).
+     * The rows are built as the class the query names
      *
+     * @template T of object
+     * @param QueryDataInterface<T> $queryData
+     * @return QueryResult<T>
      * @throws QueryException
      * @throws ConstraintException
      */
@@ -131,7 +131,7 @@ final class Database implements DatabaseInterface
                 return new QueryResult($this->fetch($stmt, $queryData->getMapClassName()));
             }
 
-            return new QueryResult(null, $stmt->rowCount(), $this->lastId);
+            return new QueryResult([], $stmt->rowCount(), $this->lastId);
         } catch (ConstraintException|QueryException $e) {
             processException($e);
 
@@ -310,28 +310,21 @@ final class Database implements DatabaseInterface
     }
 
     /**
-     * $class always resolves to a real class (QueryData::getMapClassName() defaults to
-     * Simple::class, never empty/null), so PDO::FETCH_CLASS is always used and every row is
-     * hydrated as a Model instance (every class ever passed to QueryData::setMapClassName()/
-     * buildWithMapper() is a Model subclass).
+     * Every row is built as an instance of the class the query names
      *
-     * @return array<int, Model&object>
+     * @template T of object
+     * @param class-string<T> $class
+     * @return array<int, T>
      */
-    private function fetch(PDOStatement $stmt, ?string $class = null): array
+    private function fetch(PDOStatement $stmt, string $class): array
     {
-        $fetchArgs = [PDO::FETCH_DEFAULT];
-
-        if ($class) {
-            $fetchArgs = [PDO::FETCH_CLASS | PDO::FETCH_PROPS_LATE, $class];
-        }
-
-        return $stmt->fetchAll(...$fetchArgs);
+        return $stmt->fetchAll(PDO::FETCH_CLASS | PDO::FETCH_PROPS_LATE, $class);
     }
 
     /**
      * Get the number of rows from a performed query
      *
-     * @param QueryDataInterface $queryData
+     * @param QueryDataInterface<object> $queryData
      * @return int Number of rows in the query
      * @throws ConstraintException
      * @throws QueryException
@@ -344,12 +337,12 @@ final class Database implements DatabaseInterface
     /**
      * Don't fetch records and return prepared statement
      *
-     * @param QueryData $queryData
+     * @param QueryDataInterface<object> $queryData
      * @param array<int, mixed> $options
-     * @param int $mode Fech mode
+     * @param int $mode Fetch mode
      * @param bool|null $buffered Set buffered behavior (useful for big datasets)
      *
-     * @return PDOStatement
+     * @return iterable<mixed>
      * @throws ConstraintException
      * @throws QueryException
      */

@@ -25,6 +25,7 @@ declare(strict_types=1);
 
 namespace SP\Domain\Database\Ports;
 
+use PDO;
 use SP\Domain\Core\Exceptions\ConstraintException;
 use SP\Domain\Core\Exceptions\QueryException;
 use SP\Domain\Common\Dtos\QueryResult;
@@ -37,6 +38,9 @@ interface DatabaseInterface
     /**
      * Perform any type of query
      *
+     * @template T of object
+     * @param QueryDataInterface<T> $queryData
+     * @return QueryResult<T>
      * @throws QueryException
      * @throws ConstraintException
      */
@@ -45,9 +49,18 @@ interface DatabaseInterface
     /**
      * Don't fetch records and return prepared statement
      *
+     * @param QueryDataInterface<object> $queryData
+     * @param array<int, mixed> $options Options for the driver
+     * @param int $mode Fetch mode
+     * @param bool|null $buffered Set buffered behavior (useful for big datasets)
      * @return iterable<mixed>
      */
-    public function doFetchWithOptions(QueryDataInterface $queryData): iterable;
+    public function doFetchWithOptions(
+        QueryDataInterface $queryData,
+        array              $options = [],
+        int                $mode = PDO::FETCH_DEFAULT,
+        ?bool              $buffered = true
+    ): iterable;
 
     public function beginTransaction(): bool;
 

@@ -10,6 +10,9 @@ use SP\Infrastructure\Adapter\Out\Common\Repositories\Query;
 
 final class QueryDataFactory implements QueryDataFactoryInterface
 {
+    /**
+     * @inheritDoc
+     */
     public function fromRawSql(string $sql, array $values = []): QueryDataInterface
     {
         return QueryData::build(Query::buildForMySQL($sql, $values));
