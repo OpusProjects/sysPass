@@ -112,8 +112,8 @@ class TrackGridTest extends IntegrationTestCase
     #[Test]
     public function anUnrecordedAddressIsShownAsBlank(): void
     {
-        self::assertSame('&nbsp;', $this->transform('ipv4', null));
-        self::assertSame('&nbsp;', $this->transform('ipv6', null));
+        self::assertSame('', $this->transform('ipv4', null));
+        self::assertSame('', $this->transform('ipv6', null));
     }
 
     /**
