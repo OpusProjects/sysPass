@@ -219,15 +219,14 @@ final class LdapActions implements LdapActionsService
 
         foreach ($attributes as $attribute => $map) {
             if (is_array($results[$attribute])) {
-                if ((int)$results[$attribute]['count'] > 1) {
-                    // Store the whole array
-                    $attributeCollection->set(
-                        $map,
-                        array_filter($results[$attribute], fn($key) => $key !== 'count', ARRAY_FILTER_USE_KEY)
-                    );
-                } else {
+                $values = array_filter($results[$attribute], static fn($key) => $key !== 'count', ARRAY_FILTER_USE_KEY);
+
+                if ($map === 'group' && count($values) > 1) {
+                    // Every group: the required one may be any of them
+                    $attributeCollection->set($map, $values);
+                } elseif (count($values) > 0) {
                     // Store first value
-                    $attributeCollection->set($map, trim($results[$attribute][0]));
+                    $attributeCollection->set($map, trim((string)reset($values)));
                 }
             } else {
                 $attributeCollection->set($map, trim((string)$results[$attribute]));
