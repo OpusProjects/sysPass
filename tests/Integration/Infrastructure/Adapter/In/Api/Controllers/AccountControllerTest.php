@@ -573,5 +573,14 @@ class AccountControllerTest extends ApiTestCase
             400,
             $this->createAccount(['parentId' => $linked->body->itemId, 'name' => 'nested'] + self::PARAMS)->status
         );
+
+        // Nor can the one that others are linked to be linked
+        $other = $this->createAccount()->body->itemId;
+        $r = $this->callApi(
+            AclActionsInterface::ACCOUNT_EDIT,
+            ['id' => $id, 'name' => 'API edit', 'categoryId' => 2, 'clientId' => 2, 'parentId' => $other]
+        );
+
+        $this->assertSame(400, $r->status);
     }
 }
