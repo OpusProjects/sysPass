@@ -27,6 +27,7 @@ declare(strict_types=1);
 
 namespace SP\Application\Auth\Services;
 
+use SP\Domain\Auth\Providers\Browser\BrowserAuthService;
 use SP\Application\Auth\Ports\LoginTotpService;
 use SP\Domain\Auth\Services\LoginStatus;
 use SP\Domain\Auth\Services\AuthException;
@@ -81,7 +82,8 @@ final class Login extends LoginBase implements LoginService
         private readonly LoginMasterPassService $loginMasterPassService,
         private readonly UserProfileService $userProfileService,
         private readonly LoginAuthHandlerService $loginAuthHandlerService,
-        private readonly LoginTotpService $loginTotpService
+        private readonly LoginTotpService $loginTotpService,
+        private readonly BrowserAuthService $browserAuthService
     ) {
         parent::__construct($application, $trackService, $request);
 
@@ -99,6 +101,13 @@ final class Login extends LoginBase implements LoginService
         try {
             $user = $this->request->analyzeString('user');
             $pass = $this->request->analyzeEncrypted('pass');
+
+            // Nothing is typed when the web server already knows who it is, and the form is sent on
+            // its own. An empty form was refused before anybody asked the web server.
+            if (empty($user) && empty($pass) && $this->config->getConfigData()->isAuthBasicAutoLoginEnabled()) {
+                $user = $this->browserAuthService->getServerAuthLogin();
+                $pass = $this->browserAuthService->getServerAuthPass();
+            }
 
             if (empty($user) || empty($pass)) {
                 $this->addTracking();

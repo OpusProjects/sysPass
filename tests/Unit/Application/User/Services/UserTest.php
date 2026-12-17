@@ -910,4 +910,19 @@ class UserTest extends UnitaryTestCase
 
         $this->user->assertManageable(10);
     }
+
+    /**
+     * The web server tells a login and no name, and a user without one cannot be stored.
+     *
+     * @throws SPException
+     */
+    public function testCreateOnLoginWithoutANameTakesTheLogin()
+    {
+        $this->userRepository
+            ->expects($this->once())
+            ->method('create')
+            ->with(self::callback(static fn(UserModel $user) => $user->getName() === 'a_login'));
+
+        $this->user->createOnLogin(new UserLoginRequest('a_login', 'a_password'));
+    }
 }

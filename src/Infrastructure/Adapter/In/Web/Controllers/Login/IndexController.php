@@ -42,6 +42,9 @@ final class IndexController extends ControllerBase
 
         $this->layoutHelper->getCustomLayout('index', 'login');
 
+        // Who has just signed out must not be signed in again by the web server. It comes in the
+        // address, as nothing of the session is left.
+        $this->view->assign('loggedOut', $this->request->analyzeBool('loggedOut', false));
         $this->view->assign('mailEnabled', $this->configData->isMailEnabled());
 
         $this->prepareSignedUriOnView();

@@ -152,7 +152,11 @@ final class GetEnvironmentController extends SimpleControllerBase
 
     private function getAuthBasicAutologinEnabled(): bool
     {
-        return $this->browser->getServerAuthUser() !== null && $this->configData->isAuthBasicAutoLoginEnabled();
+        // Without a password the form is refused, and sending it on its own would only use up the
+        // attempts of everybody who comes from the same address.
+        return $this->browser->getServerAuthUser() !== null
+               && $this->browser->getServerAuthPass() !== null
+               && $this->configData->isAuthBasicAutoLoginEnabled();
     }
 
     /**

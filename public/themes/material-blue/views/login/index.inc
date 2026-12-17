@@ -123,6 +123,8 @@ use function SP\__;
                 endif; ?>
 
                 <input type="hidden" name="login" value="1"/>
+                <input type="hidden" name="loggedOut" value="<?php
+                echo $_getvar('loggedOut') ? 1 : 0; ?>"/>
                 <input type="hidden" name="isAjax" value="1"/>
             </fieldset>
             <div id="box-buttons">

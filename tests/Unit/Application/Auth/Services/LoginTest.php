@@ -26,6 +26,7 @@ declare(strict_types=1);
 
 namespace SP\Tests\Unit\Application\Auth\Services;
 
+use SP\Domain\Auth\Providers\Browser\BrowserAuthService;
 use SP\Domain\Auth\Dtos\TotpProof;
 use SP\Application\Auth\Ports\LoginTotpService;
 use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
@@ -95,6 +96,7 @@ class LoginTest extends UnitaryTestCase
     private MockObject|UserProfileService                    $userProfileService;
     private MockObject|LoginAuthHandlerService               $loginAuthHandlerService;
     private MockObject|LoginTotpService                      $loginTotpService;
+    private BrowserAuthService|MockObject $browserAuthService;
     private Login                                            $login;
 
     public static function authResultProviderAuthoritative(): array
@@ -915,7 +917,8 @@ class LoginTest extends UnitaryTestCase
             $this->loginMasterPassService,
             $this->userProfileService,
             $this->loginAuthHandlerService,
-            $this->loginTotpService
+            $this->loginTotpService,
+            $this->browserAuthService
         );
     }
 
@@ -965,6 +968,7 @@ class LoginTest extends UnitaryTestCase
         $this->userProfileService = $this->createMock(UserProfileService::class);
         $this->loginAuthHandlerService = $this->createMock(LoginAuthHandlerService::class);
         $this->loginTotpService = $this->createMock(LoginTotpService::class);
+        $this->browserAuthService = $this->createMock(BrowserAuthService::class);
 
         $this->login = new Login(
             $this->application,
@@ -977,7 +981,8 @@ class LoginTest extends UnitaryTestCase
             $this->loginMasterPassService,
             $this->userProfileService,
             $this->loginAuthHandlerService,
-            $this->loginTotpService
+            $this->loginTotpService,
+            $this->browserAuthService
         );
     }
 
@@ -1021,6 +1026,55 @@ class LoginTest extends UnitaryTestCase
 
         $this->expectException(AuthException::class);
         $this->expectExceptionMessage('a_code_is_needed');
+
+        $this->login->doLogin();
+    }
+
+    /**
+     * The form is sent empty when the web server signs the user in. What it knows is what is checked.
+     *
+     * @throws Exception
+     */
+    public function testTheWebServerFillsAnEmptyForm(): void
+    {
+        $this->config->getConfigData()->setAuthBasicAutoLoginEnabled(true);
+
+        $this->request->method('analyzeString')->willReturn(null);
+        $this->request->method('analyzeEncrypted')->willReturn('');
+        $this->browserAuthService->method('getServerAuthLogin')->willReturn('a_user');
+        $this->browserAuthService->method('getServerAuthPass')->willReturn('a_password');
+
+        $this->authProviderService->expects($this->once())
+                                  ->method('doAuth')
+                                  ->with(
+                                      self::callback(
+                                          static fn(UserLoginDto $dto) => $dto->getLoginUser() === 'a_user'
+                                                                          && $dto->getLoginPass() === 'a_password'
+                                      )
+                                  )
+                                  ->willReturn(null);
+
+        $this->expectException(AuthException::class);
+        $this->expectExceptionMessage('Internal error');
+
+        $this->login->doLogin();
+    }
+
+    /**
+     * Without the automatic sign-in the header is not asked, whatever it says.
+     */
+    public function testAnEmptyFormIsRefusedWithoutTheAutomaticSignIn(): void
+    {
+        $this->config->getConfigData()->setAuthBasicAutoLoginEnabled(false);
+
+        $this->request->method('analyzeString')->willReturn(null);
+        $this->request->method('analyzeEncrypted')->willReturn('');
+        $this->browserAuthService->method('getServerAuthLogin')->willReturn('a_user');
+        $this->browserAuthService->method('getServerAuthPass')->willReturn('a_password');
+        $this->authProviderService->expects($this->never())->method('doAuth');
+
+        $this->expectException(AuthException::class);
+        $this->expectExceptionMessage('Wrong login');
 
         $this->login->doLogin();
     }

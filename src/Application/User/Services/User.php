@@ -188,7 +188,8 @@ final class User extends Service implements UserService
     {
         $userData = [
             'login' => $userLoginRequest->getLogin(),
-            'name' => $userLoginRequest->getName(),
+            // The web server tells a login and nothing else
+            'name' => $userLoginRequest->getName() ?: $userLoginRequest->getLogin(),
             'email' => $userLoginRequest->getEmail(),
             'isLdap' => $userLoginRequest->getisLdap() ?? false,
             'pass' => $userLoginRequest->getPassword()

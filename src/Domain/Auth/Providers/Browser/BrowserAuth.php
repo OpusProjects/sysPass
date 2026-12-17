@@ -63,8 +63,8 @@ final class BrowserAuth implements BrowserAuthService
         }
 
         if ($this->configData->isAuthBasicAutoLoginEnabled()) {
-            $authUser = $this->getServerAuthUser();
-            $authPass = $this->getAuthPass();
+            $authUser = $this->getServerAuthLogin();
+            $authPass = $this->getServerAuthPass();
 
             if ($authUser !== null && $authPass !== null) {
                 $userLoginDto->setLoginUser($authUser);
@@ -139,11 +139,24 @@ final class BrowserAuth implements BrowserAuthService
     }
 
     /**
+     * @inheritDoc
+     */
+    public function getServerAuthLogin(): ?string
+    {
+        $authUser = $this->getServerAuthUser();
+        $suffix = '@' . ($this->configData->getAuthBasicDomain() ?? '');
+
+        return $authUser !== null && strlen($suffix) > 1 && str_ends_with($authUser, $suffix)
+            ? substr($authUser, 0, -strlen($suffix))
+            : $authUser;
+    }
+
+    /**
      * Return the password of the user authenticated by the web server
      *
      * @return string|null
      */
-    protected function getAuthPass(): ?string
+    public function getServerAuthPass(): ?string
     {
         $authPass = $this->request->getServer('PHP_AUTH_PW');
 
