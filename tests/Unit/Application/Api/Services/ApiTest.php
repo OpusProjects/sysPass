@@ -25,6 +25,8 @@ declare(strict_types=1);
 
 namespace SP\Tests\Unit\Application\Api\Services;
 
+use PHPUnit\Framework\MockObject\Stub;
+use SP\Application\Crypt\Ports\MasterPassService;
 use SP\Tests\Support\LegacyData;
 use SP\Domain\Core\Acl\AclInterface;
 use Exception;
@@ -79,7 +81,9 @@ class ApiTest extends UnitaryTestCase
     private AuthTokenService|MockObject $authTokenService;
     private UserService|MockObject      $userService;
     private MockObject|UserProfileService $userProfileService;
+    private MasterPassService|Stub $masterPassService;
     private Api                             $apiService;
+    private bool $isCurrentMasterPass = true;
     private TrackRequest                           $trackRequest;
 
     public static function getParamIntDataProvider(): array
@@ -281,7 +285,8 @@ class ApiTest extends UnitaryTestCase
             $this->authTokenService,
             $this->userService,
             $this->userProfileService,
-            $this->acl
+            $this->acl,
+            $this->masterPassService
         );
 
         $apiService->setHelpClass(AccountHelp::class);
@@ -448,6 +453,9 @@ class ApiTest extends UnitaryTestCase
         $this->trackService->method('buildTrackRequest')->willReturn($this->trackRequest);
         $this->apiRequest->method('getMethod')->willReturn(self::$faker->colorName());
 
+        $this->masterPassService = $this->createStub(MasterPassService::class);
+        $this->masterPassService->method('checkMasterPassword')->willReturnCallback(fn() => $this->isCurrentMasterPass);
+
         $this->apiService = new Api(
             $this->application,
             $this->trackService,
@@ -455,7 +463,8 @@ class ApiTest extends UnitaryTestCase
             $this->authTokenService,
             $this->userService,
             $this->userProfileService,
-            $this->acl
+            $this->acl,
+            $this->masterPassService
         );
     }
 
@@ -681,6 +690,65 @@ class ApiTest extends UnitaryTestCase
                                  ->willReturn(UserProfileDataGenerator::factory()->buildUserProfileData());
 
         $this->apiRequest->expects(self::once())->method('exists')->with('tokenPass')->willReturn(true);
+
+        $this->apiService->setup($actionId);
+    }
+
+    /**
+     * A token keeps the master password it was made with. After a change it went on encrypting with
+     * the old one, and the accounts it created were reported as done and could not be opened.
+     *
+     * @throws ServiceException
+     * @throws SPException
+     */
+    public function testSetupRefusesATokenWithAnOldMasterPass(): void
+    {
+        $this->isCurrentMasterPass = false;
+
+        $actionId = AclActionsInterface::ACCOUNT_VIEW_PASS;
+
+        $this->trackService
+            ->expects(self::once())
+            ->method('checkTracking')
+            ->with($this->trackRequest)
+            ->willReturn(false);
+
+        $authToken = self::$faker->password();
+        $authTokenHash = password_hash($authToken, PASSWORD_BCRYPT);
+
+        $this->apiRequest->expects(self::exactly(3))
+                         ->method('get')
+                         ->willReturnOnConsecutiveCalls($authToken, $authToken, $authToken);
+
+        $vaultKey = $authToken . $authToken;
+
+        $vault = Vault::factory(new Crypt())->saveData(self::$faker->password(), $vaultKey);
+
+        $userId = self::$faker->randomNumber();
+
+        $authTokenData =
+            new AuthToken(
+                ['actionId' => $actionId, 'userId' => $userId, 'hash' => $authTokenHash, 'vault' => serialize($vault)]
+            );
+
+        $this->authTokenService
+            ->expects(self::once())
+            ->method('getTokenByToken')
+            ->with($actionId, $authToken)
+            ->willReturn($authTokenData);
+
+        $userData = UserDataGenerator::factory()->buildUserData()->mutate(['isDisabled' => false]);
+
+        $this->userService->expects(self::once())->method('getById')->with($userId)->willReturn($userData);
+        $this->userProfileService->expects(self::once())
+                                 ->method('getById')
+                                 ->with($userData->getUserProfileId())
+                                 ->willReturn(UserProfileDataGenerator::factory()->buildUserProfileData());
+
+        $this->apiRequest->expects(self::once())->method('exists')->with('tokenPass')->willReturn(true);
+
+        $this->expectException(ServiceException::class);
+        $this->expectExceptionMessage('The Master Password either is not saved or is wrong');
 
         $this->apiService->setup($actionId);
     }
