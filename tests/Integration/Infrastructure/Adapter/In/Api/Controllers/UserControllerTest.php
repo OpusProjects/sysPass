@@ -438,4 +438,24 @@ class UserControllerTest extends ApiTestCase
         return (int)$statement->fetchColumn() === 1;
     }
 
+    /**
+     * A password is stored as it is sent. With its spaces trimmed, signing in with it failed.
+     */
+    public function testCreateActionKeepsTheSpacesOfThePassword(): void
+    {
+        $r = $this->callApi(AclActionsInterface::USER_CREATE, [
+            'name' => 'Spaces',
+            'login' => 'spaces',
+            'pass' => ' a password ',
+            'email' => 'spaces@example.com',
+            'userGroupId' => 1,
+            'userProfileId' => 1,
+        ]);
+
+        $this->assertSame(201, $r->status);
+
+        $hash = getDbHandler()->getConnection()->query('SELECT pass FROM `User` WHERE login = \'spaces\'')->fetchColumn();
+
+        $this->assertTrue(Hash::checkHashKey(' a password ', (string)$hash));
+    }
 }

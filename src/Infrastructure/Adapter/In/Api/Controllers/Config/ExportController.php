@@ -74,7 +74,7 @@ final class ExportController extends ControllerBase
 
         $this->denyOnDemo();
 
-        $password = $this->apiService->getParamString('password');
+        $password = $this->apiService->getParamRaw('password');
         $path = $this->apiService->getParamString('path', false, $this->pathsContext[Path::BACKUP]);
 
         $this->eventDispatcher->notify(new Event(
