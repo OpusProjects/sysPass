@@ -32,21 +32,20 @@ use SP\Domain\Common\Models\Item;
  */
 readonly class AccountCacheDto
 {
-    private int $time;
-
     /**
      * AccountCacheDto constructor.
      *
      * @param int $accountId
      * @param Item[] $users
      * @param Item[] $userGroups
+     * @param int $time The edit date of the account this was read for, which says when it is old
      */
     public function __construct(
         private int   $accountId,
         private array $users,
-        private array $userGroups
+        private array $userGroups,
+        private int   $time = 0
     ) {
-        $this->time = time();
     }
 
     public function getAccountId(): int

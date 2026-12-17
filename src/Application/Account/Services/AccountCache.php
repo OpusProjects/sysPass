@@ -63,17 +63,21 @@ final class AccountCache extends Service implements AccountCacheService
      */
     public function getCacheForAccount(int $accountId, int $dateEdit): AccountCacheDto
     {
+        // Compared for being the same, and never with this server's clock: the edit date is the
+        // database's, and with the two in different time zones an edit looked hours older than the
+        // entry it had to replace.
         $cache = $this->context->getAccountsCache();
 
         $cacheMiss = $cache === null
                      || !isset($cache[$accountId])
-                     || $cache[$accountId]->getTime() < $dateEdit;
+                     || $cache[$accountId]->getTime() !== $dateEdit;
 
         if ($cacheMiss) {
             $cache[$accountId] = new AccountCacheDto(
                 $accountId,
                 $this->accountToUserRepository->getUsersByAccountId($accountId)->getDataAsArray(),
-                $this->accountToUserGroupRepository->getUserGroupsByAccountId($accountId)->getDataAsArray()
+                $this->accountToUserGroupRepository->getUserGroupsByAccountId($accountId)->getDataAsArray(),
+                $dateEdit
             );
 
             $this->context->setAccountsCache($cache);
@@ -95,7 +99,7 @@ final class AccountCache extends Service implements AccountCacheService
             array_filter(
                 $dateEditByAccountId,
                 static fn(int $dateEdit, int $accountId) => !isset($cache[$accountId])
-                                                            || $cache[$accountId]->getTime() < $dateEdit,
+                                                            || $cache[$accountId]->getTime() !== $dateEdit,
                 ARRAY_FILTER_USE_BOTH
             )
         );
@@ -111,7 +115,8 @@ final class AccountCache extends Service implements AccountCacheService
             $cache[$accountId] = new AccountCacheDto(
                 $accountId,
                 $users[$accountId] ?? [],
-                $userGroups[$accountId] ?? []
+                $userGroups[$accountId] ?? [],
+                $dateEditByAccountId[$accountId]
             );
         }
 
