@@ -81,6 +81,12 @@ final class AccountPreset extends Service implements AccountPresetService
      */
     public function checkPasswordPreset(AccountDto $accountDto): AccountDto
     {
+        // A linked account uses the password of the one it is linked to, which was checked when it
+        // was set. Asking for one here made it impossible to link an account under a fixed policy.
+        if ($accountDto->parentId > 0 && empty($accountDto->pass)) {
+            return $accountDto;
+        }
+
         $itemPreset = $this->itemPresetService->getForCurrentUser(ItemPresetInterface::ITEM_TYPE_ACCOUNT_PASSWORD);
 
         if ($itemPreset !== null && $itemPreset->getFixed() === 1) {
