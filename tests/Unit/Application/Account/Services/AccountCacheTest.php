@@ -60,7 +60,7 @@ class AccountCacheTest extends UnitaryTestCase
         $accountId = self::$faker->randomNumber();
         $dateEdit = self::$faker->unixTime();
 
-        $accountCacheDto = new AccountCacheDto($accountId, [1, 2, 3], [1, 2, 3]);
+        $accountCacheDto = new AccountCacheDto($accountId, [1, 2, 3], [1, 2, 3], $dateEdit);
 
         $this->accountToUserRepository
             ->expects(self::once())
@@ -106,14 +106,16 @@ class AccountCacheTest extends UnitaryTestCase
             ->with($accountIds)
             ->willReturn(new QueryResult([]));
 
-        $this->accountCache->warmUpFor(array_fill_keys($accountIds, self::$faker->unixTime()));
+        $dateEdit = self::$faker->unixTime();
+
+        $this->accountCache->warmUpFor(array_fill_keys($accountIds, $dateEdit));
 
         // And every account it covered is a hit afterwards, so the row loop reads nothing more.
         $this->accountToUserRepository->expects(self::never())->method('getUsersByAccountId');
         $this->accountToUserGroupRepository->expects(self::never())->method('getUserGroupsByAccountId');
 
         foreach ($accountIds as $accountId) {
-            $this->accountCache->getCacheForAccount($accountId, 0);
+            $this->accountCache->getCacheForAccount($accountId, $dateEdit);
         }
     }
 
@@ -178,4 +180,30 @@ class AccountCacheTest extends UnitaryTestCase
         );
     }
 
+    /**
+     * The edit date is the database's, whose clock can be behind this server's by a time zone. An
+     * entry is old as soon as the account has another edit date, whatever the time is here.
+     *
+     * @throws QueryException
+     * @throws ConstraintException
+     * @throws SPException
+     */
+    public function testAnEditReplacesTheEntryWhateverTheClockSays()
+    {
+        $accountId = 10;
+        $lastEdit = time() - 7200;
+
+        $this->accountToUserRepository
+            ->expects(self::exactly(2))
+            ->method('getUsersByAccountId')
+            ->willReturn(new QueryResult([1]), new QueryResult([1, 2]));
+
+        $this->accountToUserGroupRepository
+            ->method('getUserGroupsByAccountId')
+            ->willReturn(new QueryResult([]));
+
+        $this->accountCache->getCacheForAccount($accountId, $lastEdit - 60);
+
+        self::assertSame([1, 2], $this->accountCache->getCacheForAccount($accountId, $lastEdit)->getUsers());
+    }
 }
