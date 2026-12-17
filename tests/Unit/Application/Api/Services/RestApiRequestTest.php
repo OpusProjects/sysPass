@@ -25,6 +25,7 @@ declare(strict_types=1);
 
 namespace SP\Tests\Unit\Application\Api\Services;
 
+use SP\Domain\Core\Exceptions\ValidationException;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
 use SP\Application\Api\Services\RestApiRequest;
@@ -48,6 +49,7 @@ class RestApiRequestTest extends UnitaryTestCase
         // A JSON body can decode to any JSON type, not just an object. json_decode()
         // only merges when it produces a PHP array, so a scalar body must be a no-op.
         return [
+            'not json' => ['{not valid json'],
             'json string' => ['"just-a-string"'],
             'json number' => ['42'],
             'json true' => ['true'],
@@ -153,20 +155,6 @@ class RestApiRequestTest extends UnitaryTestCase
     }
 
     /**
-     * A malformed JSON body (a client bug, or a probe) must not blow up request parsing;
-     * it should simply contribute nothing, leaving query string parameters intact.
-     */
-    public function testInvalidJsonBodyIsIgnoredWithoutError(): void
-    {
-        $request = Request::create('/api/v1/accounts?foo=bar', 'POST', [], [], [], [], '{not valid json');
-
-        $apiRequest = RestApiRequest::buildFromSymfonyRequest($request);
-
-        self::assertSame('bar', $apiRequest->get('foo'));
-        self::assertFalse($apiRequest->exists('name'));
-    }
-
-    /**
      * An empty body (e.g. a GET-like write with nothing to send) must also be a no-op,
      * not an error.
      */
@@ -181,17 +169,18 @@ class RestApiRequestTest extends UnitaryTestCase
 
     /**
      * json_decode() happily parses a bare scalar ("42", "true", a quoted string, "null")
-     * as valid JSON. None of those are an object, so none of them should ever be merged
-     * into the parameter bag.
+     * as valid JSON. None of those are an object, and neither is text that is not JSON at all. The
+     * parameters it meant to send are lost, so the call is refused rather than made without them.
      */
     #[DataProvider('nonObjectJsonBodyDataProvider')]
-    public function testNonObjectJsonBodyIsIgnored(string $body): void
+    public function testABodyThatIsNotAnObjectIsRefused(string $body): void
     {
         $request = Request::create('/api/v1/accounts?foo=bar', 'POST', [], [], [], [], $body);
 
-        $apiRequest = RestApiRequest::buildFromSymfonyRequest($request);
+        $this->expectException(ValidationException::class);
+        $this->expectExceptionMessage('Wrong parameters');
 
-        self::assertSame('bar', $apiRequest->get('foo'));
+        RestApiRequest::buildFromSymfonyRequest($request);
     }
 
     /**

@@ -26,9 +26,13 @@ declare(strict_types=1);
 
 namespace SP\Application\Api\Services;
 
+use SP\Domain\Http\Code;
+use SP\Domain\Core\Exceptions\ValidationException;
 use SP\Application\Api\Ports\ApiRequestService;
 use SP\Domain\Api\Dtos\ApiRequestData;
 use Symfony\Component\HttpFoundation\Request;
+
+use function SP\__u;
 
 /**
  * REST API request adapter.
@@ -66,9 +70,19 @@ final class RestApiRequest implements ApiRequestService
         $content = $request->getContent();
         if (!empty($content)) {
             $body = json_decode($content, true);
-            if (is_array($body)) {
-                $params = array_merge($params, $body);
+
+            // A body that cannot be read is refused. It used to be ignored, so a call whose
+            // parameters were all optional went ahead without them: an export asked for with a
+            // password, and a comma too many, came out without encryption.
+            if (!is_array($body)) {
+                throw ValidationException::error(
+                    __u('Wrong parameters'),
+                    __u('The body is not a JSON object'),
+                    Code::BAD_REQUEST->value
+                );
             }
+
+            $params = array_merge($params, $body);
         }
 
         // Route attributes (id, etc.) — set by Router::dispatch()

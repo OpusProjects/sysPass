@@ -267,11 +267,20 @@ abstract class ApiTestCase extends TestCase
         string  $method,
         string  $path,
         array   $params = [],
-        ?string $authorization = null
+        ?string $authorization = null,
+        ?string $rawBody = null
     ): stdClass {
         $request = $method === 'GET'
             ? SymfonyRequest::create($path, $method, $params)
-            : SymfonyRequest::create($path, $method, [], [], [], [], json_encode($params, JSON_THROW_ON_ERROR));
+            : SymfonyRequest::create(
+                $path,
+                $method,
+                [],
+                [],
+                [],
+                [],
+                $rawBody ?? json_encode($params, JSON_THROW_ON_ERROR)
+            );
 
         $request->headers->set('Content-Type', 'application/json');
 

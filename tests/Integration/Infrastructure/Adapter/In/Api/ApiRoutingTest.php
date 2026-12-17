@@ -221,4 +221,26 @@ class ApiRoutingTest extends ApiTestCase
         self::assertSame(200, $response->status);
         self::assertObjectNotHasProperty('error', $response->body);
     }
+
+    /**
+     * A body that is not JSON is refused, and nothing is done without what it meant to say.
+     *
+     * @throws Exception
+     */
+    #[Test]
+    public function aBodyThatIsNotJsonIsRefused()
+    {
+        $token = $this->issueToken(AclActionsInterface::CONFIG_EXPORT_RUN);
+
+        $response = $this->callApiPath(
+            'POST',
+            '/api/v1/config/export',
+            [],
+            'Bearer ' . $token,
+            '{"password": "an-export-password",}'
+        );
+
+        self::assertSame(400, $response->status);
+        self::assertSame([], glob(self::backupPath() . '/*'));
+    }
 }
