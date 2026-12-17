@@ -771,6 +771,58 @@ class ApiTest extends UnitaryTestCase
     }
 
     /**
+     * A JSON body can carry the token password as a number. That is a mistake of the caller.
+     *
+     * @throws ServiceException
+     * @throws SPException
+     */
+    public function testSetupRefusesATokenPasswordThatIsANumber(): void
+    {
+        $actionId = AclActionsInterface::ACCOUNT_VIEW_PASS;
+
+        $this->trackService
+            ->expects(self::once())
+            ->method('checkTracking')
+            ->with($this->trackRequest)
+            ->willReturn(false);
+
+        $authToken = self::$faker->password();
+        $authTokenHash = password_hash($authToken, PASSWORD_BCRYPT);
+
+        $this->apiRequest->expects(self::exactly(2))
+                         ->method('get')
+                         ->willReturnOnConsecutiveCalls($authToken, 123);
+
+        $userId = self::$faker->randomNumber();
+
+        $authTokenData =
+            new AuthToken(
+                ['actionId' => $actionId, 'userId' => $userId, 'hash' => $authTokenHash, 'vault' => null]
+            );
+
+        $this->authTokenService
+            ->expects(self::once())
+            ->method('getTokenByToken')
+            ->with($actionId, $authToken)
+            ->willReturn($authTokenData);
+
+        $userData = UserDataGenerator::factory()->buildUserData()->mutate(['isDisabled' => false]);
+
+        $this->userService->expects(self::once())->method('getById')->with($userId)->willReturn($userData);
+        $this->userProfileService->expects(self::once())
+                                 ->method('getById')
+                                 ->with($userData->getUserProfileId())
+                                 ->willReturn(UserProfileDataGenerator::factory()->buildUserProfileData());
+
+        $this->apiRequest->expects(self::once())->method('exists')->with('tokenPass')->willReturn(true);
+
+        $this->expectException(ServiceException::class);
+        $this->expectExceptionMessage('Wrong parameters');
+
+        $this->apiService->setup($actionId);
+    }
+
+    /**
      * A vault that decrypts cleanly but yields an empty master password must be refused the
      * same as a decryption failure — `Vault::getData()` only throws on a wrong key, so an
      * empty stored value is the one way the vault lookup can fail silently (falsy, no
