@@ -24,6 +24,14 @@
 
 namespace SP\Infrastructure\Adapter\In\Api\Controllers\UserGroup;
 
+use SP\Domain\User\Models\UserGroup as UserGroupModel;
+use SP\Application\User\Ports\UserGroupService;
+use SP\Domain\Core\Acl\AclInterface;
+use SP\Application\Api\Ports\ApiService;
+use SP\Application\Application;
+use SP\Infrastructure\Bootstrap\Router;
+use SP\Domain\CustomField\Models\CustomFieldData;
+use SP\Application\CustomField\Ports\CustomFieldDataService;
 use SP\Domain\Core\Events\Event;
 use SP\Domain\Core\Events\EventMessage;
 use SP\Domain\Api\Dtos\ApiResponse;
@@ -38,6 +46,21 @@ use function SP\__u;
 final class DeleteController extends UserGroupBase
 {
     /**
+     * @param UserGroupService<UserGroupModel> $groupService
+     * @param CustomFieldDataService<CustomFieldData> $customFieldService
+     */
+    public function __construct(
+        Application  $application,
+        Router        $router,
+        ApiService   $apiService,
+        AclInterface $acl,
+        UserGroupService $groupService,
+        private readonly CustomFieldDataService $customFieldService
+    ) {
+        parent::__construct($application, $router, $apiService, $acl, $groupService);
+    }
+
+    /**
      * deleteAction
      */
     public function deleteAction(): ApiResponse
@@ -49,6 +72,8 @@ final class DeleteController extends UserGroupBase
         $userGroupData = $this->userGroupService->getById($id);
 
         $this->userGroupService->delete($id);
+        // Nothing in the database ties them to the item, so they stay when it goes.
+        $this->customFieldService->delete([(int)$id], AclActionsInterface::GROUP);
 
         $this->eventDispatcher->notify(new Event(
             'delete.userGroup',

@@ -24,6 +24,15 @@
 
 namespace SP\Infrastructure\Adapter\In\Api\Controllers\Category;
 
+use SP\Domain\Category\Models\Category as CategoryModel;
+use SP\Domain\Core\Acl\AclInterface;
+use SP\Application\Category\Ports\CategoryService;
+use SP\Domain\Category\Ports\CategoryAdapter;
+use SP\Application\Api\Ports\ApiService;
+use SP\Application\Application;
+use SP\Infrastructure\Bootstrap\Router;
+use SP\Domain\CustomField\Models\CustomFieldData;
+use SP\Application\CustomField\Ports\CustomFieldDataService;
 use SP\Domain\Core\Events\Event;
 use SP\Domain\Core\Events\EventMessage;
 use SP\Domain\Api\Dtos\ApiResponse;
@@ -38,6 +47,22 @@ use function SP\__u;
 final class DeleteController extends CategoryBase
 {
     /**
+     * @param CategoryService<CategoryModel> $categoryService
+     * @param CustomFieldDataService<CustomFieldData> $customFieldService
+     */
+    public function __construct(
+        Application     $application,
+        Router           $router,
+        ApiService      $apiService,
+        AclInterface    $acl,
+        CategoryService $categoryService,
+        CategoryAdapter $categoryAdapter,
+        private readonly CustomFieldDataService $customFieldService
+    ) {
+        parent::__construct($application, $router, $apiService, $acl, $categoryService, $categoryAdapter);
+    }
+
+    /**
      * deleteAction
      */
     public function deleteAction(): ApiResponse
@@ -49,6 +74,8 @@ final class DeleteController extends CategoryBase
         $categoryData = $this->categoryService->getById($id);
 
         $this->categoryService->delete($id);
+        // Nothing in the database ties them to the item, so they stay when it goes.
+        $this->customFieldService->delete([(int)$id], AclActionsInterface::CATEGORY);
 
         $this->eventDispatcher->notify(new Event(
             'delete.category',
