@@ -125,7 +125,7 @@ final class SaveController extends SimpleControllerBase
 
     /**
      * @param ConfigDataInterface $configData
-     * @param EventMessage<mixed> $eventMessage
+     * @param EventMessage $eventMessage
      *
      * @return void
      * @throws ValidationException
@@ -157,7 +157,7 @@ final class SaveController extends SimpleControllerBase
 
     /**
      * @param ConfigDataInterface $configData
-     * @param EventMessage<mixed> $eventMessage
+     * @param EventMessage $eventMessage
      *
      * @return void
      */

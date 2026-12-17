@@ -33,8 +33,6 @@ use SP\Domain\Core\Messages\TextFormatter;
 
 /**
  * Class EventMessage
- *
- * @template T
  */
 class EventMessage implements MessageInterface
 {
@@ -55,7 +53,7 @@ class EventMessage implements MessageInterface
 
     /**
      * @param string|null $description
-     * @return EventMessage<mixed>
+     * @return EventMessage
      */
     public static function build(?string $description = null): EventMessage
     {
@@ -71,7 +69,7 @@ class EventMessage implements MessageInterface
     /**
      * Sets the description of the performed action
      *
-     * @return EventMessage<T>
+     * @return EventMessage
      */
     public function addDescription(string $description = ''): EventMessage
     {
@@ -93,7 +91,7 @@ class EventMessage implements MessageInterface
     /**
      * Sets the details of the performed action
      *
-     * @return EventMessage<T>
+     * @return EventMessage
      */
     public function addDetail(string $key, string|int|null $value): EventMessage
     {
@@ -193,7 +191,7 @@ class EventMessage implements MessageInterface
     /**
      * @param string $type
      * @param array<mixed> $data
-     * @return EventMessage<T>
+     * @return EventMessage
      */
     public function setExtra(string $type, array $data): EventMessage
     {
@@ -209,9 +207,8 @@ class EventMessage implements MessageInterface
     /**
      * Extra data are stored as an array of values per key, thus each key is unique
      *
-     * @param class-string<T> $type
-     * @param array<T>|string|int|bool $data
-     * @return EventMessage<T>
+     * @param array<mixed>|string|int|bool|null $data
+     * @return EventMessage
      */
     public function addExtra(string $type, array|string|int|bool|null $data): EventMessage
     {

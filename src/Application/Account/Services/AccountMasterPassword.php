@@ -118,7 +118,7 @@ final class AccountMasterPassword extends Service implements AccountMasterPasswo
      * @param callable $passUpdater
      * @param UpdateMasterPassRequest $updateMasterPassRequest
      *
-     * @return array{0: EventMessage<mixed>, 1: int} Tuple of [eventMessage, errorCount]
+     * @return array{0: EventMessage, 1: int} Tuple of [eventMessage, errorCount]
      */
     private function processAccounts(
         array                   $accounts,

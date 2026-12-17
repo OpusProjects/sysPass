@@ -643,18 +643,6 @@ parameters:
 			path: src/Infrastructure/Adapter/In/Api/Controllers/Account/EditPassController.php
 
 		-
-			message: '#^Parameter \#1 \$type of method SP\\Domain\\Core\\Events\\EventMessage\<mixed\>\:\:addExtra\(\) expects class\-string\<mixed\>, string given\.$#'
-			identifier: argument.type
-			count: 1
-			path: src/Infrastructure/Adapter/In/Api/Controllers/UserGroup/DeleteController.php
-
-		-
-			message: '#^Parameter \#1 \$type of method SP\\Domain\\Core\\Events\\EventMessage\<mixed\>\:\:addExtra\(\) expects class\-string\<mixed\>, string given\.$#'
-			identifier: argument.type
-			count: 1
-			path: src/Infrastructure/Adapter/In/Api/Controllers/UserGroup/EditController.php
-
-		-
 			message: '#^Property SP\\Infrastructure\\Adapter\\In\\Api\\Init\:\:\$language \(SP\\Infrastructure\\Language\) does not accept SP\\Domain\\Core\\LanguageInterface\.$#'
 			identifier: assign.propertyType
 			count: 1
@@ -725,18 +713,6 @@ parameters:
 			identifier: assign.propertyType
 			count: 1
 			path: src/Infrastructure/Adapter/In/Web/Controllers/Account/DeleteController.php
-
-		-
-			message: '#^Parameter \#1 \$type of method SP\\Domain\\Core\\Events\\EventMessage\<mixed\>\:\:addExtra\(\) expects class\-string\<mixed\>, string given\.$#'
-			identifier: argument.type
-			count: 2
-			path: src/Infrastructure/Adapter/In/Web/Controllers/Account/SaveRequestController.php
-
-		-
-			message: '#^Parameter \#1 \$type of method SP\\Domain\\Core\\Events\\EventMessage\<mixed\>\:\:addExtra\(\) expects class\-string\<mixed\>, string given\.$#'
-			identifier: argument.type
-			count: 2
-			path: src/Infrastructure/Adapter/In/Web/Controllers/Account/ViewLinkController.php
 
 		-
 			message: '#^Property SP\\Infrastructure\\Adapter\\In\\Web\\Controllers\\Account\\ViewLinkController\:\:\$icons \(SP\\Infrastructure\\UI\\ThemeIcons\) does not accept SP\\Domain\\Core\\UI\\ThemeIconsInterface\.$#'
@@ -1051,12 +1027,6 @@ parameters:
 			path: src/Infrastructure/Adapter/In/Web/Controllers/Items/AccountsUserController.php
 
 		-
-			message: '#^Parameter \#1 \$type of method SP\\Domain\\Core\\Events\\EventMessage\<mixed\>\:\:addExtra\(\) expects class\-string\<mixed\>, string given\.$#'
-			identifier: argument.type
-			count: 1
-			path: src/Infrastructure/Adapter/In/Web/Controllers/Login/LoginController.php
-
-		-
 			message: '#^Access to protected property SP\\Domain\\Notification\\Models\\Notification\:\:\$userId\.$#'
 			identifier: property.protected
 			count: 1
@@ -1117,18 +1087,6 @@ parameters:
 			path: src/Infrastructure/Adapter/In/Web/Controllers/Upgrade/IndexController.php
 
 		-
-			message: '#^Parameter \#1 \$type of method SP\\Domain\\Core\\Events\\EventMessage\<mixed\>\:\:addExtra\(\) expects class\-string\<mixed\>, string given\.$#'
-			identifier: argument.type
-			count: 1
-			path: src/Infrastructure/Adapter/In/Web/Controllers/User/DeleteController.php
-
-		-
-			message: '#^Parameter \#1 \$type of method SP\\Domain\\Core\\Events\\EventMessage\<mixed\>\:\:addExtra\(\) expects class\-string\<mixed\>, string given\.$#'
-			identifier: argument.type
-			count: 1
-			path: src/Infrastructure/Adapter/In/Web/Controllers/User/SaveEditController.php
-
-		-
 			message: '#^Access to an undefined property SP\\Domain\\Common\\Models\\Simple\:\:\$icon\.$#'
 			identifier: property.notFound
 			count: 1
@@ -1139,36 +1097,6 @@ parameters:
 			identifier: property.notFound
 			count: 1
 			path: src/Infrastructure/Adapter/In/Web/Controllers/User/UserViewBase.php
-
-		-
-			message: '#^Parameter \#1 \$type of method SP\\Domain\\Core\\Events\\EventMessage\<mixed\>\:\:addExtra\(\) expects class\-string\<mixed\>, string given\.$#'
-			identifier: argument.type
-			count: 1
-			path: src/Infrastructure/Adapter/In/Web/Controllers/UserGroup/DeleteController.php
-
-		-
-			message: '#^Parameter \#1 \$type of method SP\\Domain\\Core\\Events\\EventMessage\<mixed\>\:\:addExtra\(\) expects class\-string\<mixed\>, string given\.$#'
-			identifier: argument.type
-			count: 1
-			path: src/Infrastructure/Adapter/In/Web/Controllers/UserGroup/SaveEditController.php
-
-		-
-			message: '#^Parameter \#1 \$type of method SP\\Domain\\Core\\Events\\EventMessage\<mixed\>\:\:addExtra\(\) expects class\-string\<mixed\>, string given\.$#'
-			identifier: argument.type
-			count: 2
-			path: src/Infrastructure/Adapter/In/Web/Controllers/UserPassReset/SaveResetController.php
-
-		-
-			message: '#^Parameter \#1 \$type of method SP\\Domain\\Core\\Events\\EventMessage\<mixed\>\:\:addExtra\(\) expects class\-string\<mixed\>, string given\.$#'
-			identifier: argument.type
-			count: 1
-			path: src/Infrastructure/Adapter/In/Web/Controllers/UserProfile/DeleteController.php
-
-		-
-			message: '#^Parameter \#1 \$type of method SP\\Domain\\Core\\Events\\EventMessage\<mixed\>\:\:addExtra\(\) expects class\-string\<mixed\>, string given\.$#'
-			identifier: argument.type
-			count: 1
-			path: src/Infrastructure/Adapter/In/Web/Controllers/UserProfile/SaveEditController.php
 
 		-
 			message: '#^Property SP\\Infrastructure\\Adapter\\In\\Web\\Controllers\\UserSettingsGeneral\\SaveController\:\:\$userService \(SP\\Application\\User\\Services\\User\) does not accept SP\\Application\\User\\Ports\\UserService\.$#'
@@ -1588,12 +1516,6 @@ parameters:
 			message: '#^Method SP\\Infrastructure\\Database\\Database\:\:runQuery\(\) return type with generic class SP\\Domain\\Common\\Dtos\\QueryResult does not specify its types\: T$#'
 			identifier: missingType.generics
 			count: 1
-			path: src/Infrastructure/Database/Database.php
-
-		-
-			message: '#^Parameter \#1 \$type of method SP\\Domain\\Core\\Events\\EventMessage\<mixed\>\:\:addExtra\(\) expects class\-string\<mixed\>, string given\.$#'
-			identifier: argument.type
-			count: 3
 			path: src/Infrastructure/Database/Database.php
 
 		-
