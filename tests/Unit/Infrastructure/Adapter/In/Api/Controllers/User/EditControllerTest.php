@@ -201,4 +201,28 @@ class EditControllerTest extends UnitaryTestCase
             $this->userProfileService
         );
     }
+
+    /**
+     * A user manager may neither give nor take the accounts administrator role. Renaming somebody
+     * who had it took it from them.
+     */
+    public function testEditActionByAUserManagerKeepsTheAccountsAdministratorRole(): void
+    {
+        $this->apiService->method('getParamString')->willReturnMap([
+            ['name', true, null, 'Renamed'],
+            ['login', true, null, 'renamed'],
+        ]);
+        $this->apiService->method('getParamInt')->willReturnCallback(
+            static fn(string $param): ?int =>
+                ['id' => 3, 'userGroupId' => 1, 'userProfileId' => 2, 'isAdminAcc' => 0][$param] ?? null
+        );
+
+        $this->userService->method('getById')->willReturn(new User(['id' => 3, 'isAdminAcc' => true]));
+        $this->userService
+            ->expects($this->once())
+            ->method('update')
+            ->with($this->callback(static fn(User $user): bool => $user->isAdminAcc() === true));
+
+        $this->controller->editAction();
+    }
 }
