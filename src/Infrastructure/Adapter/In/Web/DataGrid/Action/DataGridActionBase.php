@@ -156,9 +156,9 @@ abstract class DataGridActionBase implements DataGridActionInterface
         return $this->id;
     }
 
-    public function setId(string $id): static
+    public function setId(int|string $id): static
     {
-        $this->id = $id;
+        $this->id = (string)$id;
 
         return $this;
     }

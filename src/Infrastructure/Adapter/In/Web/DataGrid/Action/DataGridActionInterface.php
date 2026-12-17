@@ -39,7 +39,10 @@ interface DataGridActionInterface
 
     public function getName(): ?string;
 
-    public function setId(string $id): static;
+    /**
+     * @param int|string $id An action's identifier in the ACL, or a name of its own
+     */
+    public function setId(int|string $id): static;
 
     public function getId(): ?string;
 
