@@ -8506,6 +8506,15 @@ msgstr "Código de doble factor incorrecto"
 msgid "Your administrator requires two-factor sign-in"
 msgstr "Su administrador exige el doble factor"
 
+msgid "Enables authentication against an LDAP server."
+msgstr "Habilita la autentificación mediante un servidor LDAP."
+
+msgid "This method will use MySQL as fallback."
+msgstr "Este método utilizará MySQL en caso de fallo."
+
+msgid "Enables the connection over TLS"
+msgstr "Habilita la conexión mediante TLS."
+
 #~ msgid "Method unavailable"
 #~ msgstr "Método no disponible"
 
@@ -8514,15 +8523,6 @@ msgstr "Su administrador exige el doble factor"
 
 #~ msgid "Error while retrieving the accounts' passwords"
 #~ msgstr "Error al obtener las claves de las cuentas"
-
-#~ msgid "Enables authentication against an LDAP server."
-#~ msgstr "Habilita de autentificación mediante servidor LDAP."
-
-#~ msgid "This method will use MySQL as fallback."
-#~ msgstr "Este método utilizará MySQL en caso de fallo."
-
-#~ msgid "Enables the connection over TLS"
-#~ msgstr "Habilita la conexión mediante TLS."
 
 #~ msgid "\"/config\" directory does not exist."
 #~ msgstr "El directorio \"/config\" no existe"
