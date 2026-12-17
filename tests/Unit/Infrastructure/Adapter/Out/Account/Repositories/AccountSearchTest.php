@@ -576,4 +576,18 @@ class AccountSearchTest extends UnitaryTestCase
     {
         self::assertSame([3, 5], AccountSearchFilterDto::build('')->setTagsId([3, 5, 3])->getTagsId());
     }
+
+    /**
+     * The favourites have a `userId` too, and the search for them was refused by the database
+     * because it did not say whose it wanted.
+     */
+    public function testTheColumnsSayTheirTable(): void
+    {
+        $filter = AccountSearchFilterDto::build('')->setSearchFavorites(true);
+        $statement = $this->searchedQuery($filter)->getStatement();
+
+        self::assertStringContainsString('INNER JOIN `AccountToFavorite`', $statement);
+        self::assertStringContainsString('`Account`.`userId`,', $statement);
+        self::assertDoesNotMatchRegularExpression('/^\s+`\w+`,?$/m', $statement);
+    }
 }

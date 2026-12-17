@@ -95,7 +95,8 @@ final class AccountSearch extends BaseRepository implements AccountSearchReposit
         ];
         $this->query = $this->queryFactory
             ->newSelect()
-            ->cols($cols)
+            // With the table, because the favourites one has some of the same names.
+            ->cols(array_map(static fn(string $col) => 'Account.' . $col, $cols))
             ->from(sprintf('%s AS Account', AccountSearchViewModel::TABLE))
             ->distinct();
     }
