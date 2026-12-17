@@ -25,6 +25,8 @@ declare(strict_types=1);
 
 namespace SP\Tests\Unit\Infrastructure\Adapter\Out\Account\Repositories;
 
+use SP\Domain\Account\Ports\AccountFilterBuilder;
+use Aura\SqlQuery\Common\SelectInterface;
 use Aura\SqlQuery\QueryFactory;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Constraint\Callback;
@@ -52,6 +54,7 @@ use SP\Tests\Support\UnitaryTestCase;
 class AccountHistoryTest extends UnitaryTestCase
 {
     private DatabaseInterface|MockObject $database;
+    private AccountFilterBuilder|MockObject $accountFilterUser;
     private AccountHistory $accountHistory;
 
     public function testGetById(): void
@@ -394,11 +397,41 @@ class AccountHistoryTest extends UnitaryTestCase
 
         $this->database = $this->createMock(DatabaseInterface::class);
 
+        $this->accountFilterUser = $this->createMock(AccountFilterBuilder::class);
+
         $this->accountHistory = new AccountHistory(
             $this->database,
             $this->context,
             $this->application->getEventDispatcher(),
-            new QueryFactory('mysql')
+            new QueryFactory('mysql'),
+            $this->accountFilterUser
         );
+    }
+
+    /**
+     * The old versions of a private account are listed to the ones the account is for.
+     *
+     * @throws Exception
+     */
+    public function testSearchKeepsPrivateAccountsOut(): void
+    {
+        $this->accountFilterUser
+            ->expects(self::once())
+            ->method('buildFilterPrivate')
+            ->willReturnCallback(static fn(SelectInterface $query) => $query->where('a_private_rule'));
+
+        $this->database
+            ->expects(self::once())
+            ->method('runQuery')
+            ->with(
+                new Callback(static function (QueryData $arg) {
+                    $where = preg_replace('/\s+/', ' ', explode('WHERE', $arg->getQuery()->getStatement())[1]);
+
+                    return preg_match('/a_private_rule AND \([^()]*name[^()]* LIKE :name OR [^()]+\)/', $where) === 1;
+                }),
+                true
+            );
+
+        $this->accountHistory->search(new ItemSearchDto('test'));
     }
 }

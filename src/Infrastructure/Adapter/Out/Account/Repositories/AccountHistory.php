@@ -26,6 +26,11 @@ declare(strict_types=1);
 
 namespace SP\Infrastructure\Adapter\Out\Account\Repositories;
 
+use Aura\SqlQuery\QueryFactory;
+use SP\Domain\Core\Events\EventDispatcherInterface;
+use SP\Domain\Core\Context\Context;
+use SP\Domain\Database\Ports\DatabaseInterface;
+use SP\Domain\Account\Ports\AccountFilterBuilder;
 use SP\Domain\Account\Dtos\AccountHistoryCreateDto;
 use SP\Domain\Account\Dtos\EncryptedPassword;
 use SP\Domain\Account\Models\Account as AccountModel;
@@ -49,6 +54,16 @@ use function SP\__u;
 final class AccountHistory extends BaseRepository implements AccountHistoryRepository
 {
     use RepositoryItemTrait;
+
+    public function __construct(
+        DatabaseInterface                     $database,
+        Context                               $session,
+        EventDispatcherInterface              $eventDispatcher,
+        QueryFactory                          $queryFactory,
+        private readonly AccountFilterBuilder $accountFilterUser
+    ) {
+        parent::__construct($database, $session, $eventDispatcher, $queryFactory);
+    }
 
     /**
      * Gets the history list of an account.
@@ -321,10 +336,13 @@ final class AccountHistory extends BaseRepository implements AccountHistoryRepos
             ->limit($itemSearchData->getLimitCount())
             ->offset($itemSearchData->getLimitStart());
 
+        // The same rule as in the list of accounts: an old version says as much as the account does.
+        $this->accountFilterUser->buildFilterPrivate($query);
+
         if (!empty($itemSearchData->getSearchString())) {
             $query
-                ->where('Account.name LIKE :name')
-                ->orWhere('Client.name LIKE :clientName');
+                // In one condition, so that it narrows what the rule above leaves.
+                ->where('(Account.name LIKE :name OR Client.name LIKE :clientName)');
 
             $search = '%' . $itemSearchData->getSearchString() . '%';
 
