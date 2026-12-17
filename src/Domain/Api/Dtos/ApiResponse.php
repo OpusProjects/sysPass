@@ -87,7 +87,19 @@ final class ApiResponse
             'result' => $this->result,
             'resultCode' => $this->resultCode,
             'resultMessage' => $this->resultMessage,
-            'count' => is_array($this->result) ? count($this->result) : null,
+            'count' => $this->getCount(),
         ];
+    }
+
+    /**
+     * How many items there are. One item is a map of its fields, which were counted instead.
+     */
+    private function getCount(): ?int
+    {
+        if (!is_array($this->result)) {
+            return null;
+        }
+
+        return array_is_list($this->result) ? count($this->result) : 1;
     }
 }
