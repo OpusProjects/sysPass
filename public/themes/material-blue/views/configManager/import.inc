@@ -281,13 +281,14 @@ use function SP\__;
                     <?php
                     echo __('It\'s only needed for CSV files.'); ?>
                 </p>
+                <p>\t = Tab</p>
             </div>
         </td>
         <td class="valField">
             <div class="mdl-textfield mdl-js-textfield mdl-textfield--floating-label">
                 <input id="csvDelimiter" name="csvDelimiter" type="text"
                        class="mdl-textfield__input mdl-color-text--indigo-400"
-                       maxlength="1" value=";"/>
+                       maxlength="2" value=";"/>
                 <label class="mdl-textfield__label"
                        for="csvDelimiter"><?php
                     echo __('CSV delimiter'); ?></label>

@@ -117,8 +117,19 @@ final class ImportController extends SimpleControllerBase
             // positionally defeats that default: analyzeString() returns null for an absent field.
             // ?: rather than a default argument, because an empty delimiter is no more usable —
             // it reaches fgetcsv(), which requires exactly one character.
-            $this->request->analyzeString('csvDelimiter') ?: ';'
+            $this->getCsvDelimiter()
         );
+    }
+
+    /**
+     * The delimiter of the CSV file. A tab is a blank, which the request takes away, so it is written
+     * as \t.
+     */
+    private function getCsvDelimiter(): string
+    {
+        $delimiter = $this->request->analyzeString('csvDelimiter') ?: ';';
+
+        return $delimiter === '\t' ? "\t" : mb_substr($delimiter, 0, 1);
     }
 
     /**
