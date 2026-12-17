@@ -27,7 +27,6 @@ namespace SP\Infrastructure\Adapter\In\Cli;
 use Exception;
 use SP\Application\Application;
 use SP\Domain\Core\Exceptions\ContextException;
-use SP\Infrastructure\Language;
 use SP\Infrastructure\ModuleBase;
 use SP\Infrastructure\ProvidersHelper;
 use SP\Domain\Common\Providers\Version;
@@ -45,7 +44,7 @@ use function SP\logger;
  */
 final class Init extends ModuleBase
 {
-    private Language           $language;
+    private LanguageInterface $language;
     private InputInterface     $input;
     private OutputInterface    $output;
     private ConsoleApplication $consoleApplication;

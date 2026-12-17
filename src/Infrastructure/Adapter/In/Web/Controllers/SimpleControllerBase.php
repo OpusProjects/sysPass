@@ -24,8 +24,9 @@
 
 namespace SP\Infrastructure\Adapter\In\Web\Controllers;
 
+use LogicException;
+use SP\Domain\Core\Events\EventDispatcherInterface;
 use SP\Application\Application;
-use SP\Infrastructure\Events\EventDispatcher;
 use SP\Domain\Config\Ports\ConfigDataInterface;
 use SP\Application\Config\Ports\ConfigFileService;
 use SP\Domain\Core\Acl\AclInterface;
@@ -47,7 +48,7 @@ abstract class SimpleControllerBase
 {
     use WebControllerTrait;
 
-    protected readonly EventDispatcher            $eventDispatcher;
+    protected readonly EventDispatcherInterface   $eventDispatcher;
     protected readonly ConfigFileService          $config;
     protected readonly SessionContext             $session;
     protected readonly ThemeInterface             $theme;
@@ -64,6 +65,14 @@ abstract class SimpleControllerBase
         Application $application,
         SimpleControllerHelper $simpleControllerHelper
     ) {
+        $context = $application->getContext();
+
+        if (!$context instanceof SessionContext) {
+            // As in ControllerBase: the web module always binds a session-backed context, so this is
+            // only reachable if that wiring is ever broken.
+            throw new LogicException(sprintf('%s requires a session-backed context', static::class));
+        }
+
         $this->theme = $simpleControllerHelper->getTheme();
         $this->router = $simpleControllerHelper->getRouter();
         $this->acl = $simpleControllerHelper->getAcl();
@@ -73,7 +82,7 @@ abstract class SimpleControllerBase
         $this->config = $application->getConfig();
         $this->configData = $this->config->getConfigData();
         $this->eventDispatcher = $application->getEventDispatcher();
-        $this->session = $application->getContext();
+        $this->session = $context;
         $this->setup = true;
 
         if (method_exists($this, 'initialize')) {

@@ -29,7 +29,6 @@ use SP\Infrastructure\Bootstrap\Router;
 use SP\Application\Application;
 use SP\Domain\Core\Exceptions\ContextException;
 use SP\Infrastructure\HttpModuleBase;
-use SP\Infrastructure\Language;
 use SP\Infrastructure\ProvidersHelper;
 use SP\Domain\Core\Exceptions\InitializationException;
 use SP\Domain\Core\Exceptions\SPException;
@@ -46,7 +45,7 @@ use function SP\logger;
  */
 final class Init extends HttpModuleBase
 {
-    private Language     $language;
+    private LanguageInterface $language;
     private DatabaseUtil $databaseUtil;
 
     public function __construct(
