@@ -119,7 +119,9 @@ final class Database implements DatabaseInterface
 
             $this->eventDispatcher->notify(new Event('database.query', $this, EventMessage::build()->addDescription($query->getStatement())));
 
-            if ($query instanceof SelectInterface) {
+            // A raw statement may return rows too. `SHOW CREATE TABLE` did, and nobody read them: the
+            // backup had the data of every table and the definition of none.
+            if ($query instanceof SelectInterface || $stmt->columnCount() > 0) {
                 if ($fullCount === true) {
                     return QueryResult::withTotalNumRows(
                         $this->fetch($stmt, $queryData->getMapClassName()),
