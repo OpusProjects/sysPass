@@ -167,7 +167,7 @@ class Session extends ContextBase implements SessionContext
         return $this->getContextKey('searchFilters');
     }
 
-    public function setSearchFilters(AccountSearchFilterDto $searchFilters): void
+    public function setSearchFilters(?AccountSearchFilterDto $searchFilters): void
     {
         $this->persistContextKey('searchFilters', $searchFilters);
     }

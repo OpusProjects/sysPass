@@ -171,21 +171,41 @@ final class AccountSearchHelper extends HelperBase
     {
         $this->view->addTemplate('search-searchbox');
 
+        $clients = $this->clientService->getAllForUser();
+        $categories = $this->categoryService->getAll();
+        $tags = $this->tagService->getAll();
+
+        // The search is remembered, and what it looks for may have been deleted since. The form cannot
+        // show it, so the list would be empty with no visible reason.
+        $getIds = static fn(array $items) => array_map(static fn($item) => (int)$item->getId(), $items);
+
+        if (!in_array($this->accountSearchFilter->getClientId(), $getIds($clients), true)) {
+            $this->accountSearchFilter->setClientId(null);
+        }
+
+        if (!in_array($this->accountSearchFilter->getCategoryId(), $getIds($categories), true)) {
+            $this->accountSearchFilter->setCategoryId(null);
+        }
+
+        $this->accountSearchFilter->setTagsId(
+            array_values(array_intersect($this->accountSearchFilter->getTagsId() ?? [], $getIds($tags)))
+        );
+
         $this->view->assign(
             'clients',
-            SelectItemAdapter::factory($this->clientService->getAllForUser())
+            SelectItemAdapter::factory($clients)
                              ->getItemsFromModelSelected(
                                  [$this->accountSearchFilter->getClientId()]
                              )
         );
         $this->view->assign(
             'categories',
-            SelectItemAdapter::factory($this->categoryService->getAll())
+            SelectItemAdapter::factory($categories)
                              ->getItemsFromModelSelected([$this->accountSearchFilter->getCategoryId()])
         );
         $this->view->assign(
             'tags',
-            SelectItemAdapter::factory($this->tagService->getAll())
+            SelectItemAdapter::factory($tags)
                              ->getItemsFromModelSelected($this->accountSearchFilter->getTagsId())
         );
     }
@@ -240,9 +260,21 @@ final class AccountSearchHelper extends HelperBase
             );
         }
 
-        $accountSearchData = $this->accountSearchData->buildFrom(
-            $this->accountSearchService->getByFilter($this->accountSearchFilter)
-        );
+        $result = $this->accountSearchService->getByFilter($this->accountSearchFilter);
+        $total = $result->getTotalNumRows();
+        $limit = $this->accountSearchFilter->getLimitCount();
+
+        // The page may be gone, as when the only account in the last one is deleted
+        if ($this->accountSearchFilter->getLimitStart() > 0
+            && $this->accountSearchFilter->getLimitStart() >= $total
+        ) {
+            $this->accountSearchFilter->setLimitStart(
+                $limit > 0 && $total > 0 ? intdiv($total - 1, $limit) * $limit : 0
+            );
+            $result = $this->accountSearchService->getByFilter($this->accountSearchFilter);
+        }
+
+        $accountSearchData = $this->accountSearchData->buildFrom($result);
         $dataGrid = $this->getGrid();
         $dataGrid->getData()->setData($accountSearchData);
         $dataGrid->updatePager();
