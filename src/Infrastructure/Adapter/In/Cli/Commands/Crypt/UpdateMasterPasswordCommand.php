@@ -233,7 +233,7 @@ final class UpdateMasterPasswordCommand extends CommandBase
 
             if ($password !== $passwordRepeat) {
                 throw new RuntimeException(__u('Passwords do not match'));
-            } elseif (null === $password || null === $passwordRepeat) {
+            } elseif (null === $password) {
                 throw new RuntimeException(sprintf(__u('%s cannot be blank'), 'Master password'));
             }
         }
@@ -270,7 +270,7 @@ final class UpdateMasterPasswordCommand extends CommandBase
 
             if ($password !== $passwordRepeat) {
                 throw new RuntimeException(__u('Passwords do not match'));
-            } elseif (null === $password || null === $passwordRepeat) {
+            } elseif (null === $password) {
                 throw new RuntimeException(sprintf(__u('%s cannot be blank'), 'Master password'));
             }
         }
