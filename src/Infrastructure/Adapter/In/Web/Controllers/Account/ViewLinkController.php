@@ -107,7 +107,12 @@ final class ViewLinkController extends AccountControllerBase
         // past the test and both were served. A link issued to be followed once handed the
         // account out twice. Both conditions now live in that update, and it reports whether it
         // applied.
-        if ($publicLink !== null && $this->publicLinkService->addLinkView($publicLink)) {
+        //
+        // Turned off, public links are over for the ones already handed out too.
+        if ($publicLink !== null
+            && $this->configData->isPublinksEnabled()
+            && $this->publicLinkService->addLinkView($publicLink)
+        ) {
             $this->accountService->incrementViewCounter($publicLink->getItemId());
             $this->accountService->incrementDecryptCounter($publicLink->getItemId());
 

@@ -254,8 +254,25 @@ class AccountFileTest extends UnitaryTestCase
 
         $this->accountFileRepository = $this->createMock(AccountFileRepository::class);
         $this->imageUtil = $this->createMock(ImageService::class);
+        $this->config->getConfigData()->setFilesEnabled(true);
 
         $this->accountFile =
             new AccountFile($this->application, $this->accountFileRepository, $this->imageUtil);
+    }
+
+    /**
+     * With files off nothing is stored, whoever asks.
+     *
+     * @throws Exception
+     */
+    public function testCreateIsRefusedWhenFilesAreOff()
+    {
+        $this->config->getConfigData()->setFilesEnabled(false);
+        $this->accountFileRepository->expects(self::never())->method('create');
+
+        $this->expectException(ServiceException::class);
+        $this->expectExceptionMessage('Files management disabled');
+
+        $this->accountFile->create(new File(['type' => 'text/plain']));
     }
 }

@@ -65,6 +65,7 @@ class ViewLinkRefusalsTest extends IntegrationTestCase
     private const ACCOUNT_NAME = 'a-shared-account';
 
     private bool $publinksImageEnabled = false;
+    private bool $publinksEnabled = true;
     private bool $demoEnabled = false;
 
     protected function getConfigData(): array
@@ -72,6 +73,7 @@ class ViewLinkRefusalsTest extends IntegrationTestCase
         return array_merge(
             parent::getConfigData(),
             [
+                'isPublinksEnabled' => $this->publinksEnabled,
                 'isPublinksImageEnabled' => $this->publinksImageEnabled,
                 'isDemoEnabled' => $this->demoEnabled,
             ]

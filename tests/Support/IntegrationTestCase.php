@@ -264,6 +264,9 @@ abstract class IntegrationTestCase extends TestCase
         return [
             'isInstalled' => true,
             'isMaintenance' => false,
+            // Both on, as the actions under test need them; a test about them off says so.
+            'isFilesEnabled' => true,
+            'isPublinksEnabled' => true,
             'getDbName' => self::$faker->colorName(),
             'getPasswordSalt' => $this->passwordSalt,
             // A stub method not listed here defaults to '' for a string return
