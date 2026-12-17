@@ -75,19 +75,11 @@ class EventMessage implements MessageInterface
      */
     public function addDescription(string $description = ''): EventMessage
     {
-        $this->description[] = $this->formatString($description);
+        $this->description[] = $description;
 
         $this->descriptionCounter++;
 
         return $this;
-    }
-
-    /**
-     * Formats a string for storing in the log
-     */
-    private function formatString(string $string): string
-    {
-        return strip_tags($string);
     }
 
     /**
@@ -101,7 +93,7 @@ class EventMessage implements MessageInterface
             return $this;
         }
 
-        $this->details[] = [$this->formatString($key), $this->formatString((string)$value)];
+        $this->details[] = [$key, (string)$value];
 
         $this->detailsCounter++;
 
