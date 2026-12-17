@@ -238,12 +238,6 @@ class SyspassImportTest extends UnitaryTestCase
             ->with(self::callback(static fn(Tag $tag) => !empty($tag->getName())))
             ->willReturn(...array_map(static fn() => self::$faker->randomNumber(3), range(0, 6)));
 
-        $this->configService
-            ->expects(self::once())
-            ->method('getByParam')
-            ->with('masterPwd')
-            ->willReturn(password_hash('a_password', PASSWORD_BCRYPT));
-
         $this->crypt
             ->expects(self::exactly(5))
             ->method('decrypt')
@@ -317,12 +311,6 @@ class SyspassImportTest extends UnitaryTestCase
             ->expects(self::never())
             ->method('create');
 
-        $this->configService
-            ->expects(self::once())
-            ->method('getByParam')
-            ->with('masterPwd')
-            ->willReturn(password_hash('a_password', PASSWORD_BCRYPT));
-
         $this->crypt
             ->expects(self::exactly(5))
             ->method('decrypt')
@@ -352,10 +340,13 @@ class SyspassImportTest extends UnitaryTestCase
     }
 
     /**
+     * The password is the one of the installation the file comes from, so only opening an account
+     * can tell whether it is right.
+     *
      * @throws ImportException
      * @throws Exception
      */
-    public function testDoImportWithMasterPasswordAndNoConfigHash()
+    public function testDoImportWithAWrongMasterPassword()
     {
         $importParamsDto = $this->createMock(ImportParamsDto::class);
         $importParamsDto->method('getDefaultUser')->willReturn(100);
@@ -407,15 +398,10 @@ class SyspassImportTest extends UnitaryTestCase
             ->with(self::callback(static fn(Tag $tag) => !empty($tag->getName())))
             ->willReturn(...array_map(static fn() => self::$faker->randomNumber(3), range(0, 6)));
 
-        $this->configService
-            ->expects(self::once())
-            ->method('getByParam')
-            ->with('masterPwd')
-            ->willThrowException(NoSuchItemException::error('test'));
-
         $this->crypt
-            ->expects(self::never())
-            ->method('decrypt');
+            ->expects(self::once())
+            ->method('decrypt')
+            ->willThrowException(CryptException::error('test'));
 
         $this->accountService
             ->expects(self::never())
@@ -1133,12 +1119,6 @@ class SyspassImportTest extends UnitaryTestCase
             ->method('create')
             ->willReturn(1);
 
-        $this->configService
-            ->expects(self::once())
-            ->method('getByParam')
-            ->with('masterPwd')
-            ->willReturn(password_hash('a_password', PASSWORD_BCRYPT));
-
         $this->crypt
             ->expects(self::never())
             ->method('decrypt');
@@ -1208,12 +1188,6 @@ class SyspassImportTest extends UnitaryTestCase
             ->method('create')
             ->with(self::callback(static fn(Tag $tag) => !empty($tag->getName())))
             ->willReturn(...array_map(static fn() => self::$faker->randomNumber(3), range(0, 6)));
-
-        $this->configService
-            ->expects(self::once())
-            ->method('getByParam')
-            ->with('masterPwd')
-            ->willReturn(password_hash('a_password', PASSWORD_BCRYPT));
 
         // Once: each account's password is read just before it is written, and the import stops
         // at the first account that cannot be.

@@ -29,7 +29,6 @@ namespace SP\Application\Import\Services;
 use SP\Domain\Import\Services\ImportException;
 
 use SP\Application\Application;
-use SP\Domain\Crypt\Hash;
 use SP\Domain\Account\Dtos\AccountCreateDto;
 use SP\Application\Account\Ports\AccountPresetService;
 use SP\Application\Account\Ports\AccountService;
@@ -39,8 +38,6 @@ use SP\Application\Category\Ports\CategoryService;
 use SP\Domain\Client\Models\Client;
 use SP\Application\Client\Ports\ClientService;
 use SP\Domain\Common\Services\Service;
-use SP\Domain\Common\Services\ServiceException;
-use SP\Application\Config\Ports\ConfigService;
 use SP\Domain\Core\Crypt\CryptInterface;
 use SP\Domain\Core\Exceptions\ConstraintException;
 use SP\Domain\Core\Exceptions\CryptException;
@@ -65,7 +62,6 @@ abstract class ImportBase extends Service implements ImportService
     protected const ITEM_CATEGORY         = 'category';
     protected const ITEM_CLIENT           = 'client';
     protected const ITEM_TAG              = 'tag';
-    protected const ITEM_MASTER_PASS_HASH = 'masterpasshash';
     protected int                      $version = 0;
     protected int                      $counter = 0;
     protected readonly AccountService  $accountService;
@@ -74,7 +70,6 @@ abstract class ImportBase extends Service implements ImportService
     protected readonly CategoryService $categoryService;
     protected readonly ClientService   $clientService;
     protected readonly TagService      $tagService;
-    protected readonly ConfigService   $configService;
     /** @var array<string, mixed> */
     private array                      $cache;
 
@@ -90,7 +85,6 @@ abstract class ImportBase extends Service implements ImportService
         $this->categoryService = $importHelper->getCategoryService();
         $this->clientService = $importHelper->getClientService();
         $this->tagService = $importHelper->getTagService();
-        $this->configService = $importHelper->getConfigService();
         $this->cache = [];
     }
 
@@ -144,13 +138,7 @@ abstract class ImportBase extends Service implements ImportService
         // can't be decrypted (no/invalid master password), abort loudly instead of
         // storing garbage. Plaintext accounts (empty key) are stored as-is.
         if ($useEncryption && !empty($accountCreateDto->key)) {
-            $hasValidHash = $this->getOrSetCache(
-                self::ITEM_MASTER_PASS_HASH,
-                'current',
-                fn() => $this->validateHash($importParams)
-            );
-
-            if ($hasValidHash !== true || empty($importParams->getMasterPassword())) {
+            if (empty($importParams->getMasterPassword())) {
                 throw ImportException::error(
                     __u('A valid master password is required to import encrypted accounts.')
                 );
@@ -160,11 +148,23 @@ abstract class ImportBase extends Service implements ImportService
                 throw ImportException::error(__u('The file was exported with an old sysPass version (<= 2.10).'));
             }
 
-            $pass = $this->crypt->decrypt(
-                $accountCreateDto->pass ?? '',
-                $accountCreateDto->key,
-                $importParams->getMasterPassword()
-            );
+            try {
+                // The password is the one of the installation that wrote the file. It was compared
+                // with this one's instead, so a file from anywhere else was always refused. Whether
+                // it is right is for the decryption to say.
+                $pass = $this->crypt->decrypt(
+                    $accountCreateDto->pass ?? '',
+                    $accountCreateDto->key,
+                    $importParams->getMasterPassword()
+                );
+            } catch (CryptException $e) {
+                throw ImportException::error(
+                    __u('A valid master password is required to import encrypted accounts.'),
+                    null,
+                    $e->getCode(),
+                    $e
+                );
+            }
 
             $dto = $dto->mutate(['pass' => $pass, 'key' => '']);
         }
@@ -200,25 +200,6 @@ abstract class ImportBase extends Service implements ImportService
         }
 
         return null;
-    }
-
-    /**
-     * @throws ServiceException
-     */
-    private function validateHash(ImportParamsDto $importParams): bool
-    {
-        if (!empty($importParams->getMasterPassword())) {
-            try {
-                return Hash::checkHashKey(
-                    $importParams->getMasterPassword(),
-                    $this->configService->getByParam('masterPwd')
-                );
-            } catch (NoSuchItemException) {
-                return false;
-            }
-        }
-
-        return true;
     }
 
     /**
