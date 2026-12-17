@@ -63,7 +63,6 @@ use SP\Domain\Core\Events\EventDispatcherInterface;
 use SP\Domain\Core\Exceptions\ConstraintException;
 use SP\Domain\Core\Exceptions\QueryException;
 use SP\Domain\Database\DatabaseException;
-use SP\Domain\Database\DbStorageDriver;
 use SP\Domain\Database\Ports\DatabaseInterface;
 use SP\Domain\Database\Ports\DbStorageHandler;
 use SP\Domain\Database\Ports\QueryDataInterface;
@@ -155,9 +154,7 @@ final class Database implements DatabaseInterface
             $connection = $this->dbStorageHandler->getConnection();
 
             $sql = $query->getStatement();
-            // Aura's QueryInterface::getBindValues() promises array only in its docblock —
-            // the method is untyped, so keep the null guard (PHPStan sees the docblock).
-            $bindValues = $query->getBindValues() ?? [];
+            $bindValues = $query->getBindValues();
             $expandedBinds = [];
 
             foreach ($bindValues as $param => $value) {
@@ -352,9 +349,7 @@ final class Database implements DatabaseInterface
         int                $mode = PDO::FETCH_DEFAULT,
         ?bool              $buffered = true
     ): iterable {
-        if ($this->dbStorageHandler->getDriver() === DbStorageDriver::mysql) {
-            $options += [\Pdo\Mysql::ATTR_USE_BUFFERED_QUERY => $buffered];
-        }
+        $options += [\Pdo\Mysql::ATTR_USE_BUFFERED_QUERY => $buffered];
 
         $stmt = $this->prepareAndRunQuery($queryData->getQuery(), $options);
 

@@ -48,8 +48,7 @@ abstract class DataGridHeaderBase implements DataGridHeaderInterface
     {
         $this->headers[] = $header;
 
-        $numHeaders = count($this->headers);
-        $this->width = $numHeaders > 0 ? (int)floor(65 / $numHeaders) : 65;
+        $this->width = (int)floor(65 / count($this->headers));
     }
 
     public function getWidth(): int

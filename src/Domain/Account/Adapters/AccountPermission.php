@@ -53,11 +53,8 @@ class AccountPermission
     private bool $modified              = false;
     private bool $showView              = false;
     private bool $showHistory           = false;
-    private bool $showDetails           = false;
-    private bool $showPass              = false;
     private bool $showFiles             = false;
     private bool $showViewPass          = false;
-    private bool $showSave              = false;
     private bool $showEdit              = false;
     private bool $showEditPass          = false;
     private bool $showDelete            = false;
@@ -134,34 +131,10 @@ class AccountPermission
                    || $this->actionId === AclActionsInterface::ACCOUNT_DELETE);
     }
 
-    /**
-     * @param bool $showDetails
-     *
-     * @return AccountPermission
-     */
-    public function setShowDetails(bool $showDetails): AccountPermission
-    {
-        $this->showDetails = $showDetails;
-
-        return $this;
-    }
-
     public function isShowPass(): bool
     {
         return ($this->actionId === AclActionsInterface::ACCOUNT_CREATE
                 || $this->actionId === AclActionsInterface::ACCOUNT_COPY);
-    }
-
-    /**
-     * @param bool $showPass
-     *
-     * @return AccountPermission
-     */
-    public function setShowPass(bool $showPass): AccountPermission
-    {
-        $this->showPass = $showPass;
-
-        return $this;
     }
 
     public function isShowFiles(): bool
@@ -201,18 +174,6 @@ class AccountPermission
         return $this->actionId === AclActionsInterface::ACCOUNT_EDIT
                || $this->actionId === AclActionsInterface::ACCOUNT_CREATE
                || $this->actionId === AclActionsInterface::ACCOUNT_COPY;
-    }
-
-    /**
-     * @param bool $showSave
-     *
-     * @return AccountPermission
-     */
-    public function setShowSave(bool $showSave): AccountPermission
-    {
-        $this->showSave = $showSave;
-
-        return $this;
     }
 
     public function isShowEdit(): bool

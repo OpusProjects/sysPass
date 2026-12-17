@@ -51,7 +51,6 @@ use SP\Domain\Core\Crypt\CryptInterface;
 use SP\Domain\Core\Exceptions\CheckException;
 use SP\Domain\Core\Exceptions\CryptException;
 use SP\Domain\Core\Exceptions\SPException;
-use SP\Domain\Core\PhpExtensionCheckerService;
 use SP\Application\Export\Ports\XmlAccountExportService;
 use SP\Application\Export\Ports\XmlCategoryExportService;
 use SP\Application\Export\Ports\XmlClientExportService;
@@ -77,7 +76,6 @@ class XmlExportTest extends UnitaryTestCase
 {
     use XmlTrait;
 
-    private PhpExtensionCheckerService|MockObject $phpExtensionCheckerService;
     private MockObject|XmlClientExportService     $xmlClientExportService;
     private XmlAccountExportService|MockObject    $xmlAccountExportService;
     private XmlCategoryExportService|MockObject   $xmlCategoryExportService;
@@ -898,7 +896,6 @@ class XmlExportTest extends UnitaryTestCase
 
         $xmlExport = new XmlExport(
             $application,
-            $this->phpExtensionCheckerService,
             $this->xmlClientExportService,
             $this->xmlAccountExportService,
             $this->xmlCategoryExportService,
@@ -956,7 +953,6 @@ class XmlExportTest extends UnitaryTestCase
 
         $xmlExport = new XmlExport(
             $application,
-            $this->phpExtensionCheckerService,
             $this->xmlClientExportService,
             $this->xmlAccountExportService,
             $this->xmlCategoryExportService,
@@ -992,7 +988,6 @@ class XmlExportTest extends UnitaryTestCase
     {
         parent::setUp();
 
-        $this->phpExtensionCheckerService = $this->createStub(PhpExtensionCheckerService::class);
         $this->xmlClientExportService = $this->createMock(XmlClientExportService::class);
         $this->xmlAccountExportService = $this->createMock(XmlAccountExportService::class);
         $this->xmlCategoryExportService = $this->createMock(XmlCategoryExportService::class);
@@ -1002,7 +997,6 @@ class XmlExportTest extends UnitaryTestCase
 
         $this->xmlExport = new XmlExport(
             $this->application,
-            $this->phpExtensionCheckerService,
             $this->xmlClientExportService,
             $this->xmlAccountExportService,
             $this->xmlCategoryExportService,

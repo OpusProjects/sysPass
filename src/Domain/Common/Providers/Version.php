@@ -86,7 +86,7 @@ final class Version
         if (!empty($versionIn)) {
             if (is_string($versionIn)) {
                 [$version, $build] = explode('.', $versionIn);
-            } elseif (is_array($versionIn) && count($versionIn) === 4) {
+            } elseif (count($versionIn) === 4) {
                 $version = implode('', array_slice($versionIn, 0, 3));
                 $build = $versionIn[3];
             } else {
@@ -132,7 +132,7 @@ final class Version
      */
     public static function getVersionArray(bool $retBuild = false): array
     {
-        $version = array_values(AppInfoInterface::APP_VERSION);
+        $version = AppInfoInterface::APP_VERSION;
 
         if ($retBuild === true) {
             $version[] = AppInfoInterface::APP_BUILD;

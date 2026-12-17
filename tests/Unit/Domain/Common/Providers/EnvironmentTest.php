@@ -44,5 +44,7 @@ class EnvironmentTest extends TestCase
     public function testCheckPhpVersion()
     {
         $this->assertTrue(Environment::checkPhpVersion());
+        $this->assertFalse(Environment::checkPhpVersion(80399));
+        $this->assertFalse(Environment::checkPhpVersion(80600));
     }
 }

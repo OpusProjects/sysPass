@@ -64,19 +64,19 @@ final class Image implements ImageService
             throw InvalidImageException::error(__u('Invalid image'));
         }
 
-        $width = imagesx($im) ?: self::IMAGE_WIDTH;
-        $height = imagesy($im) ?: self::IMAGE_WIDTH;
+        $width = imagesx($im);
+        $height = imagesy($im);
 
         // At least one pixel: a very wide, very short image (a banner strip, a spacer) scales to a
         // height of zero, and imagecreatetruecolor() throws a ValueError for that rather than
         // returning false — which would escape as an unhandled error from an ordinary upload.
         $newHeight = max(1, (int)floor($height * (self::IMAGE_WIDTH / $width)));
 
-        if (($tempImage = imagecreatetruecolor(self::IMAGE_WIDTH, $newHeight)) === false
-            || !imagecopyresized($tempImage, $im, 0, 0, 0, 0, self::IMAGE_WIDTH, $newHeight, $width, $height)
-        ) {
+        if (($tempImage = imagecreatetruecolor(self::IMAGE_WIDTH, $newHeight)) === false) {
             throw SPException::error(__u('Unable to create image'));
         }
+
+        imagecopyresized($tempImage, $im, 0, 0, 0, 0, self::IMAGE_WIDTH, $newHeight, $width, $height);
 
         return $this->createPngImage($tempImage);
     }
@@ -118,9 +118,13 @@ final class Image implements ImageService
             if (($im = @imagecreatetruecolor($width, 30)) === false
                 || ($bgColor = imagecolorallocate($im, 245, 245, 245)) === false
                 || ($fgColor = imagecolorallocate($im, 128, 128, 128)) === false
-                || !imagefilledrectangle($im, 0, 0, $width, 30, $bgColor) ||
-                !imagefttext($im, 10, 0, 10, 20, $fgColor, $this->font, $text)
             ) {
+                throw SPException::error(__u('Unable to create image'));
+            }
+
+            imagefilledrectangle($im, 0, 0, $width, 30, $bgColor);
+
+            if (imagefttext($im, 10, 0, 10, 20, $fgColor, $this->font, $text) === false) {
                 throw SPException::error(__u('Unable to create image'));
             }
 
