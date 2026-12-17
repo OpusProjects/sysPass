@@ -799,12 +799,6 @@ parameters:
 			path: src/Infrastructure/Adapter/In/Web/Controllers/Helpers/Account/AccountHelper.php
 
 		-
-			message: '#^Parameter \#2 \$actionRoute of static method SP\\Domain\\Common\\Providers\\Link\:\:getDeepLink\(\) expects string, int\|null given\.$#'
-			identifier: argument.type
-			count: 1
-			path: src/Infrastructure/Adapter/In/Web/Controllers/Helpers/Account/AccountHelper.php
-
-		-
 			message: '#^Property SP\\Infrastructure\\Adapter\\In\\Web\\Controllers\\Helpers\\Account\\AccountHelper\:\:\$masterPassService is unused\.$#'
 			identifier: property.unused
 			count: 1

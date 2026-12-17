@@ -363,7 +363,13 @@ final class AccountHelper extends AccountHelperBase
 
             $this->view->assign(
                 'deepLink',
-                Link::getDeepLink($this->accountId, $this->actionId, $this->configData, $baseUrl)
+                // The route, as the address is read by the router: the number of the action names nothing there.
+                Link::getDeepLink(
+                    $this->accountId,
+                    $this->acl->getRouteFor($this->actionId ?? AclActionsInterface::ACCOUNT_VIEW),
+                    $this->configData,
+                    $baseUrl
+                )
             );
         }
     }
