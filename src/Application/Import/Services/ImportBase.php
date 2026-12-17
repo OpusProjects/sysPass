@@ -128,6 +128,15 @@ abstract class ImportBase extends Service implements ImportService
             ['userId' => $importParams->getDefaultUser(), 'userGroupId' => $importParams->getDefaultGroup()]
         );
 
+        // A name is required of every account, and an export with one that has none is not valid.
+        // KeePass and CSV files do have entries without it, so they take the next thing that says
+        // what they are.
+        if (trim($dto->name ?? '') === '') {
+            $dto = $dto->mutate([
+                'name' => mb_substr(trim($dto->url ?? '') ?: trim($dto->login ?? '') ?: '-', 0, 100)
+            ]);
+        }
+
         // An encrypted account (non-empty key) MUST be decrypted before it is
         // stored: accountService->create() encrypts whatever pass it is given, so
         // handing it the still-encrypted blob would re-encrypt ciphertext as if it
