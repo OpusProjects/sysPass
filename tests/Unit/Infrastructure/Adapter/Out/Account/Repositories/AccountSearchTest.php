@@ -590,4 +590,15 @@ class AccountSearchTest extends UnitaryTestCase
         self::assertStringContainsString('`Account`.`userId`,', $statement);
         self::assertDoesNotMatchRegularExpression('/^\s+`\w+`,?$/m', $statement);
     }
+
+    /**
+     * A list of tags with nothing chosen sends a blank one, and every search asked for the accounts
+     * that have it: none.
+     */
+    public function testABlankTagIsNotAsked(): void
+    {
+        self::assertSame([], AccountSearchFilterDto::build('')->setTagsId([''])->getTagsId());
+        self::assertSame([3], AccountSearchFilterDto::build('')->setTagsId(['', '3'])->getTagsId());
+        self::assertSame([0], AccountSearchFilterDto::build('')->setTagsId(['not a tag'])->getTagsId());
+    }
 }

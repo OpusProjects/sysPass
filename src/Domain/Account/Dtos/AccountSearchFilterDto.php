@@ -173,12 +173,18 @@ final class AccountSearchFilterDto
     }
 
     /**
-     * @param int[]|null $tagsId
+     * @param array<int|string>|null $tagsId
      */
     public function setTagsId(?array $tagsId): AccountSearchFilterDto
     {
-        // Without the repeated ones: a search for all of them counts how many an account has.
-        $this->tagsId = $tagsId === null ? null : array_values(array_unique($tagsId));
+        // Without the repeated ones: a search for all of them counts how many an account has. Nor the
+        // blank one that a list with nothing chosen may send, which no account has. Any other that is
+        // not a tag stays, to find nothing: without it the search would be for every account.
+        $this->tagsId = $tagsId === null
+            ? null
+            : array_values(
+                array_unique(array_map(intval(...), array_filter($tagsId, static fn($tagId) => $tagId !== '')))
+            );
 
         return $this;
     }
