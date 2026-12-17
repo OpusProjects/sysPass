@@ -408,6 +408,11 @@ class UserTest extends IntegrationTestCase
     #[Test]
     public function saveEdit()
     {
+        $this->addDatabaseMapperResolver(
+            User::class,
+            new QueryResult([UserDataGenerator::factory()->buildUserData()])
+        );
+
         $container = $this->buildContainer(
             IntegrationTestCase::buildRequest('post', 'index.php', ['r' => 'user/saveEdit/100'], self::userFields())
         );
@@ -455,6 +460,10 @@ class UserTest extends IntegrationTestCase
         $this->databaseQueryResolver = function (QueryData $queryData): QueryResult {
             if ($queryData->getOnErrorMessage() === 'Error while updating the user') {
                 return new QueryResult([], 0);
+            }
+
+            if ($queryData->getMapClassName() === User::class) {
+                return new QueryResult([UserDataGenerator::factory()->buildUserData()]);
             }
 
             return new QueryResult([], 1, 100);

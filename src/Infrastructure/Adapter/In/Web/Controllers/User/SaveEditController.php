@@ -24,6 +24,8 @@
 
 namespace SP\Infrastructure\Adapter\In\Web\Controllers\User;
 
+use SP\Domain\Core\Exceptions\SPException;
+use SP\Domain\User\Models\User;
 use SP\Domain\Common\Attributes\Action;
 use SP\Domain\Common\Dtos\ActionResponse;
 use SP\Domain\Common\Enums\ResponseType;
@@ -62,7 +64,7 @@ final class SaveEditController extends UserSaveBase
 
             $this->form->validateFor(AclActionsInterface::USER_EDIT, $id);
 
-            $itemData = $this->form->getItemData();
+            $itemData = $this->keepHiddenFlags($id, $this->form->getItemData());
 
             $this->assertProfileIsAssignable($itemData);
 
@@ -81,7 +83,10 @@ final class SaveEditController extends UserSaveBase
 
             $this->updateCustomFieldsForItem(AclActionsInterface::USER, $id, $this->request, $this->customFieldService);
 
-            $this->checkChangeUserPass($id, $itemData);
+            // Without mail the flag is the one that was there before, and nothing can be sent.
+            if ($this->configData->isMailEnabled()) {
+                $this->checkChangeUserPass($id, $itemData);
+            }
 
             return ActionResponse::ok(__u('User updated'));
         } catch (ValidationException $e) {
@@ -93,5 +98,38 @@ final class SaveEditController extends UserSaveBase
 
             return ActionResponse::error($e->getMessage());
         }
+    }
+
+    /**
+     * Keep the flags that the form did not offer, which arrive as if they had been turned off
+     *
+     * Only an application administrator is shown the administrator ones, and the password change is
+     * shown only where there is mail to ask for it.
+     *
+     * @throws SPException
+     */
+    private function keepHiddenFlags(int $id, User $itemData): User
+    {
+        $isAdminApp = (bool)$this->userDto->isAdminApp;
+        $isMailEnabled = $this->configData->isMailEnabled();
+
+        if ($isAdminApp && $isMailEnabled) {
+            return $itemData;
+        }
+
+        $stored = $this->userService->getById($id);
+        $hidden = [];
+
+        if (!$isAdminApp) {
+            // The application administrator flag is not one of them: whoever has it can only be
+            // edited by another one.
+            $hidden['isAdminAcc'] = $stored->isAdminAcc();
+        }
+
+        if (!$isMailEnabled) {
+            $hidden['isChangePass'] = $stored->isChangePass();
+        }
+
+        return $itemData->mutate($hidden);
     }
 }

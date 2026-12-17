@@ -77,9 +77,10 @@ final class EditController extends UserBase
             'notes'         => $this->apiService->getParamString('notes'),
             'userGroupId'   => $this->apiService->getParamInt('userGroupId', true),
             'userProfileId' => $userProfileId,
-            // Only an administrator may set either administrator flag.
+            // Only an administrator may set either administrator flag. Anybody else leaves the
+            // accounts one as it is; they cannot edit an application administrator at all.
             'isAdminApp'    => $isAdmin && $flag($sent['isAdminApp'], $stored->isAdminApp()),
-            'isAdminAcc'    => $isAdmin && $flag($sent['isAdminAcc'], $stored->isAdminAcc()),
+            'isAdminAcc'    => $flag($isAdmin ? $sent['isAdminAcc'] : null, $stored->isAdminAcc()),
             'isDisabled'    => $flag($sent['isDisabled'], $stored->isDisabled()),
             'isChangePass'  => $flag($sent['isChangePass'], $stored->isChangePass()),
             'isTotpRequired' => $flag($sent['isTotpRequired'], $stored->isTotpRequired()),

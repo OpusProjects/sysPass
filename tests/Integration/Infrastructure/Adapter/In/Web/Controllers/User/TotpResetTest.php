@@ -66,6 +66,10 @@ class TotpResetTest extends IntegrationTestCase
                 $this->userUpdates++;
             }
 
+            if ($queryData->getMapClassName() === User::class) {
+                return new QueryResult([UserDataGenerator::factory()->buildUserData()]);
+            }
+
             return new QueryResult([], 1, self::EDITED_ID);
         };
     }
