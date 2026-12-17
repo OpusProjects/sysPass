@@ -57,8 +57,9 @@ To create a token:
 2. Go to **Users > Authorizations**.
 3. Create a new API authorization — this generates the token.
 
-Some operations (viewing passwords, custom fields, exports) additionally require
-the **token password** (`tokenPass`), sent in the request body or query string.
+Operations that use the master password additionally require the **token password**
+(`tokenPass`), sent in the request body or query string: creating an account, viewing or
+changing its password, reading custom fields, and creating or refreshing a public link.
 
 ---
 
@@ -195,7 +196,7 @@ Every route is versioned under `/api/v1/`, grouped below by the resource it acts
 | Method | Path | Description |
 |--------|------|-------------|
 | `POST` | `/api/v1/config/backup` | Create backup |
-| `POST` | `/api/v1/config/export` | Export data (encrypted XML) |
+| `POST` | `/api/v1/config/export` | Export data (XML, encrypted when a `password` is sent) |
 
 ---
 
@@ -216,7 +217,7 @@ Every response is JSON and takes one of two shapes, depending on whether the cal
 
 Fields `message`, `count`, and `itemId` are included only when applicable.
 
-### Error (400 / 401 / 404 / 500)
+### Error (400 / 401 / 404 / 405 / 500)
 
 ```json
 {
@@ -234,7 +235,7 @@ Fields `message`, `count`, and `itemId` are included only when applicable.
 Search for accounts containing "server":
 
 ```bash
-curl http://localhost:8090/api/v1/accounts?text=server&count=10 \
+curl 'http://localhost:8090/api/v1/accounts?text=server&count=10' \
   -H 'Authorization: Bearer your_token_here'
 ```
 
