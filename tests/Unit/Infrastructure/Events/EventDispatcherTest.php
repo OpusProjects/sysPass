@@ -25,6 +25,8 @@ declare(strict_types=1);
 
 namespace SP\Tests\Unit\Infrastructure\Events;
 
+use PHPUnit\Framework\Attributes\TestWith;
+use SP\Infrastructure\Log\Providers\LogInterface;
 use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
@@ -153,5 +155,24 @@ class EventDispatcherTest extends UnitaryTestCase
         $this->eventDispatcher->notify(new Event('outer', $this));
 
         self::assertSame(['inner', 'outer'], $received);
+    }
+
+    /**
+     * What somebody takes out of the application, or changes in their own access to it, can be
+     * chosen to be logged.
+     */
+    #[TestWith(['download.exportFile'])]
+    #[TestWith(['download.accountFile'])]
+    #[TestWith(['upload.accountFile'])]
+    #[TestWith(['refresh.authToken'])]
+    #[TestWith(['restore.accountHistory'])]
+    #[TestWith(['request.user.passReset'])]
+    #[TestWith(['userSettings.totp'])]
+    public function testTheseEventsCanBeLogged(string $event)
+    {
+        self::assertMatchesRegularExpression(
+            '/' . implode('|', array_map(preg_quote(...), LogInterface::EVENTS)) . '/',
+            $event
+        );
     }
 }
