@@ -83,20 +83,16 @@ final class NotificationGrid extends GridBase
         $grid->addDataAction($this->setNonAdminFilter($this->getCheckAction()));
 
         if ($this->isAdminApp) {
-            $grid->addDataAction($this->setNonAdminFilter($this->getEditAction()));
-        }
-
-        $grid->addDataAction($this->setNonAdminFilter($this->getDeleteAction()));
-        $grid->addDataAction(
-            $this->setNonAdminFilter(
+            $grid->addDataAction($this->getEditAction());
+            $grid->addDataAction($this->getDeleteAction());
+            $grid->addDataAction(
                 $this->getDeleteAction()
                      ->setTitle(__('Delete Selected'))
                      ->setName(__('Delete Selected'))
-                     ->setIsSelection(true)
-            ),
-            true
-        );
-
+                     ->setIsSelection(true),
+                true
+            );
+        }
 
         $grid->setTime(round(getElapsedTime($this->queryTimeStart), 5));
 
