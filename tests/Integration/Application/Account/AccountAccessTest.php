@@ -26,6 +26,7 @@ declare(strict_types=1);
 
 namespace SP\Tests\Integration\Application\Account;
 
+use SP\Application\Account\Ports\AccountCacheService;
 use DI\ContainerBuilder;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\TestCase;
@@ -1024,5 +1025,39 @@ final class AccountAccessTest extends TestCase
     private function backupPath(): string
     {
         return FileSystem::buildPath($this->root, 'backup');
+    }
+
+    /**
+     * The account list reads the shares of the whole page in one query, and each row says which
+     * account it belongs to. A row the model cannot hold stops the list for everybody who has one
+     * shared account on the page.
+     *
+     * @throws Exception
+     */
+    public function testTheSharesOfSeveralAccountsAreReadInOneGo(): void
+    {
+        $ownerGroupId = $this->createGroup('cache-owner');
+        $ownerId = $this->createUser('cache-owner', $ownerGroupId);
+        $viewerGroupId = $this->createGroup('cache-viewer');
+        $viewerId = $this->createUser('cache-viewer', $viewerGroupId);
+
+        $byUser = $this->createAccount('cache-user', 'CachePass!1', $ownerId, $ownerGroupId, usersView: [$viewerId]);
+        $byGroup = $this->createAccount(
+            'cache-group',
+            'CachePass!1',
+            $ownerId,
+            $ownerGroupId,
+            groupsView: [$viewerGroupId]
+        );
+
+        $cache = $this->dic->get(AccountCacheService::class);
+        $cache->warmUpFor([$byUser => 0, $byGroup => 0]);
+
+        $ids = static fn(array $items) => array_map(static fn($item) => $item->getId(), $items);
+
+        self::assertSame([$viewerId], $ids($cache->getCacheForAccount($byUser, 0)->getUsers()));
+        self::assertSame([], $ids($cache->getCacheForAccount($byUser, 0)->getUserGroups()));
+        self::assertSame([$viewerGroupId], $ids($cache->getCacheForAccount($byGroup, 0)->getUserGroups()));
+        self::assertSame([], $ids($cache->getCacheForAccount($byGroup, 0)->getUsers()));
     }
 }

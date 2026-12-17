@@ -38,8 +38,13 @@ use SP\Domain\Common\Models\Item;
  */
 class AccountPermissionItem extends Item
 {
-    protected ?string $login  = null;
-    protected ?int    $isEdit = null;
+    protected ?string $login     = null;
+    protected ?int    $isEdit    = null;
+    /**
+     * The account the share belongs to. Only the queries that read the shares of several accounts
+     * at once select it, so that each row can be given back to its account.
+     */
+    protected ?int    $accountId = null;
 
     public function getLogin(): ?string
     {
@@ -49,5 +54,10 @@ class AccountPermissionItem extends Item
     public function getIsEdit(): ?int
     {
         return $this->isEdit;
+    }
+
+    public function getAccountId(): ?int
+    {
+        return $this->accountId;
     }
 }
