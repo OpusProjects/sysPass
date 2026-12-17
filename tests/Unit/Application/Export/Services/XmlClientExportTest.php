@@ -25,6 +25,7 @@ declare(strict_types=1);
 
 namespace SP\Tests\Unit\Application\Export\Services;
 
+use SP\Domain\Client\Models\Client;
 use DOMDocument;
 use PHPUnit\Framework\MockObject\Exception;
 use PHPUnit\Framework\MockObject\MockObject;
@@ -125,5 +126,26 @@ class XmlClientExportTest extends UnitaryTestCase
             $this->application,
             $this->clientService
         );
+    }
+
+    /**
+     * Text with characters XML cannot hold is exported without them, and the file can be read.
+     *
+     * @throws Exception
+     * @throws ServiceException
+     */
+    public function testExportLeavesOutWhatXmlCannotHold()
+    {
+        $this->clientService
+            ->method('getAll')
+            ->willReturn([new Client(['id' => 1, 'name' => "A\x0B name", 'description' => "One\n\x00two €"])]);
+
+        $out = $this->xmlClientExport->export();
+
+        $document = new DOMDocument();
+
+        $this->assertTrue($document->loadXML($out->ownerDocument->saveXML($out)));
+        $this->assertEquals('A name', $document->getElementsByTagName('name')->item(0)->nodeValue);
+        $this->assertEquals("One\ntwo €", $document->getElementsByTagName('description')->item(0)->nodeValue);
     }
 }

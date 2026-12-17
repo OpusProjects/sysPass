@@ -49,9 +49,18 @@ abstract class XmlExportEntityBase extends Service implements XmlExportEntitySer
     /**
      * Create an element whose text content is stored as a proper text node,
      * so special characters such as '&' are correctly escaped on serialization.
+     *
+     * The characters XML has no way to write are left out. One of them, pasted into the notes of an
+     * account, made a file that could not be read back and so no export at all.
      */
     protected function createTextElement(string $tag, string $value): DOMElement
     {
+        $value = preg_replace(
+            '/[^\x{9}\x{A}\x{D}\x{20}-\x{D7FF}\x{E000}-\x{FFFD}\x{10000}-\x{10FFFF}]/u',
+            '',
+            mb_scrub($value, 'UTF-8')
+        ) ?? '';
+
         $el = $this->document->createElement($tag);
         $el->appendChild($this->document->createTextNode($value));
         return $el;
