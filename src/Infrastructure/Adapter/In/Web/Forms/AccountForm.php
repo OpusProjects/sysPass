@@ -73,6 +73,7 @@ final class AccountForm extends FormBase implements FormInterface
         $this->accountDto = match ($action) {
             AclActionsInterface::ACCOUNT_EDIT_PASS =>
             $chain->next(fn(AccountDto $dto) => $this->checkPassword($dto))
+                  ->next(fn(AccountDto $dto) => $this->analyzePasswordExpiry($dto))
                   ->next(
                       fn(AccountDto $dto) => $this->accountPresetService->checkPasswordPreset(
                           $dto
@@ -145,6 +146,23 @@ final class AccountForm extends FormBase implements FormInterface
         return $this->itemId === null ? AccountCreateDto::fromArray($properties) : AccountUpdateDto::fromArray(
             $properties
         );
+    }
+
+    /**
+     * Tell an expiry that was cleared from one that was not asked for
+     *
+     * The field is not shown while expiration is turned off, and the stored expiry is kept then.
+     * Shown and left blank, it means that the password does not expire.
+     */
+    private function analyzePasswordExpiry(AccountDto $accountDto): AccountDto
+    {
+        if ($accountDto->passDateChange === null
+            && $this->request->analyzeString('password_date_expire_unix') !== null
+        ) {
+            return $accountDto->withPassDateChange(0);
+        }
+
+        return $accountDto;
     }
 
     /**

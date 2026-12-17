@@ -26,6 +26,7 @@ declare(strict_types=1);
 
 namespace SP\Tests\Unit\Application\Account\Services;
 
+use PHPUnit\Framework\Attributes\TestWith;
 use SP\Domain\Account\Ports\PublicLinkRepository;
 use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\Attributes\Group;
@@ -2329,5 +2330,35 @@ class AccountTest extends UnitaryTestCase
         $this->account->deleteByIdBatch([2, 3]);
 
         self::assertSame([[1], [2, 3]], $deleted);
+    }
+
+    /**
+     * The form sends no expiry while expiration is turned off, and the stored one was erased: once it
+     * was turned on again, that password never expired. One that is already past is not kept.
+     *
+     * @throws ServiceException
+     * @throws SPException
+     */
+    #[TestWith([3600, true])]
+    #[TestWith([-3600, false])]
+    public function testEditPasswordKeepsTheExpiryThatWasNotSent(int $dueIn, bool $isKept): void
+    {
+        $passDateChange = time() + $dueIn;
+        $account = AccountDataGenerator::factory()->buildAccount()->mutate(['passDateChange' => $passDateChange]);
+        $accountUpdateDto = AccountUpdateDto::fromModel($account)->mutate(['passDateChange' => null]);
+
+        $this->configService->method('getByParam')->willReturn('a-hash');
+        $this->accountRepository->method('getById')->willReturn(new QueryResult([$account]));
+        $this->accountCryptService->method('getPasswordEncrypted')->willReturn(new EncryptedPassword('a', 'b'));
+
+        $this->accountRepository
+            ->expects(self::once())
+            ->method('editPassword')
+            ->with(1, self::callback(
+                static fn(AccountModel $saved) => $saved->getPassDateChange() === ($isKept ? $passDateChange : null)
+            ))
+            ->willReturn(new QueryResult(null, 1));
+
+        $this->account->editPassword(1, $accountUpdateDto);
     }
 }

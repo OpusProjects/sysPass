@@ -616,10 +616,18 @@ final class Account extends Service implements AccountService
     {
         $this->accountRepository->transactionAware(
             function () use ($id, $accountUpdateDto) {
-                $this->addHistory($id);
+                $account = $this->getById($id);
+
+                $this->addHistoryFor($account);
 
                 if ($accountUpdateDto->userEditId === null) {
                     $accountUpdateDto = $accountUpdateDto->mutate(['userEditId' => $this->context->getUserData()->id]);
+                }
+
+                // As in update(): the form has no field for the expiry while it is turned off. One that
+                // is already past was the old password's, and the new one would be born expired.
+                if ($accountUpdateDto->passDateChange === null && $account->getPassDateChange() > time()) {
+                    $accountUpdateDto = $accountUpdateDto->withPassDateChange($account->getPassDateChange());
                 }
 
                 $encryptedPassword = $this->accountCryptService->getPasswordEncrypted($accountUpdateDto->pass);
