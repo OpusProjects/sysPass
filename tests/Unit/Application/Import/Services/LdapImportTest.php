@@ -105,7 +105,7 @@ class LdapImportTest extends UnitaryTestCase
         return [
             [
                 LdapTypeEnum::STD,
-                '(|(objectClass=groupOfNames)(objectClass=groupOfUniqueNames)(objectClass=group))'
+                '(|(objectClass=groupOfNames)(objectClass=groupOfUniqueNames)(objectClass=posixGroup)(objectClass=group))'
             ],
             [
                 LdapTypeEnum::ADS,

@@ -69,6 +69,7 @@ final class LdapActions implements LdapActionsService
         'sn' => 'sn',
         'mail' => 'mail',
         'lockouttime' => 'expire',
+        'uid' => 'uid',
     ];
 
     /**

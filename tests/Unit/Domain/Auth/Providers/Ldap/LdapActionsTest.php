@@ -491,4 +491,16 @@ class LdapActionsTest extends UnitaryTestCase
 
         self::assertCount(0, $this->ldapActions->getAttributes('(|(cn=admin)(uid=admin))'));
     }
+
+    /**
+     * The groups that list names need the uid of the user.
+     *
+     * @throws LdapException
+     */
+    public function testGetAttributesTellsTheUid(): void
+    {
+        $this->ldap->method('search')->willReturn(new ArrayIterator([['dn' => 'cn=John,dc=org', 'uid' => 'jdoe']]));
+
+        self::assertSame('jdoe', $this->ldapActions->getAttributes('a_filter')->get('uid'));
+    }
 }

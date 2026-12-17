@@ -42,7 +42,7 @@ use function SP\__u;
 final class LdapStd extends LdapBase
 {
     private const DEFAULT_FILTER_USER_OBJECT      = '(|(objectClass=inetOrgPerson)(objectClass=person)(objectClass=simpleSecurityObject))';
-    private const DEFAULT_FILTER_GROUP_OBJECT     = '(|(objectClass=groupOfNames)(objectClass=groupOfUniqueNames)(objectClass=group))';
+    private const DEFAULT_FILTER_GROUP_OBJECT     = '(|(objectClass=groupOfNames)(objectClass=groupOfUniqueNames)(objectClass=posixGroup)(objectClass=group))';
     public const  DEFAULT_FILTER_USER_ATTRIBUTES  = ['samaccountname', 'cn', 'uid', 'userPrincipalName'];
     public const  DEFAULT_FILTER_GROUP_ATTRIBUTES = ['memberOf', 'groupMembership'];
 
@@ -119,18 +119,19 @@ final class LdapStd extends LdapBase
             return true;
         }
 
-        return $this->checkUserInGroupByFilter($userDn);
+        return $this->checkUserInGroupByFilter($userDn, $userLogin);
     }
 
     /**
      * @param string $userDn
+     * @param string $userUid
      *
      * @return bool
      * @throws LdapException
      */
-    private function checkUserInGroupByFilter(string $userDn): bool
+    private function checkUserInGroupByFilter(string $userDn, string $userUid): bool
     {
-        $filter = $this->getGroupMembershipDirectFilter($userDn);
+        $filter = $this->getGroupMembershipDirectFilter($userDn, $userUid);
 
         // A group set by its DN is that entry and no other. Looked up by name on the whole directory,
         // the members of any other group with the same name were let in as well.
@@ -165,7 +166,7 @@ final class LdapStd extends LdapBase
     /**
      * @inheritDoc
      */
-    public function getGroupMembershipDirectFilter(?string $userDn = null): string
+    public function getGroupMembershipDirectFilter(?string $userDn = null, ?string $userUid = null): string
     {
         if ($this->isAnyGroup()) {
             return $this->getUserObjectFilter();
@@ -173,11 +174,13 @@ final class LdapStd extends LdapBase
 
         $groupName = ldap_escape($this->getGroupFromParams(), '', LDAP_ESCAPE_FILTER);
         $member = $userDn !== null ? ldap_escape($userDn, '', LDAP_ESCAPE_FILTER) : '*';
+        // The groups of a POSIX directory list the uid of their members, the others list their DN
+        $memberUid = $userUid !== null ? ldap_escape($userUid, '', LDAP_ESCAPE_FILTER) : $member;
 
         return sprintf(
             '(&(cn=%s)(|(memberUid=%s)(member=%s)(uniqueMember=%s))%s)',
             $groupName,
-            $member,
+            $memberUid,
             $member,
             $member,
             $this->getGroupObjectFilter()

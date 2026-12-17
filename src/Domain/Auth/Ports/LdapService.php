@@ -53,10 +53,11 @@ interface LdapService
      * Return the filter to check the group membership from group's attributes
      *
      * @param string|null $userDn
+     * @param string|null $userUid The name that the groups listing names and not DNs have for the user
      *
      * @return string
      */
-    public function getGroupMembershipDirectFilter(?string $userDn = null): string;
+    public function getGroupMembershipDirectFilter(?string $userDn = null, ?string $userUid = null): string;
 
     /**
      * Search for the user in a group.

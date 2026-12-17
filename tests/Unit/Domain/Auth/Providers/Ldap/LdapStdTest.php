@@ -161,7 +161,7 @@ class LdapStdTest extends UnitaryTestCase
                           ->with($this->ldap->getGroupObjectFilter())
                           ->willReturnOnConsecutiveCalls([], [], [$groupDn]);
 
-        $groupsFilter = '(&(cn=TestGroup)(|(memberUid=cn=TestUser,dc=syspass,dc=org)(member=cn=TestUser,dc=syspass,dc=org)(uniqueMember=cn=TestUser,dc=syspass,dc=org))(|(objectClass=groupOfNames)(objectClass=groupOfUniqueNames)(objectClass=group)))';
+        $groupsFilter = '(&(cn=TestGroup)(|(memberUid=' . $userLogin . ')(member=cn=TestUser,dc=syspass,dc=org)(uniqueMember=cn=TestUser,dc=syspass,dc=org))(|(objectClass=groupOfNames)(objectClass=groupOfUniqueNames)(objectClass=posixGroup)(objectClass=group)))';
 
         $this->ldapActions
             ->expects(self::once())
@@ -195,7 +195,7 @@ class LdapStdTest extends UnitaryTestCase
                           ->with($this->ldap->getGroupObjectFilter())
                           ->willReturnOnConsecutiveCalls([], [], [$groupDn]);
 
-        $groupsFilter = '(&(cn=TestGroup)(|(memberUid=cn=TestUser,dc=syspass,dc=org)(member=cn=TestUser,dc=syspass,dc=org)(uniqueMember=cn=TestUser,dc=syspass,dc=org))(|(objectClass=groupOfNames)(objectClass=groupOfUniqueNames)(objectClass=group)))';
+        $groupsFilter = '(&(cn=TestGroup)(|(memberUid=' . $userLogin . ')(member=cn=TestUser,dc=syspass,dc=org)(uniqueMember=cn=TestUser,dc=syspass,dc=org))(|(objectClass=groupOfNames)(objectClass=groupOfUniqueNames)(objectClass=posixGroup)(objectClass=group)))';
 
         $this->ldapActions
             ->expects(self::once())
@@ -310,7 +310,7 @@ class LdapStdTest extends UnitaryTestCase
     public function testGetGroupObjectFilter()
     {
         $out = $this->ldap->getGroupObjectFilter();
-        $expected = '(|(objectClass=groupOfNames)(objectClass=groupOfUniqueNames)(objectClass=group))';
+        $expected = '(|(objectClass=groupOfNames)(objectClass=groupOfUniqueNames)(objectClass=posixGroup)(objectClass=group))';
 
         self::assertEquals($expected, $out);
     }
@@ -340,7 +340,7 @@ class LdapStdTest extends UnitaryTestCase
             '*',
             '*',
             '*',
-            '(|(objectClass=groupOfNames)(objectClass=groupOfUniqueNames)(objectClass=group))'
+            '(|(objectClass=groupOfNames)(objectClass=groupOfUniqueNames)(objectClass=posixGroup)(objectClass=group))'
         );
 
         self::assertEquals($expected, $out);
@@ -358,7 +358,7 @@ class LdapStdTest extends UnitaryTestCase
             $user,
             $user,
             $user,
-            '(|(objectClass=groupOfNames)(objectClass=groupOfUniqueNames)(objectClass=group))'
+            '(|(objectClass=groupOfNames)(objectClass=groupOfUniqueNames)(objectClass=posixGroup)(objectClass=group))'
         );
 
         self::assertEquals($expected, $out);
@@ -443,5 +443,18 @@ class LdapStdTest extends UnitaryTestCase
         $this->ldapParams->setGroup('cndevelopers');
 
         self::assertStringStartsWith('(&(cn=cndevelopers)', $this->ldap->getGroupMembershipDirectFilter('a_user'));
+    }
+
+    /**
+     * The groups of a POSIX directory list the uid of their members.
+     */
+    public function testAPosixGroupIsAskedForTheUid(): void
+    {
+        $this->ldapParams->setGroup('TestGroup');
+
+        self::assertStringContainsString(
+            '(memberUid=jdoe)(member=cn=John,dc=org)',
+            $this->ldap->getGroupMembershipDirectFilter('cn=John,dc=org', 'jdoe')
+        );
     }
 }
