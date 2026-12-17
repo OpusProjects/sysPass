@@ -73,7 +73,10 @@ final class CreateController extends UserGroupBase
         return new UserGroup([
             'name' => $this->apiService->getParamString('name', true),
             'description' => $this->apiService->getParamString('description'),
-            'users' => $this->apiService->getParamArray('usersId'),
+            // An id that is not a number is one that does not exist, and is refused as such.
+            'users' => ($users = $this->apiService->getParamArray('usersId')) === null
+                ? null
+                : array_map(static fn($id) => (int)filter_var($id, FILTER_VALIDATE_INT), $users),
         ]);
     }
 }

@@ -24,6 +24,8 @@
 
 namespace SP\Infrastructure\Adapter\In\Api;
 
+use SP\Domain\Core\Exceptions\QueryException;
+use SP\Domain\Core\Acl\AccountPermissionException;
 use SP\Domain\Core\Exceptions\ConstraintException;
 use SP\Domain\Core\Exceptions\DuplicatedItemException;
 use SP\Domain\Core\Exceptions\ValidationException;
@@ -278,6 +280,15 @@ final class Bootstrap extends BootstrapBase
 
         if ($code >= 400 && $code < 600) {
             return $code;
+        }
+
+        if ($e instanceof AccountPermissionException) {
+            return Code::FORBIDDEN->value;
+        }
+
+        // SQLSTATE 22: the value does not fit in its column, for its length or its size.
+        if ($e instanceof QueryException && intdiv($code, 1000) === 22) {
+            return Code::BAD_REQUEST->value;
         }
 
         // The caller's to solve: a value that is refused, taken, or that another item depends on.

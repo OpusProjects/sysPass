@@ -2,7 +2,7 @@
   "openapi": "3.0.3",
   "info": {
     "title": "sysPass API",
-    "description": "sysPass password manager REST API.\n\n**Authentication:** Include an `Authorization: Bearer <token>` header with every request. Create tokens in the web UI under Users > Authorizations.\n\n**Errors:** `400` the parameters are wrong or the change is not allowed, `401` the token is not valid for the action, `404` there is no such item or endpoint, `405` the endpoint does not take that method, `500` the server failed or the token does not exist.\n\n**Editing:** an optional field that is left out keeps its value. Send it empty to clear it.",
+    "description": "sysPass password manager REST API.\n\n**Authentication:** Include an `Authorization: Bearer <token>` header with every request. Create tokens in the web UI under Users > Authorizations.\n\n**Errors:** `400` the parameters are wrong or the change is not allowed, `401` the token is not valid for the action, `403` you may not do that to the item, `404` there is no such item or endpoint, `405` the endpoint does not take that method, `500` the server failed or the token does not exist.\n\n**Editing:** an optional field that is left out keeps its value. Send it empty to clear it.",
     "version": "@@VERSION@@",
     "license": {
       "name": "GPL-3.0",

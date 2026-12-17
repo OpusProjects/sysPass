@@ -78,7 +78,10 @@ final class EditController extends UserGroupBase
             'name' => $this->apiService->getParamString('name', true),
             'description' => $this->apiService->getParamString('description') ?? $stored->getDescription(),
             // Null leaves the members alone.
-            'users' => $this->apiService->getParamArray('usersId'),
+            // An id that is not a number is one that does not exist, and is refused as such.
+            'users' => ($users = $this->apiService->getParamArray('usersId')) === null
+                ? null
+                : array_map(static fn($id) => (int)filter_var($id, FILTER_VALIDATE_INT), $users),
         ]);
     }
 }

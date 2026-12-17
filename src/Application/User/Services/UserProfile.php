@@ -25,6 +25,7 @@ declare(strict_types=1);
 
 namespace SP\Application\User\Services;
 
+use SP\Domain\Http\Code;
 use SP\Application\Application;
 use SP\Domain\Common\Models\Simple;
 use SP\Domain\Common\Services\Service;
@@ -79,7 +80,8 @@ final class UserProfile extends Service implements UserProfileService
         if ($profileData->grantsBeyond($this->context->getUserProfile())) {
             throw ServiceException::error(
                 __u('You cannot assign a profile with more permissions than your own'),
-                __u('Please contact to the administrator')
+                __u('Please contact to the administrator'),
+                Code::FORBIDDEN->value
             );
         }
     }
@@ -149,7 +151,8 @@ final class UserProfile extends Service implements UserProfileService
             if ($default === $id) {
                 throw ServiceException::warning(
                     __u('Profile in use'),
-                    sprintf(__('It is the default profile for %s users'), $label)
+                    sprintf(__('It is the default profile for %s users'), $label),
+                    Code::BAD_REQUEST->value
                 );
             }
         }
