@@ -78,7 +78,7 @@ final class Account extends BaseRepository implements AccountRepository
         $query = $this->queryFactory
             ->newSelect()
             ->cols(['SUM(n) AS num'])
-            ->fromSubSelect('SELECT COUNT(*) AS n FROM Account UNION SELECT COUNT(*) AS n FROM AccountHistory', 'a');
+            ->fromSubSelect('SELECT COUNT(*) AS n FROM Account UNION ALL SELECT COUNT(*) AS n FROM AccountHistory', 'a');
 
         return $this->db->runQuery(QueryData::build($query));
     }
