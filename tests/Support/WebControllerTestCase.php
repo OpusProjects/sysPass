@@ -131,9 +131,10 @@ abstract class WebControllerTestCase extends UnitaryTestCase
         AclInterface $acl,
         Application  $application,
         string       $controller = 'controller',
-        string       $action = 'action'
+        string       $action = 'action',
+        ?RequestService $request = null
     ): WebControllerHelper {
-        $request = $this->createStub(RequestService::class);
+        $request ??= $this->createStub(RequestService::class);
         $request->method('isAjax')->willReturn(false);
         $request->method('getServer')->willReturn('0');
         $request->method('analyzeString')->willReturn(null);
