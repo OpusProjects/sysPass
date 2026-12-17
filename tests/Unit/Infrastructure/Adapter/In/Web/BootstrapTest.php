@@ -32,6 +32,7 @@ use PHPUnit\Framework\MockObject\Exception;
 use PHPUnit\Framework\MockObject\MockObject;
 use Psr\Container\ContainerInterface;
 use ReflectionMethod;
+use ReflectionProperty;
 use SP\Domain\Common\Attributes\Action;
 use SP\Domain\Common\Dtos\ActionResponse;
 use SP\Domain\Common\Enums\ResponseStatus;
@@ -44,6 +45,7 @@ use SP\Domain\Core\Exceptions\InitializationException;
 use SP\Domain\Core\LanguageInterface;
 use SP\Domain\Http\Ports\RequestService;
 use SP\Infrastructure\Adapter\In\Web\Bootstrap;
+use SP\Infrastructure\Bootstrap\BootstrapBase;
 use SP\Infrastructure\Bootstrap\Router;
 use SP\Infrastructure\Events\EventDispatcher;
 use SP\Infrastructure\Http\Ports\ResponseService;
@@ -267,6 +269,25 @@ class BootstrapTest extends UnitaryTestCase
             new PathsContext(),
             new EventDispatcher()
         );
+    }
+
+    /**
+     * A credential is not markup: a `<` in a password is part of the password.
+     *
+     * @throws Exception
+     */
+    public function testBasicAuthCredentialsAreReadAsTheyWereSent(): void
+    {
+        $bootstrap = $this->buildBootstrap('properAction');
+
+        $router = (new ReflectionProperty(BootstrapBase::class, 'router'))->getValue($bootstrap);
+        $server = $router->request()->server;
+        $server->set('HTTP_AUTHORIZATION', 'Basic ' . base64_encode('a<b>user:pa<ss:wo>rd<'));
+
+        (new ReflectionMethod(BootstrapBase::class, 'initAuthVariables'))->invoke($bootstrap);
+
+        self::assertSame('a<b>user', $server->get('PHP_AUTH_USER'));
+        self::assertSame('pa<ss:wo>rd<', $server->get('PHP_AUTH_PW'));
     }
 }
 

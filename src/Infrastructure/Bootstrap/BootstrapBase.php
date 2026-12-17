@@ -240,9 +240,11 @@ abstract class BootstrapBase implements BootstrapInterface
             $decoded = base64_decode($matches[1]);
             $separatorPos = strpos($decoded, ':');
 
+            // Exactly as they were sent: a password is not markup, and stripping tags from one
+            // holding a `<` hands the sign-in a different password.
             if ($separatorPos !== false) {
-                $server->set('PHP_AUTH_USER', strip_tags(substr($decoded, 0, $separatorPos)));
-                $server->set('PHP_AUTH_PW', strip_tags(substr($decoded, $separatorPos + 1)));
+                $server->set('PHP_AUTH_USER', substr($decoded, 0, $separatorPos));
+                $server->set('PHP_AUTH_PW', substr($decoded, $separatorPos + 1));
             }
         }
     }
