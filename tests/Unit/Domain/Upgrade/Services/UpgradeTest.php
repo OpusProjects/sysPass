@@ -26,6 +26,7 @@ declare(strict_types=1);
 
 namespace SP\Tests\Unit\Domain\Upgrade\Services;
 
+use PHPUnit\Framework\Attributes\TestWith;
 use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\MockObject\Exception;
@@ -421,5 +422,48 @@ class UpgradeTest extends UnitaryTestCase
         $config->method('getConfigData')->willReturn(ConfigDataGenerator::factory()->buildConfigData());
 
         return $config;
+    }
+
+    /**
+     * The migrations that such a database still needs are in 3.2.11 and not here.
+     *
+     * @throws Exception
+     * @throws ServiceException
+     * @throws FileException
+     * @throws InvalidClassException
+     */
+    #[TestWith(['300.18112501'])]
+    #[TestWith(['2117.17050101'])]
+    public function testAVersionOlderThanTheMigrationsIsRefused(string $version)
+    {
+        $configData = $this->createMock(ConfigDataInterface::class);
+        $configData->expects($this->never())->method('setAppVersion');
+        $this->container->expects($this->never())->method('get');
+
+        $this->upgrade->registerUpgradeHandler(FutureMigrationStub::class);
+
+        $this->expectException(UpgradeException::class);
+        $this->expectExceptionMessage('This version is too old. Please, update it to sysPass 3.2.11 first');
+
+        $this->upgrade->upgrade($version, $configData);
+    }
+
+    /**
+     * The versions of 3.x that have the last database of 3.x can be.
+     *
+     * @throws Exception
+     * @throws ServiceException
+     * @throws FileException
+     * @throws InvalidClassException
+     * @throws UpgradeException
+     */
+    #[TestWith(['310.19042701'])]
+    #[TestWith(['3211.22070201'])]
+    public function testTheLastDatabaseOfTheOldVersionIsUpgraded(string $version)
+    {
+        $this->container->expects($this->once())->method('get')->willReturn(new FutureMigrationStub());
+
+        $this->upgrade->registerUpgradeHandler(FutureMigrationStub::class);
+        $this->upgrade->upgrade($version, $this->createStub(ConfigDataInterface::class));
     }
 }

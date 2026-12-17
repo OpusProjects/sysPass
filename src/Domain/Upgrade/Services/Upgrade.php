@@ -64,6 +64,12 @@ final class Upgrade extends Service implements UpgradeService
     private const INSTALLED_BEFORE_THE_BUILD_FOLLOWED = ['400.21031301' => '400.24240101'];
 
     /**
+     * The oldest version that the migrations shipped here can start from: the last change of the
+     * database in 3.x. What came before it is done by 3.2.11 and is not part of this release.
+     */
+    private const OLDEST_UPGRADABLE = '310.19042701';
+
+    /**
      * @var array<string> $upgradeHandlers
      */
     private array $upgradeHandlers = [];
@@ -97,6 +103,14 @@ final class Upgrade extends Service implements UpgradeService
         $version = self::later($version, $configData->getDatabaseVersion());
         $version = self::INSTALLED_BEFORE_THE_BUILD_FOLLOWED[$version] ?? $version;
         $lastApplied = $version;
+
+        // Refused before anything is touched. The first migrations failed to find what they change on
+        // an older database, or went through and left it half done under an answer of "updated".
+        if (Version::checkVersion($version, self::OLDEST_UPGRADABLE)) {
+            throw UpgradeException::critical(
+                __u('This version is too old. Please, update it to sysPass 3.2.11 first')
+            );
+        }
 
         $this->eventDispatcher->notify(
             new Event(
