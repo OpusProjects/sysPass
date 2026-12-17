@@ -211,7 +211,7 @@ class LoginTest extends UnitaryTestCase
     #[DataProvider('fromDataProvider')]
     public function testDoLogin(?string $from, string $redirect)
     {
-        $userDto = UserDto::fromModel(UserDataGenerator::factory()->buildUserData());
+        $userDto = UserDto::fromModel(UserDataGenerator::factory()->buildUserData())->mutate(['isDisabled' => false]);
 
         $this->request
             ->expects($this->once())
@@ -376,7 +376,7 @@ class LoginTest extends UnitaryTestCase
     #[DataProvider('loginStatusDataProvider')]
     public function testDoLoginWithCheckUserFail(LoginStatus $loginStatus)
     {
-        $userDataDto = UserDto::fromModel(UserDataGenerator::factory()->buildUserData());
+        $userDataDto = UserDto::fromModel(UserDataGenerator::factory()->buildUserData())->mutate(['isDisabled' => false]);
 
         $this->request
             ->expects($this->once())
@@ -503,7 +503,7 @@ class LoginTest extends UnitaryTestCase
         session_start();
         $sessionIdBeforeLogin = session_id();
 
-        $userDto = UserDto::fromModel(UserDataGenerator::factory()->buildUserData());
+        $userDto = UserDto::fromModel(UserDataGenerator::factory()->buildUserData())->mutate(['isDisabled' => false]);
 
         $this->request
             ->expects($this->once())
@@ -674,7 +674,7 @@ class LoginTest extends UnitaryTestCase
      */
     private function passwordAccepted(): UserDto
     {
-        $userDto = UserDto::fromModel(UserDataGenerator::factory()->buildUserData());
+        $userDto = UserDto::fromModel(UserDataGenerator::factory()->buildUserData())->mutate(['isDisabled' => false]);
 
         $this->request->expects($this->atLeastOnce())->method('analyzeString')->with('user')->willReturn('a_user');
         $this->request->expects($this->atLeastOnce())->method('analyzeEncrypted')->with('pass')->willReturn('a_password');
@@ -705,7 +705,7 @@ class LoginTest extends UnitaryTestCase
 
         session_start();
 
-        $userDto = UserDto::fromModel(UserDataGenerator::factory()->buildUserData());
+        $userDto = UserDto::fromModel(UserDataGenerator::factory()->buildUserData())->mutate(['isDisabled' => false]);
 
         $this->request
             ->expects($this->once())
@@ -771,7 +771,7 @@ class LoginTest extends UnitaryTestCase
         session_start();
         $sessionIdBeforeLogin = session_id();
 
-        $userDto = UserDto::fromModel(UserDataGenerator::factory()->buildUserData());
+        $userDto = UserDto::fromModel(UserDataGenerator::factory()->buildUserData())->mutate(['isDisabled' => false]);
 
         $this->request
             ->expects($this->once())
@@ -828,7 +828,7 @@ class LoginTest extends UnitaryTestCase
      */
     public function testDoLoginWrapsANoSuchItemExceptionFromSetUserSessionAsAuthException()
     {
-        $userDto = UserDto::fromModel(UserDataGenerator::factory()->buildUserData());
+        $userDto = UserDto::fromModel(UserDataGenerator::factory()->buildUserData())->mutate(['isDisabled' => false]);
 
         $this->request
             ->expects($this->once())
@@ -996,5 +996,32 @@ class LoginTest extends UnitaryTestCase
         $_SESSION = [];
 
         parent::tearDown();
+    }
+
+    /**
+     * A user told to change their password is handed a link that sets a new one, so the password
+     * alone must not be enough to get it: the second factor comes first.
+     *
+     * @throws AuthException
+     */
+    public function testTheSecondFactorComesBeforeTheLinkToChangeThePassword()
+    {
+        $user = UserDto::fromModel(UserDataGenerator::factory()->buildUserData())
+                       ->mutate(['isDisabled' => false, 'isChangePass' => true]);
+
+        $this->request->method('analyzeString')->willReturn('a_user');
+        $this->request->method('analyzeEncrypted')->willReturn('a_password');
+        $this->authProviderService->method('doAuth')->willReturn($user);
+        $this->loginTotpService
+            ->expects($this->once())
+            ->method('check')
+            ->with($user)
+            ->willThrowException(AuthException::info('a_code_is_needed'));
+        $this->loginUserService->expects($this->never())->method('checkUser');
+
+        $this->expectException(AuthException::class);
+        $this->expectExceptionMessage('a_code_is_needed');
+
+        $this->login->doLogin();
     }
 }

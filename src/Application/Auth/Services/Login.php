@@ -120,15 +120,16 @@ final class Login extends LoginBase implements LoginService
                 );
             }
 
+            // The second factor before anything that acts on the password: the next check hands over
+            // a link to set a new one, and the master password is re-keyed below on the strength of
+            // it. A disabled user goes no further, so there is nothing to ask them for.
+            $totpProof = $userDataDto->isDisabled ? null : $this->loginTotpService->check($userDataDto);
+
             $checkUser = $this->loginUserService->checkUser($userDataDto);
 
             if ($checkUser->getStatus() !== LoginStatus::PASS) {
                 return $checkUser;
             }
-
-            // The second factor before anything that acts on the password: the master password is
-            // re-keyed below on the strength of it.
-            $totpProof = $this->loginTotpService->check($userDataDto);
 
             $this->loginMasterPassService->loadMasterPass($this->userLoginDto, $userDataDto);
 
