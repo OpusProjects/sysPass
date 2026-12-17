@@ -68,8 +68,7 @@ $password = $_getvar('password');
                        class="mdl-textfield__input mdl-color-text--indigo-400"
                        min="0"
                        value="<?php
-                       echo $password->getExpireTime() ? $password->getExpireTime() /
-                                                         $_getvar('expireTimeMultiplier') : 1; ?>"/>
+                       echo $password->getExpireTime() / $_getvar('expireTimeMultiplier'); ?>"/>
                 <label class="mdl-textfield__label"
                        for="expire_time"><?php
                     echo __('Expire time (days)'); ?></label>
