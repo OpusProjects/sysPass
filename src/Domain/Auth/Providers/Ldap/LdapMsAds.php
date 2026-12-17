@@ -179,7 +179,7 @@ final class LdapMsAds extends LdapBase
      * @inheritDoc
      * @throws LdapException
      */
-    public function getGroupMembershipDirectFilter(?string $userDn = null): string
+    public function getGroupMembershipDirectFilter(?string $userDn = null, ?string $userUid = null): string
     {
         // There is no group to look up the members of, so anybody is one.
         if ($this->isAnyGroup()) {

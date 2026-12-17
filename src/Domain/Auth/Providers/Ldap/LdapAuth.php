@@ -91,7 +91,9 @@ final readonly class LdapAuth implements LdapAuthService
                     $this->ofTheDirectory(
                         fn() => $this->ldap->isUserInGroup(
                             $dn,
-                            $userLogin,
+                            // The uid of the entry that was found and not what was typed,
+                            // which may be another of its attributes
+                            (string)($attributes->get('uid') ?? $userLogin),
                             (array)$attributes->get('group')
                         )
                     )

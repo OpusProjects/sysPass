@@ -86,7 +86,7 @@ Leave them empty unless a search is not matching.
 
 ```
 user object   (|(objectClass=inetOrgPerson)(objectClass=person)(objectClass=simpleSecurityObject))
-group object  (|(objectClass=groupOfNames)(objectClass=groupOfUniqueNames)(objectClass=group))
+group object  (|(objectClass=groupOfNames)(objectClass=groupOfUniqueNames)(objectClass=posixGroup)(objectClass=group))
 ```
 
 **Active Directory**

@@ -199,7 +199,7 @@ class LdapCheckTest extends UnitaryTestCase
                         '(|(objectClass=inetOrgPerson)(objectClass=person)(objectClass=simpleSecurityObject))',
                         ['member', 'memberUid', 'uniqueMember']
                     ],
-                    ['(|(objectClass=groupOfNames)(objectClass=groupOfUniqueNames)(objectClass=group))', ['dn']],
+                    ['(|(objectClass=groupOfNames)(objectClass=groupOfUniqueNames)(objectClass=posixGroup)(objectClass=group))', ['dn']],
                 )
             )
             ->willReturn($ldapResultsUsers, $ldapResultsUsers, $ldapResultsGroups);
