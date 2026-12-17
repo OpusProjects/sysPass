@@ -276,6 +276,7 @@ class UpdateMasterPasswordCommandTest extends CliTestCase
 
             $output = $commandTester->getDisplay();
             $this->assertStringContainsString('The command is already running in another process', $output);
+            $this->assertSame(1, $commandTester->getStatusCode(), 'nothing was updated');
 
             // The lock check happens before anything else runs: the master password
             // must be untouched, not merely "no accounts were re-encrypted".

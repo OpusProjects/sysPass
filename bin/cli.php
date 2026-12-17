@@ -42,4 +42,9 @@ try {
     $cli->initialize('');
 } catch (Throwable $e) {
     processException($e);
+
+    fwrite(STDERR, $e->getMessage() . PHP_EOL);
+
+    // A script or a scheduler that runs a command has only this to tell that it did not run.
+    exit(1);
 }

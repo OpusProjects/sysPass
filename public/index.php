@@ -39,4 +39,11 @@ try {
     Bootstrap::run($dic->get(BootstrapInterface::class), $dic->get(ModuleInterface::class));
 } catch (Throwable $e) {
     processException($e);
+
+    // Without this the browser got an empty page with a 200, as if everything had gone well.
+    if (!headers_sent()) {
+        http_response_code(500);
+    }
+
+    echo 'Internal error. Please check out the log file.';
 }
