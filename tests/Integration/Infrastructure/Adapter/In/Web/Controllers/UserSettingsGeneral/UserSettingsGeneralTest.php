@@ -62,6 +62,9 @@ class UserSettingsGeneralTest extends IntegrationTestCase
      */
     private ?UserDto $refreshedSessionUserData = null;
 
+    /** The language that the session was given, which is the one the pages are shown in. */
+    private ?string $sessionLocale = null;
+
     /**
      * The bind values of the UPDATE issued against the preferences column, captured by
      * {@see captureThePreferencesUpdate()}. Null means that statement was never issued.
@@ -94,6 +97,10 @@ class UserSettingsGeneralTest extends IntegrationTestCase
         $context->method('setUserData')
                  ->willReturnCallback(function (?UserDto $userDto): void {
                      $this->refreshedSessionUserData = $userDto;
+                 });
+        $context->method('setLocale')
+                 ->willReturnCallback(function (string $locale): void {
+                     $this->sessionLocale = $locale;
                  });
 
         return $context;
@@ -134,6 +141,7 @@ class UserSettingsGeneralTest extends IntegrationTestCase
         $preferences = $this->decodePreferences();
 
         self::assertSame('de_DE', $preferences['lang']);
+        self::assertSame('de_DE', $this->sessionLocale);
         self::assertSame('dark-theme', $preferences['theme']);
         self::assertSame(48, $preferences['resultsPerPage']);
         self::assertTrue($preferences['accountLink']);
