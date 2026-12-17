@@ -76,7 +76,12 @@ final class AccountSearch extends Service implements AccountSearchService
             $tokens = (new AccountSearchTokenizer())->tokenizeFrom($txtSearch);
 
             if (null !== $tokens) {
-                $accountSearchFilter->setFilterOperator($tokens->getOperator());
+                // Only when the text names one: the API takes the operator as a parameter too, and a
+                // text without `op:` is not asking to undo it.
+                if ($tokens->getOperator() !== null) {
+                    $accountSearchFilter->setFilterOperator($tokens->getOperator());
+                }
+
                 $accountSearchFilter->setCleanTxtSearch($tokens->getSearch());
 
                 $this->processFilterItems($tokens->getItems());
