@@ -1330,4 +1330,44 @@ class AccountTest extends IntegrationTestCase
             (new Crawler($output))->filterXPath('//div[@id="content"]')->attr('data-page')
         );
     }
+
+    /**
+     * The day a password expires is chosen in the server's time zone and shown in it too. It was
+     * shown in UTC, a day early east of it, and each save of the form moved it one day back.
+     *
+     * @throws ContainerExceptionInterface
+     * @throws Exception
+     * @throws NotFoundExceptionInterface
+     */
+    #[Test]
+    #[BodyChecker('outputCheckerExpiryDay')]
+    public function theExpiryDayIsTheOneChosen(): void
+    {
+        $timezone = date_default_timezone_get();
+        date_default_timezone_set('Europe/Madrid');
+
+        try {
+            $this->addDatabaseMapperResolver(
+                AccountView::class,
+                new QueryResult([
+                    AccountDataGenerator::factory()->buildAccountDataView()->mutate(
+                        ['passDateChange' => mktime(0, 0, 0, 7, 15, 2031)]
+                    ),
+                ])
+            );
+
+            IntegrationTestCase::runApp(
+                $this->buildContainer(
+                    IntegrationTestCase::buildRequest('get', 'index.php', ['r' => 'account/view/id/123'])
+                )
+            );
+        } finally {
+            date_default_timezone_set($timezone);
+        }
+    }
+
+    private function outputCheckerExpiryDay(string $output): void
+    {
+        self::assertStringContainsString('2031-07-15', $output);
+    }
 }
