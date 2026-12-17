@@ -110,7 +110,7 @@ final readonly class ActionResponse implements JsonSerializable
         return [
             'status' => $this->status->name,
             'description' => $this->adaptSubject(),
-            'data' => $this->extra,
+            'data' => $this->adaptExtra(),
         ];
     }
 
@@ -124,5 +124,28 @@ final readonly class ActionResponse implements JsonSerializable
             'array' => array_map(__(...), $this->subject),
             default => '',
         };
+    }
+
+    /**
+     * Translate the extra lines of a message, which the browser shows below it
+     *
+     * Anything that is not plain text, or a list of it, is data and goes as it is.
+     *
+     * @return mixed[]|string|stdClass|null
+     */
+    private function adaptExtra(): array|string|stdClass|null
+    {
+        // Gettext answers an empty text with the header of its catalogue.
+        $translate = static fn(string $text): string => $text === '' ? '' : __($text);
+
+        if (is_string($this->extra)) {
+            return $translate($this->extra);
+        }
+
+        return is_array($this->extra)
+               && array_is_list($this->extra)
+               && array_filter($this->extra, is_string(...)) === $this->extra
+            ? array_map($translate, $this->extra)
+            : $this->extra;
     }
 }
