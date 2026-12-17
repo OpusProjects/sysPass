@@ -59,8 +59,8 @@ class AccountSearchTest extends UnitaryTestCase
         $out = $this->accountSearch->withFilterForOwner('test_owner');
 
         $bind = [
-            'userLogin' => '%test_owner%',
-            'userName' => '%test_owner%',
+            'userLogin' => '%test\\_owner%',
+            'userName' => '%test\\_owner%',
         ];
 
         $query = '(`Account`.`userLogin` LIKE :userLogin OR `Account`.`userName` LIKE :userName)';
@@ -124,7 +124,7 @@ class AccountSearchTest extends UnitaryTestCase
     {
         $out = $this->accountSearch->withFilterForFile('test_file');
 
-        $bind = ['fileName' => '%test_file%'];
+        $bind = ['fileName' => '%test\\_file%'];
         $query = '(`Account`.`id` IN (SELECT `AccountFile`.`accountId` FROM AccountFile WHERE `AccountFile`.`name` LIKE :fileName))';
 
         $this->assertEquals($bind, $out->getBindValues());
@@ -135,7 +135,7 @@ class AccountSearchTest extends UnitaryTestCase
     {
         $out = $this->accountSearch->withFilterForMainGroup('test_group');
 
-        $bind = ['userGroupName' => '%test_group%'];
+        $bind = ['userGroupName' => '%test\\_group%'];
         $query = '`Account`.`userGroupName` LIKE :userGroupName';
 
         $this->assertEquals($bind, $out->getBindValues());
@@ -146,7 +146,7 @@ class AccountSearchTest extends UnitaryTestCase
     {
         $out = $this->accountSearch->withFilterForCategory('test_category');
 
-        $bind = ['categoryName' => '%test_category%'];
+        $bind = ['categoryName' => '%test\\_category%'];
         $query = '`Account`.`categoryName` LIKE :categoryName';
 
         $this->assertEquals($bind, $out->getBindValues());
@@ -168,7 +168,7 @@ class AccountSearchTest extends UnitaryTestCase
     {
         $out = $this->accountSearch->withFilterForClient('test_client');
 
-        $bind = ['clientName' => '%test_client%'];
+        $bind = ['clientName' => '%test\\_client%'];
         $query = '`Account`.`clientName` LIKE :clientName';
 
         $this->assertEquals($bind, $out->getBindValues());

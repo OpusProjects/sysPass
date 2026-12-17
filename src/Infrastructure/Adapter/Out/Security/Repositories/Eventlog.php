@@ -85,10 +85,10 @@ final class Eventlog extends BaseRepository implements EventlogRepository
             ->limit($itemSearchData->getLimitCount())
             ->offset($itemSearchData->getLimitStart());
 
-        if (!empty($itemSearchData->getSearchString())) {
+        if ($itemSearchData->hasSearchString()) {
             $query->where('action LIKE :action OR ipAddress LIKE :ipAddress OR description LIKE :description');
 
-            $search = '%' . $itemSearchData->getSearchString() . '%';
+            $search = $itemSearchData->getSearchPattern();
 
             $query->bindValues(['action' => $search, 'ipAddress' => $search, 'description' => $search]);
         }

@@ -216,10 +216,10 @@ final class CustomFieldDefinition extends BaseRepository implements CustomFieldD
             ->limit($itemSearchData->getLimitCount())
             ->offset($itemSearchData->getLimitStart());
 
-        if (!empty($itemSearchData->getSearchString())) {
+        if ($itemSearchData->hasSearchString()) {
             $query->where('CF_Definition.name LIKE :name');
 
-            $search = '%' . $itemSearchData->getSearchString() . '%';
+            $search = $itemSearchData->getSearchPattern();
 
             $query->bindValues(['name' => $search]);
         }

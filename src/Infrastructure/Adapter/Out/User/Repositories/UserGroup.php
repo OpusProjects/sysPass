@@ -292,10 +292,10 @@ final class UserGroup extends BaseRepository implements UserGroupRepository
             ->limit($itemSearchData->getLimitCount())
             ->offset($itemSearchData->getLimitStart());
 
-        if (!empty($itemSearchData->getSearchString())) {
+        if ($itemSearchData->hasSearchString()) {
             $query->where('name LIKE :name OR description LIKE :description');
 
-            $search = '%' . $itemSearchData->getSearchString() . '%';
+            $search = $itemSearchData->getSearchPattern();
 
             $query->bindValues(['name' => $search, 'description' => $search]);
         }

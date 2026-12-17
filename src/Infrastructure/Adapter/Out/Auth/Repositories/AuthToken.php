@@ -166,10 +166,10 @@ final class AuthToken extends BaseRepository implements AuthTokenRepository
             ->limit($itemSearchData->getLimitCount())
             ->offset($itemSearchData->getLimitStart());
 
-        if (!empty($itemSearchData->getSearchString())) {
+        if ($itemSearchData->hasSearchString()) {
             $query->where('User.login  LIKE :userLogin OR User.name LIKE :userName');
 
-            $search = '%' . $itemSearchData->getSearchString() . '%';
+            $search = $itemSearchData->getSearchPattern();
 
             $query->bindValues(['userLogin' => $search, 'userName' => $search]);
         }

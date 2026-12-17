@@ -27,7 +27,6 @@ namespace SP\Domain\Account\Services\Builders;
 
 use SP\Domain\Account\Dtos\AccountSearchTokensDto;
 use SP\Domain\Account\Ports\AccountSearchConstants;
-use SP\Domain\Common\Providers\Filter;
 
 /**
  * Class AccountSearchTokenizer
@@ -114,7 +113,7 @@ final class AccountSearchTokenizer
         }
 
         return new AccountSearchTokensDto(
-            Filter::safeSearchString(trim($searchWithoutFilters)),
+            trim($searchWithoutFilters),
             array_values(array_unique($conditions)),
             $items,
             $operator,

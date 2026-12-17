@@ -30,14 +30,15 @@ namespace SP\Domain\Common\Providers;
  */
 final class Filter
 {
-    private const UNSAFE_CHARS = ['/', '[', '\\', ']', '%', '{', '}', '*', '$'];
-
     /**
-     * Strip out characters used in regular expressions from a search string
+     * The LIKE pattern that finds a text anywhere in a column
+     *
+     * The signs LIKE reads as "anything" are escaped, so a search for "100%" or "db_prod" finds
+     * exactly that. Every other character is looked for as it was typed.
      */
-    public static function safeSearchString(string $string): string
+    public static function getLikePattern(string $string): string
     {
-        return str_replace(self::UNSAFE_CHARS, '', $string);
+        return '%' . addcslashes($string, '\\%_') . '%';
     }
 
     public static function getEmail(string $value): string
