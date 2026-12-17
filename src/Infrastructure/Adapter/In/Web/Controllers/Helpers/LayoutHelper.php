@@ -113,7 +113,7 @@ final class LayoutHelper extends HelperBase
      */
     public function initBody(): void
     {
-        $baseUrl = $this->configData->getApplicationUrl() ?? $this->uriContext->getWebUri();
+        $baseUrl = $this->configData->getApplicationUrl() ?: $this->uriContext->getWebUri();
 
         $this->view->assign('isInstalled', $this->configData->isInstalled());
         $this->view->assign('app_name', AppInfoInterface::APP_NAME);
@@ -148,7 +148,7 @@ final class LayoutHelper extends HelperBase
     protected function getResourcesLinks(): void
     {
         $version = Version::getVersionStringNormalized();
-        $baseUrl = ($this->configData->getApplicationUrl() ?? $this->uriContext->getWebUri()) .
+        $baseUrl = ($this->configData->getApplicationUrl() ?: $this->uriContext->getWebUri()) .
                    $this->uriContext->getSubUri();
 
         $jsUriApp = new Uri($baseUrl);

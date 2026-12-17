@@ -358,7 +358,7 @@ final class AccountHelper extends AccountHelperBase
         $this->view->assign('accountAcl', $this->accountPermission);
 
         if ($this->accountId) {
-            $baseUrl = ($this->configData->getApplicationUrl() ?? $this->uriContext->getWebUri()) .
+            $baseUrl = ($this->configData->getApplicationUrl() ?: $this->uriContext->getWebUri()) .
                        $this->uriContext->getSubUri();
 
             $this->view->assign(
