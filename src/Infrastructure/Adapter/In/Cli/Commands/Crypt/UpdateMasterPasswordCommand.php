@@ -145,7 +145,9 @@ final class UpdateMasterPasswordCommand extends CommandBase
                 $this->configService->getByParam(MasterPass::PARAM_MASTER_PASS_HASH)
             );
 
-            if (!$this->getUpdate($input, $style)) {
+            $unattended = $this->isUpdateGiven($input);
+
+            if (!$unattended && !$this->askUpdate($style)) {
                 $this->logger->debug(__u('Master password update aborted'));
                 $style->info(__('Master password update aborted'));
 
@@ -164,7 +166,10 @@ final class UpdateMasterPasswordCommand extends CommandBase
             $style->newLine();
             $style->caution(__('This is a critical process, please do not cancel/close this CLI'));
 
-            $style->ask(__('Please, press any key to continue'));
+            // The option says that nobody is there to press it
+            if (!$unattended) {
+                $style->ask(__('Please, press any key to continue'));
+            }
 
             $this->masterPassService->changeMasterPassword($request);
 
@@ -287,22 +292,23 @@ final class UpdateMasterPasswordCommand extends CommandBase
         }
     }
 
-    private function getUpdate(
-        InputInterface $input,
-        StyleInterface $style
-    ): bool {
+    /**
+     * Whether the update was confirmed beforehand, by the option or by its environment variable
+     */
+    private function isUpdateGiven(InputInterface $input): bool
+    {
         $option = 'update';
 
         $envUpdate = self::getEnvVarForOption($option);
 
-        $value = $envUpdate !== false
-            ? Util::boolval($envUpdate)
-            : $input->getOption($option);
+        return (bool)($envUpdate !== false ? Util::boolval($envUpdate) : $input->getOption($option));
+    }
 
-        if ($value === false) {
-            return $style->confirm(__('Update master password? (This process cannot be undone)'), false);
-        }
-
-        return true;
+    /**
+     * Ask whether to go on with the update
+     */
+    private function askUpdate(StyleInterface $style): bool
+    {
+        return $style->confirm(__('Update master password? (This process cannot be undone)'), false);
     }
 }
