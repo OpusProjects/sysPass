@@ -30,7 +30,9 @@ abstract class ProfileBase extends ControllerBase
     }
 
     /**
-     * The permissions the caller asked for, with anything they do not themselves hold removed.
+     * The permissions the caller asked for, where they hold them themselves.
+     *
+     * The others stay as they are in the profile being edited, and are not granted in a new one.
      *
      * The web form has always done this — see UserProfileForm — and the API did not, so the same
      * delegate could grant through one door what the other refused. An application administrator
@@ -42,7 +44,7 @@ abstract class ProfileBase extends ControllerBase
      *
      * @throws \SP\Domain\Core\Exceptions\SPException
      */
-    protected function constrainToOwnPermissions(UserProfile $userProfile): ProfileData
+    protected function constrainToOwnPermissions(UserProfile $userProfile, ?UserProfile $stored = null): ProfileData
     {
         $profileData = $userProfile->hydrate(ProfileData::class) ?? new ProfileData();
 
@@ -50,6 +52,9 @@ abstract class ProfileBase extends ControllerBase
             return $profileData;
         }
 
-        return $profileData->constrainedTo($this->context->getUserProfile());
+        return $profileData->constrainedTo(
+            $this->context->getUserProfile(),
+            $stored?->hydrate(ProfileData::class)
+        );
     }
 }

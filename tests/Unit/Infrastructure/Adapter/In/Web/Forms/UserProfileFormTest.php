@@ -3,6 +3,9 @@ declare(strict_types=1);
 
 namespace SP\Tests\Unit\Infrastructure\Adapter\In\Web\Forms;
 
+use SP\Domain\User\Models\UserProfile;
+use PHPUnit\Framework\MockObject\Stub;
+use SP\Application\User\Ports\UserProfileService;
 use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\MockObject\MockObject;
@@ -22,6 +25,8 @@ use SP\Tests\Support\UnitaryTestCase;
 final class UserProfileFormTest extends UnitaryTestCase
 {
     private MockObject|RequestService $request;
+
+    private UserProfileService|Stub $userProfileService;
 
     protected function setUp(): void
     {
@@ -151,11 +156,41 @@ final class UserProfileFormTest extends UnitaryTestCase
         $this->assertFalse($profileData->isConfigEncryption());
     }
 
+    /**
+     * Editing a profile leaves the permissions that the editor does not hold as they were. They were
+     * taken away: renaming the administrators' profile was enough to empty it.
+     */
+    public function testAnEditKeepsThePermissionsTheEditorCannotDecideOn(): void
+    {
+        $this->context->setUserProfile(new ProfileData(['mgmProfiles' => true, 'accView' => true]));
+
+        $this->request->method('analyzeString')->willReturn('test-profile');
+        $this->request->method('analyzeBool')->willReturnCallback(
+            static fn(string $param) => in_array($param, ['profile_configmpw', 'profile_accview', 'profile_evl'], true)
+        );
+
+        $form = $this->buildForm();
+        $this->userProfileService->method('getById')->willReturn(
+            (new UserProfile(['id' => 7, 'name' => 'a']))
+                ->dehydrate(new ProfileData(['configEncryption' => true, 'mgmUsers' => true, 'mgmProfiles' => true]))
+        );
+
+        $profileData = $this->extractProfileData($form->validateFor(AclActionsInterface::PROFILE_EDIT, 7));
+
+        $this->assertTrue($profileData->isConfigEncryption());
+        $this->assertTrue($profileData->isMgmUsers(), 'it was there, and is not theirs to take');
+        $this->assertFalse($profileData->isEvl(), 'it was not there, and is not theirs to give');
+        $this->assertTrue($profileData->isAccView(), 'their own can be given');
+        $this->assertFalse($profileData->isMgmProfiles(), 'and taken');
+    }
+
     // ── helpers ──────────────────────────────────────────────────────────────
 
     private function buildForm(): UserProfileForm
     {
-        return new UserProfileForm($this->application, $this->request);
+        $this->userProfileService = $this->createStub(UserProfileService::class);
+
+        return new UserProfileForm($this->application, $this->request, $this->userProfileService);
     }
 
     private function mockRequestAllBitsTrue(): void

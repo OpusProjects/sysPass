@@ -30,7 +30,9 @@ final class EditController extends ProfileBase
         // are on the web form. Without this an ordinary user holding a profile token could write a
         // profile granting anything — mgmUsers, mgmAccounts — and "may manage profiles" became
         // "may become an administrator" in two steps.
-        $profileData = $profileData->dehydrate($this->constrainToOwnPermissions($profileData));
+        $profileData = $profileData->dehydrate(
+            $this->constrainToOwnPermissions($profileData, $this->profileService->getById((int)$profileData->getId()))
+        );
 
         $this->profileService->update($profileData);
 

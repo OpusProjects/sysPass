@@ -429,6 +429,8 @@ class UserProfileTest extends IntegrationTestCase
     #[Test]
     public function saveEdit()
     {
+        $this->addDatabaseMapperResolver(UserProfile::class, new QueryResult([self::storedProfile()]));
+
         $container = $this->buildContainer(
             IntegrationTestCase::buildRequest(
                 'post',
@@ -460,6 +462,10 @@ class UserProfileTest extends IntegrationTestCase
 
             if (str_contains($statement, 'UPPER(name)')) {
                 return new QueryResult([new Simple(['id' => 999])]);
+            }
+
+            if ($queryData->getMapClassName() === UserProfile::class) {
+                return new QueryResult([self::storedProfile()]);
             }
 
             return new QueryResult([], 1, 100);
@@ -497,6 +503,10 @@ class UserProfileTest extends IntegrationTestCase
 
             if (str_starts_with($statement, 'UPDATE')) {
                 return new QueryResult([], 0, 0);
+            }
+
+            if ($queryData->getMapClassName() === UserProfile::class) {
+                return new QueryResult([self::storedProfile()]);
             }
 
             return new QueryResult([], 1, 100);
@@ -618,5 +628,10 @@ class UserProfileTest extends IntegrationTestCase
         );
 
         self::assertCount(2, $rows);
+    }
+
+    private static function storedProfile(): UserProfile
+    {
+        return (new UserProfile(['id' => 100, 'name' => 'A profile']))->dehydrate(new ProfileData());
     }
 }

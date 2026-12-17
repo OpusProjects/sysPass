@@ -24,6 +24,9 @@
 
 namespace SP\Infrastructure\Adapter\In\Web\Forms;
 
+use SP\Domain\Http\Ports\RequestService;
+use SP\Application\Application;
+use SP\Application\User\Ports\UserProfileService;
 use SP\Domain\Core\Acl\AclActionsInterface;
 use SP\Domain\Core\Exceptions\SPException;
 use SP\Domain\Core\Exceptions\ValidationException;
@@ -40,6 +43,14 @@ use function SP\__u;
 final class UserProfileForm extends FormBase implements FormInterface
 {
     protected ?UserProfile $userProfileData = null;
+
+    public function __construct(
+        Application                         $application,
+        RequestService                      $request,
+        private readonly UserProfileService $userProfileService
+    ) {
+        parent::__construct($application, $request);
+    }
 
     /**
      * Validate the form
@@ -118,7 +129,12 @@ final class UserProfileForm extends FormBase implements FormInterface
         ]);
 
         if (!$this->context->getUserData()->isAdminApp) {
-            $profileData = $profileData->constrainedTo($this->context->getUserProfile());
+            // The switches of the permissions they lack are sent like the rest, and an edit must not
+            // take from a profile what its editor could not have given it.
+            $profileData = $profileData->constrainedTo(
+                $this->context->getUserProfile(),
+                $this->itemId ? $this->userProfileService->getById($this->itemId)->hydrate(ProfileData::class) : null
+            );
         }
 
         return $profileData;
