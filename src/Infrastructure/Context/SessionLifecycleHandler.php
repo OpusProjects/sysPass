@@ -97,6 +97,34 @@ final class SessionLifecycleHandler
     }
 
     /**
+     * Open again the session of this request, which was closed, only to write to it
+     *
+     * Without sending its cookie. PHP sends it whenever a session is started, and by now another
+     * request may have renewed the id: the answer that comes last would put the old one back in the
+     * browser, or a new and empty one, and sign the user out.
+     *
+     * @return bool Whether the session is still there. If it was renewed or ended meanwhile nothing is
+     * opened, and the id is kept, because what the session encrypts depends on it.
+     */
+    public static function reopen(): bool
+    {
+        $sessionId = (string)session_id();
+
+        if (!session_start(array_merge(self::sessionOptions(), ['use_cookies' => '0', 'cache_limiter' => '']))) {
+            return false;
+        }
+
+        if (session_id() === $sessionId) {
+            return true;
+        }
+
+        session_destroy();
+        session_id($sessionId);
+
+        return false;
+    }
+
+    /**
      * @return string[]
      */
     private static function sessionOptions(): array

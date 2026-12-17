@@ -473,9 +473,7 @@ class Session extends ContextBase implements SessionContext
         $this->setContextKey($key, $value);
 
         try {
-            SessionLifecycleHandler::start();
-
-            $stored = $_SESSION['context'] ?? null;
+            $stored = SessionLifecycleHandler::reopen() ? ($_SESSION['context'] ?? null) : null;
 
             if ($stored instanceof ContextCollection
                 && $stored->get('sidStartTime') === $this->getSidStartTime()
