@@ -28,11 +28,9 @@ use Exception;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 use SP\Application\Account\Ports\AccountService;
-use SP\Application\Account\Services\Account;
 use SP\Domain\Common\Services\ServiceException;
 use SP\Application\Config\Ports\ConfigFileService;
 use SP\Application\Config\Ports\ConfigService;
-use SP\Application\Config\Services\Config;
 use SP\Domain\Crypt\Dtos\UpdateMasterPassRequest;
 use SP\Application\Crypt\Ports\MasterPassService;
 use SP\Application\Crypt\Services\MasterPass;
@@ -70,8 +68,8 @@ final class UpdateMasterPasswordCommand extends CommandBase
         'update'                => 'UPDATE',
     ];
     private MasterPassService $masterPassService;
-    private Config            $configService;
-    private Account $accountService;
+    private ConfigService     $configService;
+    private AccountService    $accountService;
 
     public function __construct(
         MasterPassService $masterPassService,

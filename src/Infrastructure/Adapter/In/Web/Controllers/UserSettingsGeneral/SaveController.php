@@ -34,7 +34,6 @@ use SP\Domain\Core\Events\Event;
 use SP\Domain\User\Dtos\UserDto;
 use SP\Domain\User\Models\UserPreferences;
 use SP\Application\User\Ports\UserService;
-use SP\Application\User\Services\User;
 use SP\Infrastructure\Adapter\In\Web\Controllers\SimpleControllerBase;
 use SP\Infrastructure\Adapter\In\Web\Controllers\Helpers\SimpleControllerHelper;
 
@@ -49,7 +48,7 @@ use function SP\processException;
 final class SaveController extends SimpleControllerBase
 {
 
-    private User $userService;
+    private UserService $userService;
 
     public function __construct(
         Application $application,

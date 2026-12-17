@@ -24,7 +24,6 @@
 
 namespace SP\Infrastructure\Adapter\In\Web\Controllers\Upgrade;
 
-use SP\Infrastructure\Acl\Actions;
 use SP\Application\Application;
 use SP\Domain\Common\Attributes\Action;
 use SP\Domain\Common\Dtos\ActionResponse;
@@ -39,7 +38,7 @@ use SP\Infrastructure\Adapter\In\Web\Controllers\Helpers\WebControllerHelper;
  */
 final class IndexController extends ControllerBase
 {
-    private Actions $actions;
+    private ActionsInterface $actions;
 
     public function __construct(Application $application, WebControllerHelper $webControllerHelper, ActionsInterface $actions)
     {

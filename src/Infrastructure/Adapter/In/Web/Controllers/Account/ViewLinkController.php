@@ -24,11 +24,11 @@
 
 namespace SP\Infrastructure\Adapter\In\Web\Controllers\Account;
 
+use SP\Domain\Core\UI\ThemeIconsInterface;
 use Defuse\Crypto\Exception\EnvironmentIsBrokenException;
 use SP\Application\Application;
 use SP\Domain\Core\Events\Event;
 use SP\Domain\Core\Events\EventMessage;
-use SP\Infrastructure\UI\ThemeIcons;
 use SP\Domain\Account\Dtos\AccountViewDto;
 use SP\Application\Account\Ports\AccountService;
 use SP\Application\Account\Ports\PublicLinkService;
@@ -59,7 +59,7 @@ use function SP\logger;
  */
 final class ViewLinkController extends AccountControllerBase
 {
-    private readonly ThemeIcons $icons;
+    private readonly ThemeIconsInterface $icons;
 
     public function __construct(
         Application                        $application,

@@ -24,8 +24,8 @@
 
 namespace SP\Infrastructure\Adapter\In\Web\Controllers\Account;
 
+use SP\Domain\Core\UI\ThemeIconsInterface;
 use SP\Application\Application;
-use SP\Infrastructure\UI\ThemeIcons;
 use SP\Application\Account\Ports\AccountService;
 use SP\Infrastructure\Adapter\In\Web\Controllers\Helpers\Account\AccountHelper;
 use SP\Infrastructure\Adapter\In\Web\Controllers\Helpers\WebControllerHelper;
@@ -35,7 +35,7 @@ use SP\Infrastructure\Adapter\In\Web\Controllers\Helpers\WebControllerHelper;
  */
 abstract class AccountViewBase extends AccountControllerBase
 {
-    protected readonly ThemeIcons $icons;
+    protected readonly ThemeIconsInterface $icons;
 
     public function __construct(
         Application                       $application,

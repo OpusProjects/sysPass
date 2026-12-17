@@ -24,9 +24,9 @@
 
 namespace SP\Infrastructure\Adapter\In\Web\Controllers\Account;
 
+use SP\Domain\Core\UI\ThemeIconsInterface;
 use SP\Application\Application;
 use SP\Domain\Core\Events\Event;
-use SP\Infrastructure\UI\ThemeIcons;
 use SP\Domain\Account\Dtos\AccountEnrichedDto;
 use SP\Application\Account\Ports\AccountService;
 use SP\Domain\Common\Attributes\Action;
@@ -52,7 +52,7 @@ use function SP\__;
  */
 final class DeleteController extends AccountControllerBase
 {
-    private readonly ThemeIcons $icons;
+    private readonly ThemeIconsInterface $icons;
 
     public function __construct(
         Application                     $application,

@@ -27,7 +27,6 @@ namespace SP\Infrastructure\Adapter\In\Cli\Commands;
 use Psr\Log\LoggerInterface;
 use SP\Domain\Config\Ports\ConfigDataInterface;
 use SP\Application\Config\Ports\ConfigFileService;
-use SP\Application\Config\Services\ConfigFile;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Input\InputInterface;
 use Symfony\Component\Console\Style\StyleInterface;
@@ -49,7 +48,7 @@ abstract class CommandBase extends Command
      */
     public static array $envVarsMapping = [];
     protected LoggerInterface     $logger;
-    protected ConfigFile $config;
+    protected ConfigFileService   $config;
     protected ConfigDataInterface $configData;
 
     public function __construct(
