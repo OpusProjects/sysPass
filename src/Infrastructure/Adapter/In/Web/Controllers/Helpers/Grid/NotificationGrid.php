@@ -248,6 +248,8 @@ final class NotificationGrid extends GridBase
     ): DataGridActionInterface {
         if (!$this->isAdminApp) {
             $gridAction->setFilterRowSource('sticky');
+            // Nor those for everybody, which have one mark for all: the button was refused.
+            $gridAction->setFilterRowSource('userId', 0);
         }
 
         return $gridAction;
