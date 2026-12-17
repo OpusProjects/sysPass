@@ -25,7 +25,7 @@ declare(strict_types=1);
 
 namespace SP\Tests\Unit\Infrastructure\Adapter\Out\Account\Repositories;
 
-use Aura\SqlQuery\QueryFactory;
+use SP\Infrastructure\Database\MysqlQueryFactory;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Constraint\Callback;
 use PHPUnit\Framework\MockObject\MockObject;
@@ -429,7 +429,7 @@ class PublicLinkTest extends UnitaryTestCase
         parent::setUp();
 
         $this->database = $this->createMock(DatabaseInterface::class);
-        $queryFactory = new QueryFactory('mysql');
+        $queryFactory = new MysqlQueryFactory();
 
         $this->publicLink = new PublicLink(
             $this->database,

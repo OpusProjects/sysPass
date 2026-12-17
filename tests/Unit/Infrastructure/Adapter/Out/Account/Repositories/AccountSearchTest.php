@@ -25,7 +25,7 @@ declare(strict_types=1);
 
 namespace SP\Tests\Unit\Infrastructure\Adapter\Out\Account\Repositories;
 
-use Aura\SqlQuery\QueryFactory;
+use SP\Infrastructure\Database\MysqlQueryFactory;
 use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
@@ -503,7 +503,7 @@ class AccountSearchTest extends UnitaryTestCase
 
         $this->database = $this->createMock(DatabaseInterface::class);
         $this->accountFilterUser = $this->createMock(AccountFilterBuilder::class);
-        $queryFactory = new QueryFactory('mysql');
+        $queryFactory = new MysqlQueryFactory();
 
         $this->accountSearch = new AccountSearch(
             $this->database,

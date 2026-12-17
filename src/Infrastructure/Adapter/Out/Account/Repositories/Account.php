@@ -26,7 +26,7 @@ declare(strict_types=1);
 
 namespace SP\Infrastructure\Adapter\Out\Account\Repositories;
 
-use Aura\SqlQuery\QueryFactory;
+use SP\Infrastructure\Database\MysqlQueryFactory;
 use SP\Domain\Account\Adapters\AccountPassItemWithIdAndName as AccountPassItemWithIdAndNameModel;
 use SP\Domain\Account\Dtos\EncryptedPassword;
 use SP\Domain\Account\Models\Account as AccountModel;
@@ -59,7 +59,7 @@ final class Account extends BaseRepository implements AccountRepository
     public function __construct(
         DatabaseInterface                     $database,
         Context $session,
-        QueryFactory                          $queryFactory,
+        MysqlQueryFactory                     $queryFactory,
         EventDispatcherInterface              $eventDispatcher,
         private readonly AccountFilterBuilder $accountFilterUser
     ) {

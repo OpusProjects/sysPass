@@ -25,9 +25,9 @@ declare(strict_types=1);
 
 namespace SP\Tests\Unit\Infrastructure\Adapter\Out\Account\Repositories;
 
+use SP\Infrastructure\Database\MysqlQueryFactory;
 use SP\Domain\Account\Ports\AccountFilterBuilder;
 use Aura\SqlQuery\Common\SelectInterface;
-use Aura\SqlQuery\QueryFactory;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Constraint\Callback;
 use PHPUnit\Framework\MockObject\MockObject;
@@ -403,7 +403,7 @@ class AccountHistoryTest extends UnitaryTestCase
             $this->database,
             $this->context,
             $this->application->getEventDispatcher(),
-            new QueryFactory('mysql'),
+            new MysqlQueryFactory(),
             $this->accountFilterUser
         );
     }

@@ -25,11 +25,11 @@ declare(strict_types=1);
 
 namespace SP\Tests\Unit\Infrastructure\Adapter\Out\Plugin\Repositories;
 
+use SP\Infrastructure\Database\MysqlQueryFactory;
 use Aura\SqlQuery\Common\DeleteInterface;
 use Aura\SqlQuery\Common\InsertInterface;
 use Aura\SqlQuery\Common\SelectInterface;
 use Aura\SqlQuery\Common\UpdateInterface;
-use Aura\SqlQuery\QueryFactory;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Constraint\Callback;
 use SP\Domain\Common\Models\Simple;
@@ -320,7 +320,7 @@ class PluginDataTest extends UnitaryTestCase
         parent::setUp();
 
         $this->database = $this->createMock(DatabaseInterface::class);
-        $queryFactory = new QueryFactory('mysql');
+        $queryFactory = new MysqlQueryFactory();
 
         $this->pluginData = new PluginData(
             $this->database,

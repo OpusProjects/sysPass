@@ -26,6 +26,7 @@ declare(strict_types=1);
 
 namespace SP\Tests\Unit\Infrastructure\Adapter\Out\Account\Repositories;
 
+use SP\Infrastructure\Database\MysqlQueryFactory;
 use Aura\SqlQuery\Common\SelectInterface;
 use Aura\SqlQuery\QueryFactory;
 use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
@@ -874,7 +875,7 @@ class AccountTest extends UnitaryTestCase
         parent::setUp();
 
         $this->database = $this->createMock(DatabaseInterface::class);
-        $queryFactory = new QueryFactory('mysql');
+        $queryFactory = new MysqlQueryFactory();
 
         $select = (new QueryFactory('mysql', QueryFactory::COMMON))->newSelect();
         $this->accountFilterUser = $this->createMock(AccountFilterBuilder::class);

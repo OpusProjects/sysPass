@@ -26,7 +26,7 @@ declare(strict_types=1);
 
 namespace SP\Infrastructure\Adapter\Out\Account\Repositories;
 
-use Aura\SqlQuery\QueryFactory;
+use SP\Infrastructure\Database\MysqlQueryFactory;
 use SP\Domain\Core\Events\EventDispatcherInterface;
 use SP\Domain\Core\Context\Context;
 use SP\Domain\Database\Ports\DatabaseInterface;
@@ -59,7 +59,7 @@ final class AccountHistory extends BaseRepository implements AccountHistoryRepos
         DatabaseInterface                     $database,
         Context                               $session,
         EventDispatcherInterface              $eventDispatcher,
-        QueryFactory                          $queryFactory,
+        MysqlQueryFactory                     $queryFactory,
         private readonly AccountFilterBuilder $accountFilterUser
     ) {
         parent::__construct($database, $session, $eventDispatcher, $queryFactory);

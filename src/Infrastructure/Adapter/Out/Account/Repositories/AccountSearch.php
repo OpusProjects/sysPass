@@ -27,7 +27,7 @@ declare(strict_types=1);
 namespace SP\Infrastructure\Adapter\Out\Account\Repositories;
 
 use Aura\SqlQuery\Common\SelectInterface;
-use Aura\SqlQuery\QueryFactory;
+use SP\Infrastructure\Database\MysqlQueryFactory;
 use SP\Domain\Account\Dtos\AccountSearchFilterDto;
 use SP\Domain\Account\Models\AccountSearchView as AccountSearchViewModel;
 use SP\Domain\Account\Ports\AccountFilterBuilder;
@@ -54,7 +54,7 @@ final class AccountSearch extends BaseRepository implements AccountSearchReposit
         DatabaseInterface        $database,
         Context                  $session,
         EventDispatcherInterface $eventDispatcher,
-        QueryFactory             $queryFactory,
+        MysqlQueryFactory        $queryFactory,
         private readonly AccountFilterBuilder $accountFilterUser
     ) {
         parent::__construct($database, $session, $eventDispatcher, $queryFactory);

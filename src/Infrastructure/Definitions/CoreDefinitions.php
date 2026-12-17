@@ -26,6 +26,7 @@ declare(strict_types=1);
 
 namespace SP\Infrastructure\Definitions;
 
+use SP\Infrastructure\Database\MysqlQueryFactory;
 use SP\Infrastructure\Adapter\Out\Upgrade\Repositories\LegacySerializedData as LegacySerializedDataRepositoryAdapter;
 use SP\Domain\Upgrade\Ports\LegacySerializedDataRepository;
 use SP\Domain\Upgrade\Services\UpgradeLegacySerializedData;
@@ -358,8 +359,8 @@ final class CoreDefinitions
                     $c->get(NotificationEvent::class)
                 );
             }),
-            QueryFactory::class => create(QueryFactory::class)
-                ->constructor('mysql'),
+            MysqlQueryFactory::class => create(MysqlQueryFactory::class),
+            QueryFactory::class => get(MysqlQueryFactory::class),
             CryptInterface::class => create(Crypt::class),
             SessionKeyService::class => autowire(CryptSession::class),
             Application::class => autowire(Application::class)

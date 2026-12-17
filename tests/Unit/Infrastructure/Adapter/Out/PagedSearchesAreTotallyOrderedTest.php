@@ -25,6 +25,7 @@ declare(strict_types=1);
 
 namespace SP\Tests\Unit\Infrastructure\Adapter\Out;
 
+use SP\Infrastructure\Database\MysqlQueryFactory;
 use Aura\SqlQuery\QueryFactory;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
@@ -295,7 +296,7 @@ class PagedSearchesAreTotallyOrderedTest extends UnitaryTestCase
                 is_a($type, DatabaseInterface::class, true) => $database,
                 is_a($type, Context::class, true) => $context,
                 is_a($type, EventDispatcherInterface::class, true) => $eventDispatcher,
-                is_a($type, QueryFactory::class, true) => new QueryFactory('mysql'),
+                is_a($type, QueryFactory::class, true) => new MysqlQueryFactory(),
                 default => (new self('build'))->createStub($type),
             };
         }
