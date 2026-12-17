@@ -54,7 +54,7 @@ final class LdapStd extends LdapBase
     {
         $filter = $this->getUserObjectFilter();
 
-        if (empty($this->ldapParams->getGroup())) {
+        if ($this->isAnyGroup()) {
             return $filter;
         }
 
@@ -104,8 +104,7 @@ final class LdapStd extends LdapBase
     {
         // Check whether the group filter is set or the group matches
         // the user's groups
-        if (empty($this->ldapParams->getGroup())
-            || $this->ldapParams->getGroup() === '*'
+        if ($this->isAnyGroup()
             || in_array($this->getGroupDn(), $groupsDn, true)
         ) {
             $this->eventDispatcher->notify(new Event(
@@ -164,12 +163,12 @@ final class LdapStd extends LdapBase
      */
     public function getGroupMembershipDirectFilter(?string $userDn = null): string
     {
-        $groupName = ldap_escape($this->getGroupFromParams(), '', LDAP_ESCAPE_FILTER);
-        $member = $userDn !== null ? ldap_escape($userDn, '', LDAP_ESCAPE_FILTER) : '*';
-
-        if (empty($groupName)) {
+        if ($this->isAnyGroup()) {
             return $this->getUserObjectFilter();
         }
+
+        $groupName = ldap_escape($this->getGroupFromParams(), '', LDAP_ESCAPE_FILTER);
+        $member = $userDn !== null ? ldap_escape($userDn, '', LDAP_ESCAPE_FILTER) : '*';
 
         return sprintf(
             '(&(cn=%s)(|(memberUid=%s)(member=%s)(uniqueMember=%s))%s)',

@@ -503,6 +503,7 @@ class LdapImportTest extends UnitaryTestCase
         $this->userService = $this->createMock(UserService::class);
         $this->userGroupService = $this->createMock(UserGroupService::class);
         $this->ldapActionsService = $this->createMock(LdapActionsService::class);
+        $this->ldapActionsService->method('withParams')->willReturnSelf();
 
         $this->ldapImport = new LdapImport(
             $this->application,
