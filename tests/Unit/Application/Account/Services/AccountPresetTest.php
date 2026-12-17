@@ -663,6 +663,28 @@ class AccountPresetTest extends UnitaryTestCase
     }
 
     /**
+     * A new account that says nothing about its expiry, as the imported ones do, gets the limit.
+     *
+     * @throws ConstraintException
+     * @throws QueryException
+     * @throws SPException
+     */
+    public function testCheckPasswordExpiryLimitsANewAccountWithoutOne(): void
+    {
+        $itemPreset = ItemPresetDataGenerator::factory()
+            ->buildItemPresetData($this->buildPasswordPresetWithExpireDays(10))
+            ->mutate(['fixed' => 1]);
+
+        $this->itemPresetService->method('getForCurrentUser')->willReturn($itemPreset);
+
+        $out = $this->accountPreset->checkPasswordExpiry(
+            AccountDataGenerator::factory()->buildAccountCreateDto()->mutate(['passDateChange' => null])
+        );
+
+        self::assertGreaterThan(time(), $out->passDateChange);
+    }
+
+    /**
      * A linked account has no password of its own to hold to the policy.
      */
     public function testCheckPasswordPresetLeavesOutALinkedAccount(): void
