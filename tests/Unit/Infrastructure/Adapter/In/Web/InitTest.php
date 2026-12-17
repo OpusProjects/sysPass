@@ -26,6 +26,7 @@ declare(strict_types=1);
 
 namespace SP\Tests\Unit\Infrastructure\Adapter\In\Web;
 
+use SP\Application\Config\Ports\ConfigService;
 use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\MockObject\Exception;
@@ -346,7 +347,8 @@ class InitTest extends UnitaryTestCase
             $this->databaseUtil,
             $this->createStub(UserProfileService::class),
             $uriContext,
-            $this->userService
+            $this->userService,
+            $this->createStub(ConfigService::class)
         );
     }
 
