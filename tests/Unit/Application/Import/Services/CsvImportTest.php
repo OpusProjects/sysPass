@@ -504,4 +504,22 @@ class CsvImportTest extends UnitaryTestCase
 
         $this->csvImport->doImport($params);
     }
+
+    /**
+     * Excel writes the file with the encoding of the computer.
+     *
+     * @throws FileException
+     * @throws ImportException
+     */
+    public function testAnotherEncodingIsToldAsSuch()
+    {
+        $this->fileHandler
+            ->method('readFromCsv')
+            ->willReturnCallback(static fn() => yield ["Caf\xe9", 'a', 'a', 'a', 'a', 'a', 'a']);
+
+        $this->expectException(ImportException::class);
+        $this->expectExceptionMessage('Encoding error');
+
+        $this->csvImport->doImport(new CsvImportParamsDto($this->fileHandler, 1, 1));
+    }
 }

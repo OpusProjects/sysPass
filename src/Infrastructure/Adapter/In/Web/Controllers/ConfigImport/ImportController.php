@@ -42,6 +42,7 @@ use SP\Infrastructure\Adapter\In\Web\Controllers\SimpleControllerBase;
 use SP\Infrastructure\Adapter\In\Web\Controllers\Helpers\SimpleControllerHelper;
 
 use function SP\__u;
+use function SP\processException;
 
 /**
  * Class ImportController
@@ -71,7 +72,16 @@ final class ImportController extends SimpleControllerBase
 
         Session::close();
 
-        $counter = $this->importService->doImport($this->getImportParams())->getCounter();
+        try {
+            $counter = $this->importService->doImport($this->getImportParams())->getCounter();
+        } catch (SPException $e) {
+            processException($e);
+
+            $this->eventDispatcher->notify(new Event('exception', $e));
+
+            // The hint tells the line of the file
+            return ActionResponse::error($e->getMessage(), $e->getHint());
+        }
 
         $this->eventDispatcher->notify(new Event(
             'run.import.end',
