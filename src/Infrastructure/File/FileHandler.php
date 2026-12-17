@@ -191,8 +191,8 @@ final class FileHandler extends SplFileObject implements FileHandlerInterface
      * stays because it still orders two writers that hold the same open file, and because losing
      * one of two concurrent saves is a different and much smaller problem than losing the file.
      *
-     * The temp file is created private and given the target's own permissions before the rename,
-     * so the mode does not change and the contents are never briefly readable at the umask.
+     * The temp file is created private and given the target's own owner and permissions before the
+     * rename, so neither changes and the contents are never briefly readable at the umask.
      *
      * @throws FileException
      */
@@ -204,6 +204,11 @@ final class FileHandler extends SplFileObject implements FileHandlerInterface
         $mode = file_exists($this->file)
             ? (fileperms($this->file) & 0777)
             : (0666 & ~umask());
+
+        // An empty file is one this handle has just created, so it says nothing about the owner.
+        $model = is_file($this->file) && filesize($this->file) > 0 ? $this->file : dirname($this->file);
+        $owner = (int)@fileowner($model);
+        $group = (int)@filegroup($model);
 
         $handle = @fopen($temp, 'wb');
 
@@ -224,6 +229,10 @@ final class FileHandler extends SplFileObject implements FileHandlerInterface
         }
 
         try {
+            // Run by root, as the CLI in the container is, the new file would be root's, and the web
+            // server could not open its own configuration any more. Nobody else can give a file away.
+            @chown($temp, $owner);
+            @chgrp($temp, $group);
             @chmod($temp, $mode);
 
             if (!@rename($temp, $this->file)) {
