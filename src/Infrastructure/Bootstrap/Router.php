@@ -26,6 +26,7 @@ declare(strict_types=1);
 
 namespace SP\Infrastructure\Bootstrap;
 
+use SP\Domain\Http\Code;
 use Closure;
 use SP\Infrastructure\Http\Ports\ResponseService;
 use Symfony\Component\HttpFoundation\Request;
@@ -162,8 +163,12 @@ final class Router
                 /** @var Closure $callback */
                 $callback = $parameters['_callback'];
                 $callback($request, $response);
-            } catch (ResourceNotFoundException | MethodNotAllowedException) {
-                // No responder matched (e.g. an unsupported method); fall through.
+            } catch (ResourceNotFoundException) {
+                $response->code(Code::NOT_FOUND->value);
+            } catch (MethodNotAllowedException $e) {
+                // An empty 200 told the caller that a request nobody looked at had been served.
+                $response->code(Code::METHOD_NOT_ALLOWED->value);
+                $response->header('Allow', implode(', ', $e->getAllowedMethods()));
             } catch (Throwable $e) {
                 if ($this->onError !== null) {
                     ($this->onError)($this, $e->getMessage(), $e::class, $e);

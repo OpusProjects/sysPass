@@ -243,4 +243,15 @@ class ApiRoutingTest extends ApiTestCase
         self::assertSame(400, $response->status);
         self::assertSame([], glob(self::backupPath() . '/*'));
     }
+
+    /**
+     * A method the API does not know is refused, and the answer says which ones it does.
+     *
+     * @throws Exception
+     */
+    #[Test]
+    public function anUnknownMethodIsRefused()
+    {
+        self::assertSame(405, $this->callApiPath('PATCH', '/api/v1/accounts/1')->status);
+    }
 }
