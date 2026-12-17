@@ -511,12 +511,6 @@ parameters:
 			path: src/Infrastructure/Adapter/In/Web/Bootstrap.php
 
 		-
-			message: '#^Parameter \#1 \$tab of method SP\\Infrastructure\\Adapter\\In\\Web\\Controllers\\Helpers\\TabsGridHelper\:\:addTab\(\) expects SP\\Infrastructure\\Adapter\\In\\Web\\DataGrid\\DataGridTab, SP\\Infrastructure\\Adapter\\In\\Web\\DataGrid\\DataGridInterface given\.$#'
-			identifier: argument.type
-			count: 5
-			path: src/Infrastructure/Adapter/In/Web/Controllers/AccessManager/IndexController.php
-
-		-
 			message: '#^Result of && is always false\.$#'
 			identifier: booleanAnd.alwaysFalse
 			count: 1
@@ -667,54 +661,6 @@ parameters:
 			path: src/Infrastructure/Adapter/In/Web/Controllers/Install/IndexController.php
 
 		-
-			message: '#^Method SP\\Infrastructure\\Adapter\\In\\Web\\Controllers\\ItemManager\\IndexController\:\:getAccountFilesList\(\) should return SP\\Infrastructure\\Adapter\\In\\Web\\DataGrid\\DataGridTab but returns SP\\Infrastructure\\Adapter\\In\\Web\\DataGrid\\DataGridInterface\.$#'
-			identifier: return.type
-			count: 1
-			path: src/Infrastructure/Adapter/In/Web/Controllers/ItemManager/IndexController.php
-
-		-
-			message: '#^Method SP\\Infrastructure\\Adapter\\In\\Web\\Controllers\\ItemManager\\IndexController\:\:getAccountsHistoryList\(\) should return SP\\Infrastructure\\Adapter\\In\\Web\\DataGrid\\DataGridTab but returns SP\\Infrastructure\\Adapter\\In\\Web\\DataGrid\\DataGridInterface\.$#'
-			identifier: return.type
-			count: 1
-			path: src/Infrastructure/Adapter/In/Web/Controllers/ItemManager/IndexController.php
-
-		-
-			message: '#^Method SP\\Infrastructure\\Adapter\\In\\Web\\Controllers\\ItemManager\\IndexController\:\:getAccountsList\(\) should return SP\\Infrastructure\\Adapter\\In\\Web\\DataGrid\\DataGridTab but returns SP\\Infrastructure\\Adapter\\In\\Web\\DataGrid\\DataGridInterface\.$#'
-			identifier: return.type
-			count: 1
-			path: src/Infrastructure/Adapter/In/Web/Controllers/ItemManager/IndexController.php
-
-		-
-			message: '#^Method SP\\Infrastructure\\Adapter\\In\\Web\\Controllers\\ItemManager\\IndexController\:\:getCategoriesList\(\) should return SP\\Infrastructure\\Adapter\\In\\Web\\DataGrid\\DataGridTab but returns SP\\Infrastructure\\Adapter\\In\\Web\\DataGrid\\DataGridInterface\.$#'
-			identifier: return.type
-			count: 1
-			path: src/Infrastructure/Adapter/In/Web/Controllers/ItemManager/IndexController.php
-
-		-
-			message: '#^Method SP\\Infrastructure\\Adapter\\In\\Web\\Controllers\\ItemManager\\IndexController\:\:getClientsList\(\) should return SP\\Infrastructure\\Adapter\\In\\Web\\DataGrid\\DataGridTab but returns SP\\Infrastructure\\Adapter\\In\\Web\\DataGrid\\DataGridInterface\.$#'
-			identifier: return.type
-			count: 1
-			path: src/Infrastructure/Adapter/In/Web/Controllers/ItemManager/IndexController.php
-
-		-
-			message: '#^Method SP\\Infrastructure\\Adapter\\In\\Web\\Controllers\\ItemManager\\IndexController\:\:getCustomFieldsList\(\) should return SP\\Infrastructure\\Adapter\\In\\Web\\DataGrid\\DataGridTab but returns SP\\Infrastructure\\Adapter\\In\\Web\\DataGrid\\DataGridInterface\.$#'
-			identifier: return.type
-			count: 1
-			path: src/Infrastructure/Adapter/In/Web/Controllers/ItemManager/IndexController.php
-
-		-
-			message: '#^Method SP\\Infrastructure\\Adapter\\In\\Web\\Controllers\\ItemManager\\IndexController\:\:getItemPresetList\(\) should return SP\\Infrastructure\\Adapter\\In\\Web\\DataGrid\\DataGridTab but returns SP\\Infrastructure\\Adapter\\In\\Web\\DataGrid\\DataGridInterface\.$#'
-			identifier: return.type
-			count: 1
-			path: src/Infrastructure/Adapter/In/Web/Controllers/ItemManager/IndexController.php
-
-		-
-			message: '#^Method SP\\Infrastructure\\Adapter\\In\\Web\\Controllers\\ItemManager\\IndexController\:\:getTagsList\(\) should return SP\\Infrastructure\\Adapter\\In\\Web\\DataGrid\\DataGridTab but returns SP\\Infrastructure\\Adapter\\In\\Web\\DataGrid\\DataGridInterface\.$#'
-			identifier: return.type
-			count: 1
-			path: src/Infrastructure/Adapter/In/Web/Controllers/ItemManager/IndexController.php
-
-		-
 			message: '#^Access to an undefined property SP\\Domain\\Common\\Models\\Simple\:\:\$clientName\.$#'
 			identifier: property.notFound
 			count: 1
@@ -755,18 +701,6 @@ parameters:
 			identifier: property.notFound
 			count: 1
 			path: src/Infrastructure/Adapter/In/Web/Controllers/PublicLink/PublicLinkViewBase.php
-
-		-
-			message: '#^Method SP\\Infrastructure\\Adapter\\In\\Web\\Controllers\\SecurityManager\\IndexController\:\:getEventlogList\(\) should return SP\\Infrastructure\\Adapter\\In\\Web\\DataGrid\\DataGridTab but returns SP\\Infrastructure\\Adapter\\In\\Web\\DataGrid\\DataGridInterface\.$#'
-			identifier: return.type
-			count: 1
-			path: src/Infrastructure/Adapter/In/Web/Controllers/SecurityManager/IndexController.php
-
-		-
-			message: '#^Method SP\\Infrastructure\\Adapter\\In\\Web\\Controllers\\SecurityManager\\IndexController\:\:getTracksList\(\) should return SP\\Infrastructure\\Adapter\\In\\Web\\DataGrid\\DataGridTab but returns SP\\Infrastructure\\Adapter\\In\\Web\\DataGrid\\DataGridInterface\.$#'
-			identifier: return.type
-			count: 1
-			path: src/Infrastructure/Adapter/In/Web/Controllers/SecurityManager/IndexController.php
 
 		-
 			message: '#^Property SP\\Infrastructure\\Adapter\\In\\Web\\Controllers\\SimpleControllerBase\:\:\$eventDispatcher \(SP\\Infrastructure\\Events\\EventDispatcher\) does not accept SP\\Domain\\Core\\Events\\EventDispatcherInterface\.$#'
