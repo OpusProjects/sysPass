@@ -226,6 +226,38 @@ class LayoutHelperTest extends UnitaryTestCase
     }
 
     /**
+     * Saving the settings with the field left blank stores an empty string, which is "not
+     * configured" just as null is. Taken as an address it produced root-relative asset links, so an
+     * installation in a subdirectory was served without its scripts and styles.
+     *
+     * @throws Exception
+     * @throws SPException
+     */
+    #[Test]
+    public function aBlankApplicationUrlIsNotAnAddress(): void
+    {
+        $helper = $this->buildHelper(
+            loggedIn: false,
+            applicationUrl: '',
+            webUri: 'https://detected.example/syspass'
+        );
+        $helper->initBody();
+
+        self::assertStringStartsWith(
+            'https://detected.example/syspass',
+            $this->template->assigned['logo_icon']
+        );
+
+        $links = [...$this->template->assigned['jsLinks'], ...$this->template->assigned['cssLinks']];
+
+        self::assertNotEmpty($links);
+
+        foreach ($links as $link) {
+            self::assertStringStartsWith('https://detected.example/syspass', $link);
+        }
+    }
+
+    /**
      * The public key is refreshed into the session on every page, but a failure to do so (a broken
      * PKI store, for instance) must not stop the page from rendering — it is logged and swallowed.
      *

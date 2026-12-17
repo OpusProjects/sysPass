@@ -124,7 +124,7 @@ abstract class BootstrapBase implements BootstrapInterface
     {
         $response->header(
             'Access-Control-Allow-Origin',
-            $this->configData->getApplicationUrl() ?? $this->request->getHttpHost()
+            $this->configData->getApplicationUrl() ?: $this->request->getHttpHost()
         );
         $response->header(
             'Access-Control-Allow-Headers',
