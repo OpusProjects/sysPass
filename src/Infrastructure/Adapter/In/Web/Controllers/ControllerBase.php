@@ -160,7 +160,9 @@ abstract class ControllerBase
     protected function upgradeView(?string $page = null): void
     {
         $this->view->upgrade();
-        $this->view->assign('contentPage', $page ?: strtolower($this->routeContextData->actionName));
+        // The scripts that run for a page are named after the controller: every account screen is
+        // "account", whichever the action.
+        $this->view->assign('contentPage', $page ?: strtolower($this->routeContextData->controller));
 
         try {
             $this->layoutHelper->getFullLayout('main', $this->acl);

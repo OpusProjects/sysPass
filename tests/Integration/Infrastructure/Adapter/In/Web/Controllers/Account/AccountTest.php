@@ -1297,4 +1297,37 @@ class AccountTest extends IntegrationTestCase
             (new Crawler($html))->filterXPath('//td[contains(@class, "dialog-user-text")]')->text(null, false)
         );
     }
+
+    /**
+     * A link straight to an account runs the same scripts as opening it from the list. Without
+     * them the parent account, the files and the tags of the form are not loaded, and saving the
+     * form unlinked the account from its parent.
+     *
+     * @throws ContainerExceptionInterface
+     * @throws Exception
+     * @throws NotFoundExceptionInterface
+     */
+    #[Test]
+    #[BodyChecker('outputCheckerDirectLink')]
+    public function aDirectLinkRunsTheAccountScripts(): void
+    {
+        $this->addDatabaseMapperResolver(
+            AccountView::class,
+            new QueryResult([AccountDataGenerator::factory()->buildAccountDataView()])
+        );
+
+        IntegrationTestCase::runApp(
+            $this->buildContainer(
+                IntegrationTestCase::buildRequest('get', 'index.php', ['r' => 'account/view/id/123'])
+            )
+        );
+    }
+
+    private function outputCheckerDirectLink(string $output): void
+    {
+        self::assertSame(
+            'account',
+            (new Crawler($output))->filterXPath('//div[@id="content"]')->attr('data-page')
+        );
+    }
 }
