@@ -917,4 +917,22 @@ class AccountTest extends UnitaryTestCase
 
         $this->account->search(new ItemSearchDto('test'));
     }
+
+    /**
+     * As many accounts as history entries were counted once: equal rows are one in a UNION.
+     *
+     * @throws ConstraintException
+     * @throws QueryException
+     */
+    public function testGetTotalNumAccountsAddsEqualCounts(): void
+    {
+        $this->database
+            ->expects(self::once())
+            ->method('runQuery')
+            ->with(new Callback(
+                static fn(QueryData $data) => str_contains($data->getQuery()->getStatement(), 'UNION ALL')
+            ));
+
+        $this->account->getTotalNumAccounts();
+    }
 }
