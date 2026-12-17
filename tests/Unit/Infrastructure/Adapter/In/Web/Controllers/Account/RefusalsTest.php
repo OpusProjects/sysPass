@@ -588,6 +588,9 @@ class RefusalsTest extends WebControllerTestCase
         $accountAclService = $this->createStub(AccountAclService::class);
         $accountAclService->method('getAcl')->willReturn(new AccountPermission(0));
 
-        return new AccountAclEnforcer($accountService, $accountAclService);
+        $acl = $this->createStub(AclInterface::class);
+        $acl->method('checkUserAccess')->willReturn(true);
+
+        return new AccountAclEnforcer($accountService, $accountAclService, $acl);
     }
 }

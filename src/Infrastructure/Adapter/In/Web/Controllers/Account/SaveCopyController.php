@@ -46,6 +46,8 @@ final class SaveCopyController extends AccountSaveBase
     #[Action(ResponseType::JSON)]
     public function saveCopyAction(): ActionResponse
     {
+        $this->accountAclEnforcer->checkProfileAccess(AclActionsInterface::ACCOUNT_COPY);
+
         $this->accountForm->validateFor(AclActionsInterface::ACCOUNT_CREATE);
 
         $accountId = $this->accountService->create($this->accountForm->getItemData());

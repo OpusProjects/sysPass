@@ -26,6 +26,8 @@ declare(strict_types=1);
 
 namespace SP\Infrastructure\Adapter\In\Web\Controllers\Helpers\Account;
 
+use SP\Domain\Core\Acl\UnauthorizedPageException;
+use SP\Domain\Core\Acl\AclInterface;
 use SP\Application\Account\Ports\AccountAclService;
 use SP\Application\Account\Ports\AccountService;
 use SP\Domain\Account\Dtos\AccountAclDto;
@@ -49,7 +51,8 @@ final class AccountAclEnforcer
 {
     public function __construct(
         private readonly AccountService    $accountService,
-        private readonly AccountAclService $accountAclService
+        private readonly AccountAclService $accountAclService,
+        private readonly AclInterface      $acl
     ) {
     }
 
@@ -60,6 +63,7 @@ final class AccountAclEnforcer
      * @param int $actionId One of the ACCOUNT_* ACL action ids
      * @param int $accountId The account being acted upon
      *
+     * @throws UnauthorizedPageException When the user's profile doesn't grant the action
      * @throws AccountPermissionException When the user isn't allowed on the account
      * @throws ConstraintException
      * @throws QueryException
@@ -67,6 +71,8 @@ final class AccountAclEnforcer
      */
     public function checkAccountAccess(int $actionId, int $accountId): void
     {
+        $this->checkProfileAccess($actionId);
+
         $accountEnrichedDto = $this->accountService->withUserGroups(
             $this->accountService->withUsers(
                 new AccountEnrichedDto($this->accountService->getByIdEnriched($accountId))
@@ -80,6 +86,24 @@ final class AccountAclEnforcer
 
         if ($accountPermission->checkAccountAccess($actionId) === false) {
             throw new AccountPermissionException(type: SPException::INFO);
+        }
+    }
+
+    /**
+     * Ensures the profile of the current user grants the given action
+     *
+     * The screens ask the same before they are shown. The actions behind them asked about the
+     * account only, so somebody whose profile let them just view could edit and delete every
+     * account of their group by calling them.
+     *
+     * @param int $actionId One of the ACCOUNT_* ACL action ids
+     *
+     * @throws UnauthorizedPageException
+     */
+    public function checkProfileAccess(int $actionId): void
+    {
+        if (!$this->acl->checkUserAccess($actionId)) {
+            throw new UnauthorizedPageException(type: SPException::INFO);
         }
     }
 }

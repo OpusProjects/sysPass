@@ -26,6 +26,8 @@ declare(strict_types=1);
 
 namespace SP\Tests\Unit\Infrastructure\Adapter\In\Web\Controllers\Helpers\Account;
 
+use SP\Domain\Core\Acl\UnauthorizedPageException;
+use SP\Domain\Core\Acl\AclInterface;
 use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\MockObject\Exception;
@@ -56,6 +58,8 @@ class AccountAclEnforcerTest extends UnitaryTestCase
     private AccountService|MockObject    $accountService;
     private AccountAclService|MockObject $accountAclService;
     private AccountAclEnforcer           $accountAclEnforcer;
+    private AclInterface                 $acl;
+    private bool                         $isGranted = true;
 
     /**
      * A user without access to the account must be denied.
@@ -129,6 +133,32 @@ class AccountAclEnforcerTest extends UnitaryTestCase
         $this->accountService = $this->createMock(AccountService::class);
         $this->accountAclService = $this->createMock(AccountAclService::class);
 
-        $this->accountAclEnforcer = new AccountAclEnforcer($this->accountService, $this->accountAclService);
+        $this->acl = $this->createStub(AclInterface::class);
+        $this->acl->method('checkUserAccess')->willReturnCallback(fn() => $this->isGranted);
+
+        $this->accountAclEnforcer = new AccountAclEnforcer(
+            $this->accountService,
+            $this->accountAclService,
+            $this->acl
+        );
+    }
+
+    /**
+     * A profile that only lets somebody view is asked about before the account: they could edit and
+     * delete every account of their group by calling the action behind the screen.
+     *
+     * @throws ConstraintException
+     * @throws QueryException
+     * @throws SPException
+     */
+    public function testAProfileThatDoesNotGrantTheActionIsRefused(): void
+    {
+        $this->isGranted = false;
+
+        $this->accountService->expects(self::never())->method('getByIdEnriched');
+
+        $this->expectException(UnauthorizedPageException::class);
+
+        $this->accountAclEnforcer->checkAccountAccess(AclActionsInterface::ACCOUNT_EDIT, 1);
     }
 }

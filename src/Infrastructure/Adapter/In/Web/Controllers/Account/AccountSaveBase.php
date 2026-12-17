@@ -24,6 +24,7 @@
 
 namespace SP\Infrastructure\Adapter\In\Web\Controllers\Account;
 
+use SP\Infrastructure\Adapter\In\Web\Controllers\Helpers\Account\AccountAclEnforcer;
 use SP\Application\Application;
 use SP\Application\Account\Ports\AccountPresetService;
 use SP\Application\Account\Ports\AccountService;
@@ -51,7 +52,8 @@ abstract class AccountSaveBase extends AccountControllerBase
         WebControllerHelper                       $webControllerHelper,
         protected readonly AccountService         $accountService,
         AccountPresetService                      $accountPresetService,
-        protected readonly CustomFieldDataService $customFieldService
+        protected readonly CustomFieldDataService $customFieldService,
+        protected readonly AccountAclEnforcer     $accountAclEnforcer
     ) {
         parent::__construct($application, $webControllerHelper);
 
