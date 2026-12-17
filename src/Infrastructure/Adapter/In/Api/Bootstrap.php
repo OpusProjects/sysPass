@@ -274,7 +274,7 @@ final class Bootstrap extends BootstrapBase
         $raw = $e->getCode();
         $code = is_int($raw)
             ? $raw
-            : (is_string($raw) && ctype_digit($raw) ? (int)$raw : 0);
+            : (ctype_digit($raw) ? (int)$raw : 0);
 
         if ($code >= 400 && $code < 600) {
             return $code;

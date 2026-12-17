@@ -342,81 +342,44 @@ class AccountPermissionTest extends UnitaryTestCase
     }
 
     /**
-     * The details panel follows the result and the action, not the setter: isShowDetails() never
-     * reads the property setShowDetails() writes. Nothing in the application calls that setter, so
-     * this is a vestigial one rather than a flag being ignored — pinned so the next person to reach
-     * for it finds out here rather than from a panel that will not hide.
+     * The details panel follows the result and the action, and has no flag of its own.
      */
     #[Test]
-    #[DataProvider('booleanProvider')]
-    public function showDetailsIgnoresWhatWasSetAndFollowsOnlyResultViewAndTheAction(bool $requested): void
+    public function showDetailsFollowsTheResultAndTheAction(): void
     {
-        $matching = (new AccountPermission(AclActionsInterface::ACCOUNT_VIEW))
-            ->setResultView(true)
-            ->setShowDetails($requested);
-
-        self::assertTrue($matching->isShowDetails(), 'true regardless of what setShowDetails() was given');
-
-        $wrongAction = (new AccountPermission(AclActionsInterface::ACCOUNT_SEARCH))
-            ->setResultView(true)
-            ->setShowDetails($requested);
-
-        self::assertFalse($wrongAction->isShowDetails(), 'false regardless of what setShowDetails() was given');
+        self::assertTrue(
+            (new AccountPermission(AclActionsInterface::ACCOUNT_VIEW))->setResultView(true)->isShowDetails()
+        );
+        self::assertFalse(
+            (new AccountPermission(AclActionsInterface::ACCOUNT_SEARCH))->setResultView(true)->isShowDetails()
+        );
     }
 
     /**
      * The password field follows the action alone: it is always shown when creating or copying an
      * account, since there is no account to inherit a password from, and never elsewhere.
-     * setShowPass() writes a property nothing reads and is called from nowhere in the application —
-     * pinned so that is discovered here rather than from a field that will not hide.
      */
     #[Test]
-    #[DataProvider('booleanProvider')]
-    public function showPassIgnoresWhatWasSetAndFollowsOnlyTheAction(bool $requested): void
+    public function showPassFollowsTheAction(): void
     {
-        $onCreate = (new AccountPermission(AclActionsInterface::ACCOUNT_CREATE))->setShowPass($requested);
-
-        self::assertTrue($onCreate->isShowPass(), 'true regardless of what setShowPass() was given');
-
-        $onView = (new AccountPermission(AclActionsInterface::ACCOUNT_VIEW))->setShowPass($requested);
-
-        self::assertFalse($onView->isShowPass(), 'false regardless of what setShowPass() was given');
+        self::assertTrue((new AccountPermission(AclActionsInterface::ACCOUNT_CREATE))->isShowPass());
+        self::assertFalse((new AccountPermission(AclActionsInterface::ACCOUNT_VIEW))->isShowPass());
     }
 
     /**
      * The save button likewise follows the action alone — and unlike its siblings it does not gate
-     * on resultEdit. setShowSave() writes a property nothing reads and is called from nowhere in
-     * the application.
+     * on resultEdit.
      */
     #[Test]
-    #[DataProvider('booleanProvider')]
-    public function showSaveIgnoresWhatWasSetAndFollowsOnlyTheAction(bool $requested): void
+    public function showSaveFollowsTheAction(): void
     {
-        $onEdit = (new AccountPermission(AclActionsInterface::ACCOUNT_EDIT))
-            ->setResultEdit(false)
-            ->setShowSave($requested);
-
         self::assertTrue(
-            $onEdit->isShowSave(),
-            'true on the edit action even with resultEdit false and regardless of what was set'
+            (new AccountPermission(AclActionsInterface::ACCOUNT_EDIT))->setResultEdit(false)->isShowSave()
         );
-
-        $onSearch = (new AccountPermission(AclActionsInterface::ACCOUNT_SEARCH))
-            ->setResultEdit(true)
-            ->setShowSave($requested);
-
-        self::assertFalse($onSearch->isShowSave(), 'the search listing has no save button to show');
-    }
-
-    /**
-     * @return array<string, array{bool}>
-     */
-    public static function booleanProvider(): array
-    {
-        return [
-            'requested true' => [true],
-            'requested false' => [false],
-        ];
+        self::assertFalse(
+            (new AccountPermission(AclActionsInterface::ACCOUNT_SEARCH))->setResultEdit(true)->isShowSave(),
+            'the search listing has no save button to show'
+        );
     }
 
     /**

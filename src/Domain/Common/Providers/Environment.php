@@ -43,9 +43,11 @@ final class Environment
 
     /**
      * Check the PHP version.
+     *
+     * @param int $versionId The version to check, the running one by default
      */
-    public static function checkPhpVersion(): bool
+    public static function checkPhpVersion(int $versionId = PHP_VERSION_ID): bool
     {
-        return PHP_VERSION_ID >= self::MIN_PHP_VERSION && PHP_VERSION_ID < self::MAX_PHP_VERSION;
+        return $versionId >= self::MIN_PHP_VERSION && $versionId < self::MAX_PHP_VERSION;
     }
 }

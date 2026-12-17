@@ -42,7 +42,6 @@ use SP\Domain\Config\Ports\ConfigDataInterface;
 use SP\Domain\Core\AppInfoInterface;
 use SP\Domain\Core\Crypt\CryptInterface;
 use SP\Domain\Core\Exceptions\CheckException;
-use SP\Domain\Core\PhpExtensionCheckerService;
 use SP\Domain\Export\Dtos\BackupFile as BackupFileDto;
 use SP\Domain\Export\Dtos\BackupType;
 use SP\Application\Export\Ports\XmlAccountExportService;
@@ -75,8 +74,7 @@ final class XmlExport extends Service implements XmlExportService
      * @throws ServiceException
      */
     public function __construct(
-        Application                                 $application,
-        private readonly PhpExtensionCheckerService $extensionChecker,
+        Application                               $application,
         private readonly XmlClientExportService     $xmlClientExportService,
         private readonly XmlAccountExportService    $xmlAccountExportService,
         private readonly XmlCategoryExportService   $xmlCategoryExportService,

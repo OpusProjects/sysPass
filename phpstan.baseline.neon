@@ -1,18 +1,6 @@
 parameters:
 	ignoreErrors:
 		-
-			message: '#^Call to function is_array\(\) with array\<mixed, mixed\> will always evaluate to true\.$#'
-			identifier: function.alreadyNarrowedType
-			count: 1
-			path: src/Application/Auth/Services/LdapCheck.php
-
-		-
-			message: '#^Property SP\\Application\\Export\\Services\\XmlExport\:\:\$extensionChecker is never read, only written\.$#'
-			identifier: property.onlyWritten
-			count: 1
-			path: src/Application/Export/Services/XmlExport.php
-
-		-
 			message: '#^Call to an undefined method DOMNameSpaceNode\|DOMNode\:\:getAttribute\(\)\.$#'
 			identifier: method.notFound
 			count: 1
@@ -37,24 +25,6 @@ parameters:
 			path: src/Application/Notification/Services/NotificationEvent.php
 
 		-
-			message: '#^Property SP\\Domain\\Account\\Adapters\\AccountPermission\:\:\$showDetails is never read, only written\.$#'
-			identifier: property.onlyWritten
-			count: 1
-			path: src/Domain/Account/Adapters/AccountPermission.php
-
-		-
-			message: '#^Property SP\\Domain\\Account\\Adapters\\AccountPermission\:\:\$showPass is never read, only written\.$#'
-			identifier: property.onlyWritten
-			count: 1
-			path: src/Domain/Account/Adapters/AccountPermission.php
-
-		-
-			message: '#^Property SP\\Domain\\Account\\Adapters\\AccountPermission\:\:\$showSave is never read, only written\.$#'
-			identifier: property.onlyWritten
-			count: 1
-			path: src/Domain/Account/Adapters/AccountPermission.php
-
-		-
 			message: '#^Unable to resolve the template type T in call to static method SP\\Domain\\Common\\Adapters\\Serde\:\:deserializeObjectFromJson\(\)$#'
 			identifier: argument.templateType
 			count: 1
@@ -77,36 +47,6 @@ parameters:
 			identifier: return.phpDocType
 			count: 1
 			path: src/Domain/Common/Models/HydratableModel.php
-
-		-
-			message: '#^Comparison operation "\>\=" between int\<80400, 80699\> and 80400 is always true\.$#'
-			identifier: greaterOrEqual.alwaysTrue
-			count: 1
-			path: src/Domain/Common/Providers/Environment.php
-
-		-
-			message: '#^Negated boolean expression is always false\.$#'
-			identifier: booleanNot.alwaysFalse
-			count: 2
-			path: src/Domain/Common/Providers/Image.php
-
-		-
-			message: '#^Ternary operator condition is always true\.$#'
-			identifier: ternary.alwaysTrue
-			count: 2
-			path: src/Domain/Common/Providers/Image.php
-
-		-
-			message: '#^Call to function is_array\(\) with non\-empty\-array\<int\|string\> will always evaluate to true\.$#'
-			identifier: function.alreadyNarrowedType
-			count: 1
-			path: src/Domain/Common/Providers/Version.php
-
-		-
-			message: '#^Parameter \#1 \$array \(array\{4, 0, 0\}\) of array_values is already a list, call has no effect\.$#'
-			identifier: arrayValues.list
-			count: 1
-			path: src/Domain/Common/Providers/Version.php
 
 		-
 			message: '#^Type mixed in generic type ArrayObject\<mixed, mixed\> in PHPDoc tag @extends is not subtype of template type TKey of \(int\|string\) of class ArrayObject\.$#'
@@ -197,12 +137,6 @@ parameters:
 			identifier: argument.templateType
 			count: 1
 			path: src/Domain/User/Models/UserProfile.php
-
-		-
-			message: '#^Call to function is_string\(\) with string will always evaluate to true\.$#'
-			identifier: function.alreadyNarrowedType
-			count: 1
-			path: src/Infrastructure/Adapter/In/Api/Bootstrap.php
 
 		-
 			message: '#^Unable to resolve the template type T in call to method SP\\Infrastructure\\Bootstrap\\BootstrapBase\:\:buildInstanceFor\(\)$#'
@@ -337,12 +271,6 @@ parameters:
 			path: src/Infrastructure/Adapter/In/Web/DataGrid/DataGridSort.php
 
 		-
-			message: '#^Comparison operation "\>" between int\<1, max\> and 0 is always true\.$#'
-			identifier: greater.alwaysTrue
-			count: 1
-			path: src/Infrastructure/Adapter/In/Web/DataGrid/Layout/DataGridHeaderBase.php
-
-		-
 			message: '#^Method SP\\Infrastructure\\Adapter\\In\\Web\\DataGrid\\Layout\\DataGridHeaderSort\:\:getSortFields\(\) never returns null so it can be removed from the return type\.$#'
 			identifier: return.unusedType
 			count: 1
@@ -353,18 +281,6 @@ parameters:
 			identifier: if.alwaysFalse
 			count: 1
 			path: src/Infrastructure/Bootstrap/BootstrapBase.php
-
-		-
-			message: '#^Expression on left side of \?\? is not nullable\.$#'
-			identifier: nullCoalesce.expr
-			count: 1
-			path: src/Infrastructure/Database/Database.php
-
-		-
-			message: '#^Strict comparison using \=\=\= between SP\\Domain\\Database\\DbStorageDriver and SP\\Domain\\Database\\DbStorageDriver\:\:mysql will always evaluate to true\.$#'
-			identifier: identical.alwaysTrue
-			count: 1
-			path: src/Infrastructure/Database/Database.php
 
 		-
 			message: '#^PHPDoc tag @param references unknown parameter\: \$eventName$#'

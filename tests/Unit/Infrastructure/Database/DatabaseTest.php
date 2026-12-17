@@ -43,7 +43,6 @@ use SP\Domain\Core\Exceptions\QueryException;
 use SP\Domain\Database\Ports\DbStorageHandler;
 use SP\Domain\Database\Ports\QueryDataInterface;
 use SP\Infrastructure\Database\Database;
-use SP\Domain\Database\DbStorageDriver;
 use SP\Tests\Support\UnitaryTestCase;
 
 /**
@@ -540,11 +539,6 @@ class DatabaseTest extends UnitaryTestCase
     #[DataProvider('bufferedDataProvider')]
     public function testDoFetchWithOptions(bool $buffered)
     {
-        $this->dbStorageHandler
-            ->expects($this->once())
-            ->method('getDriver')
-            ->willReturn(DbStorageDriver::mysql);
-
         /** @var PDOStatement|MockObject $pdoStatement */
         /** @var QueryInterface|MockObject $query */
         list($pdoStatement, $query) = $this->checkPrepare(

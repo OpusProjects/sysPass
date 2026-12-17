@@ -101,12 +101,10 @@ final readonly class LdapCheck implements LdapCheckService
         $attributesKey = array_flip($attributes);
 
         return array_map(
-            static function (mixed $value) {
-                if (is_array($value)) {
-                    foreach ($value as $k => $v) {
-                        if ($k !== 'count') {
-                            return $v;
-                        }
+            static function (array $value) {
+                foreach ($value as $k => $v) {
+                    if ($k !== 'count') {
+                        return $v;
                     }
                 }
 

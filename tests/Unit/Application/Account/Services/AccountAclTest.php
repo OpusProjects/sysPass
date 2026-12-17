@@ -470,9 +470,7 @@ class AccountAclTest extends UnitaryTestCase
             ->setShowDelete(true)
             ->setShowEdit(true)
             ->setShowEditPass(true)
-            ->setShowFiles(true)
-            ->setShowDetails(true)
-            ->setShowPass(true);
+            ->setShowFiles(true);
     }
 
     /**
@@ -741,7 +739,6 @@ class AccountAclTest extends UnitaryTestCase
             ->setShowView($shouldViewOrEdit)
             ->setShowEdit($shouldEdit)
             ->setShowRestore($shouldEdit)
-            ->setShowDetails($shouldViewOrEdit)
             ->setShowPermission(
                 AccountAcl::getShowPermission($this->context->getUserData(), $this->context->getUserProfile())
             );
