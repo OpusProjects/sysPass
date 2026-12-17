@@ -160,7 +160,10 @@ final class LdapImport extends Service implements LdapImportService
     private function flattenEntry(array|string|null $entry): ?string
     {
         if (is_array($entry)) {
-            return array_pop($entry);
+            // The first value, as signing in takes it: another one made a second user of the same person
+            unset($entry['count']);
+
+            return array_shift($entry);
         }
 
         return $entry;
@@ -189,7 +192,10 @@ final class LdapImport extends Service implements LdapImportService
                 'notes' => __('Imported from LDAP'),
                 'userGroupId' => $ldapImportParams->getDefaultUserGroup(),
                 'userProfileId' => $ldapImportParams->getDefaultUserProfile(),
-                'isLdap' => true
+                'isLdap' => true,
+                // The directory knows it, not us. The column takes no null, so every user failed;
+                // an empty hash is one that no password has.
+                'pass' => ''
             ];
 
             if (!empty($user['name']) && !empty($user['login'])) {
