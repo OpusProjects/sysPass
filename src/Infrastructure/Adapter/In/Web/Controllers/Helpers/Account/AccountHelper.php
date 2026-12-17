@@ -353,7 +353,14 @@ final class AccountHelper extends AccountHelperBase
         $this->view->assign('fileUploadRoute', $this->acl->getRouteFor(AclActionsInterface::ACCOUNT_FILE_UPLOAD));
         $this->view->assign('disabled', $this->isView ? 'disabled' : '');
         $this->view->assign('readonly', $this->isView ? 'readonly' : '');
-        $this->view->assign('showViewCustomPass', $this->accountPermission->isShowViewPass());
+        // A copy starts with the values of the account, which are there to be saved in the new one.
+        // Hidden, the encrypted ones were saved as they were shown: lost.
+        $this->view->assign(
+            'showViewCustomPass',
+            $this->accountPermission->isShowViewPass()
+            || ($this->actionId === AclActionsInterface::ACCOUNT_COPY
+                && $this->acl->checkUserAccess(AclActionsInterface::ACCOUNT_VIEW_PASS))
+        );
         $this->view->assign('accountAcl', $this->accountPermission);
 
         if ($this->accountId) {
