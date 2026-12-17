@@ -30,7 +30,7 @@ php bin/cli.php <command> [arguments] [options]
 web root so the `.env` and autoloader resolve):
 
 ```bash
-docker compose exec -w /var/www/html app php bin/cli.php <command> [arguments] [options]
+docker compose exec -u www-data -w /var/www/html app php bin/cli.php <command> [arguments] [options]
 ```
 
 > The CLI needs the same runtime prerequisites as the web app: a readable `.env`
@@ -38,7 +38,7 @@ docker compose exec -w /var/www/html app php bin/cli.php <command> [arguments] [
 > require an already-installed instance (a `config.xml` with `<installed>1</installed>`).
 
 All examples below use the bare `php bin/cli.php …` form; prefix them with
-`docker compose exec -w /var/www/html app` when running against the container.
+`docker compose exec -u www-data -w /var/www/html app` when running against the container.
 
 ---
 

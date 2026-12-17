@@ -152,6 +152,28 @@ class FileHandlerTest extends TestCase
     }
 
     /**
+     * The commands are run as root in the container, and the file has to go on being the web
+     * server's. With `config.xml` it was the whole application that stopped working.
+     *
+     * @throws FileException
+     */
+    public function testSaveKeepsTheOwnerOfTheFileItReplaces(): void
+    {
+        file_put_contents($this->file, 'contents');
+
+        if (!@chown($this->file, 33) || !@chgrp($this->file, 33)) {
+            self::markTestSkipped('Only root can give a file away');
+        }
+
+        (new FileHandler($this->file, 'c+'))->save('new contents');
+
+        clearstatcache(true, $this->file);
+
+        self::assertSame(33, fileowner($this->file));
+        self::assertSame(33, filegroup($this->file));
+    }
+
+    /**
      * Replacing the file keeps the permissions it had, rather than giving it the umask's.
      *
      * `config/config.xml` is 0644 with its *directory* held at 0750, and that arrangement is
