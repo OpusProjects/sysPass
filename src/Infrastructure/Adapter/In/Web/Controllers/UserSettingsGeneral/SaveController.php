@@ -76,6 +76,8 @@ final class SaveController extends SimpleControllerBase
             $this->userService->updatePreferencesById($userData->id ?? 0, $userPreferencesData);
 
             $this->session->setUserData($userData->mutate(['preferences' => $userPreferencesData]));
+            // The remembered search has the number of results and the order of the old ones
+            $this->session->setSearchFilters(null);
             // The session keeps the language it began with. Without one, it is found out again.
             $this->session->setLocale($userPreferencesData->getLang() ?? '');
 

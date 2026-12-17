@@ -55,9 +55,9 @@ interface SessionContext extends Context
     public function getSearchFilters(): ?AccountSearchFilterDto;
 
     /**
-     * @param AccountSearchFilterDto $searchFilters
+     * @param AccountSearchFilterDto|null $searchFilters Null to forget them
      */
-    public function setSearchFilters(AccountSearchFilterDto $searchFilters): void;
+    public function setSearchFilters(?AccountSearchFilterDto $searchFilters): void;
 
     public function resetAccountAcl(): void;
 
