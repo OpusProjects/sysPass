@@ -36,7 +36,17 @@ final class UploadController extends AccountFileBase
             );
         }
 
-        $content     = base64_decode($rawContent);
+        $content = base64_decode($rawContent, true);
+
+        // Whatever else was skipped, and the rest was stored as if it were the file.
+        if ($content === false) {
+            throw ServiceException::error(
+                __u('Wrong parameters'),
+                'content: base64',
+                Code::BAD_REQUEST->value
+            );
+        }
+
         $allowedSize = $this->configData->getFilesAllowedSize();
 
         if (strlen($content) > $allowedSize * 1024) {

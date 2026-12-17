@@ -340,4 +340,22 @@ class AttachmentLifecycleTest extends ApiTestCase
             'Bearer ' . $this->issueToken(AclActionsInterface::ACCOUNT_FILE_DELETE)
         );
     }
+
+    /**
+     * The address names the account of the file. With another one, a file that is not in it was
+     * shown and deleted.
+     *
+     * @throws Exception
+     */
+    #[Test]
+    public function anAttachmentIsNotFoundInAnotherAccount()
+    {
+        $accountId = $this->givenAnAccount();
+        $otherId = $this->givenAnAccount();
+        $fileId = $this->givenAnAttachmentOn($accountId, 'notes.txt');
+
+        self::assertSame(404, $this->viewAttachment($otherId, $fileId)->status);
+        self::assertSame(404, $this->deleteAttachment($otherId, $fileId)->status);
+        self::assertSame(200, $this->viewAttachment($accountId, $fileId)->status);
+    }
 }

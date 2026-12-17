@@ -55,6 +55,7 @@ final class AccountFileHelp implements HelpInterface
     {
         return
             [
+                self::getItem('id', __('Account Id'), true),
                 self::getItem('fileId', __('File Id'), true)
             ];
     }
@@ -81,6 +82,7 @@ final class AccountFileHelp implements HelpInterface
     {
         return
             [
+                self::getItem('id', __('Account Id'), true),
                 self::getItem('fileId', __('File Id'), true)
             ];
     }
