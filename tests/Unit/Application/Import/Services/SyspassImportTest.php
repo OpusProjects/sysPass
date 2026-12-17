@@ -1283,4 +1283,61 @@ class SyspassImportTest extends UnitaryTestCase
 
         (new SyspassImport($this->application, $importHelper, $this->crypt, $document))->doImport($importParamsDto);
     }
+
+    /**
+     * An account without the password element is imported with an empty one, like the entries of the
+     * other formats, instead of ending the import with an internal error.
+     *
+     * @throws Exception
+     */
+    public function testDoImportTakesAMissingPasswordAsEmpty(): void
+    {
+        $importHelper = new ImportHelper(
+            $this->accountService,
+            $this->categoryService,
+            $this->clientService,
+            $this->tagService,
+            $this->configService,
+            $this->accountPresetService
+        );
+
+        $document = new DOMDocument();
+        $document->loadXML(
+            '<?xml version="1.0" encoding="UTF-8"?>
+            <Root>
+                <Meta><Version>300.18071701</Version></Meta>
+                <Categories>
+                    <Category id="1"><name>Cat1</name></Category>
+                </Categories>
+                <Clients>
+                    <Client id="1"><name>Client1</name></Client>
+                </Clients>
+                <Accounts>
+                    <Account id="1">
+                        <name>No password</name>
+                        <clientId>1</clientId>
+                        <categoryId>1</categoryId>
+                        <login>user</login>
+                    </Account>
+                </Accounts>
+            </Root>',
+            LIBXML_NOBLANKS
+        );
+
+        $importParamsDto = $this->createStub(ImportParamsDto::class);
+        $importParamsDto->method('getDefaultUser')->willReturn(100);
+        $importParamsDto->method('getDefaultGroup')->willReturn(200);
+
+        $this->categoryService->method('getByName')->willThrowException(NoSuchItemException::error('test'));
+        $this->categoryService->method('create')->willReturn(1);
+        $this->clientService->method('getByName')->willThrowException(NoSuchItemException::error('test'));
+        $this->clientService->method('create')->willReturn(1);
+
+        $this->accountService
+            ->expects(self::once())
+            ->method('create')
+            ->with(self::callback(static fn(AccountCreateDto $dto) => $dto->pass === ''));
+
+        (new SyspassImport($this->application, $importHelper, $this->crypt, $document))->doImport($importParamsDto);
+    }
 }

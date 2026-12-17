@@ -131,6 +131,11 @@ abstract class ImportBase extends Service implements ImportService
             ]);
         }
 
+        // Nor do they always have a password, and one that is missing is an empty one.
+        if ($dto->pass === null) {
+            $dto = $dto->mutate(['pass' => '']);
+        }
+
         // An encrypted account (non-empty key) MUST be decrypted before it is
         // stored: accountService->create() encrypts whatever pass it is given, so
         // handing it the still-encrypted blob would re-encrypt ciphertext as if it
