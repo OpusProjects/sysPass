@@ -137,8 +137,14 @@ class ConfigFile implements ConfigFileService
     {
         $configData = new ConfigData();
 
-        // The names sysPass 3 gave them, for the last backup and export made before an upgrade.
-        foreach (['backup_hash' => 'backupHash', 'export_hash' => 'exportHash'] as $oldName => $name) {
+        // The names sysPass 3 gave to the settings that are called otherwise here.
+        $oldNames = [
+            'backup_hash' => 'backupHash',
+            'checknotices' => 'checkNotices',
+            'export_hash' => 'exportHash',
+        ];
+
+        foreach ($oldNames as $oldName => $name) {
             if (isset($items[$oldName]) && !isset($items[$name])) {
                 $items[$name] = $items[$oldName];
             }
