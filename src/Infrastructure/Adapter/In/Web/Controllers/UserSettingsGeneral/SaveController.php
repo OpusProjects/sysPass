@@ -76,6 +76,8 @@ final class SaveController extends SimpleControllerBase
             $this->userService->updatePreferencesById($userData->id ?? 0, $userPreferencesData);
 
             $this->session->setUserData($userData->mutate(['preferences' => $userPreferencesData]));
+            // The session keeps the language it began with. Without one, it is found out again.
+            $this->session->setLocale($userPreferencesData->getLang() ?? '');
 
             return ActionResponse::ok(__u('Preferences updated'));
         } catch (Exception $e) {
