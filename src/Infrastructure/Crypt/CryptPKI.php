@@ -171,7 +171,10 @@ final class CryptPKI implements CryptPKIHandler
             }
 
             // The browser encrypts with PKCS#1 v1.5 padding (JSEncrypt).
-            return $privateKey->withPadding(RSA::ENCRYPTION_PKCS1)->decrypt($data) ?: null;
+            $clear = $privateKey->withPadding(RSA::ENCRYPTION_PKCS1)->decrypt($data);
+
+            // Not a falsy one: "0" is a value, and it was taken for a failure.
+            return $clear === '' ? null : $clear;
         } catch (Throwable) {
             return null;
         }
