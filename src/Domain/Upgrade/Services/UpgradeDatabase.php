@@ -56,6 +56,7 @@ use function SP\processException;
 #[UpgradeVersion('400.26112101')]
 #[UpgradeVersion('400.26121701')]
 #[UpgradeVersion('400.26121702')]
+#[UpgradeVersion('400.26121703')]
 final class UpgradeDatabase extends Service implements UpgradeHandlerService
 {
     public function __construct(

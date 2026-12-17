@@ -26,6 +26,8 @@ declare(strict_types=1);
 
 namespace SP\Application\Account\Services;
 
+use SP\Domain\Account\Models\PublicLink as PublicLinkModel;
+use SP\Domain\Account\Ports\PublicLinkRepository;
 use SP\Application\Application;
 use SP\Domain\Account\Adapters\AccountPassItemWithIdAndName as AccountPassItemWithIdAndNameModel;
 use SP\Domain\Account\Dtos\AccountCreateDto;
@@ -74,6 +76,7 @@ final class Account extends Service implements AccountService
 {
     /**
      * @param ItemPresetService<ItemPresetModel> $itemPresetService
+     * @param PublicLinkRepository<PublicLinkModel> $publicLinkRepository
      */
     public function __construct(
         Application                                   $application,
@@ -86,7 +89,8 @@ final class Account extends Service implements AccountService
         private readonly AccountItemsService          $accountItemsService,
         private readonly AccountPresetService         $accountPresetService,
         private readonly ConfigService                $configService,
-        private readonly AccountCryptService          $accountCryptService
+        private readonly AccountCryptService          $accountCryptService,
+        private readonly PublicLinkRepository         $publicLinkRepository
     ) {
         parent::__construct($application);
     }
@@ -783,6 +787,10 @@ final class Account extends Service implements AccountService
                 if ($this->accountRepository->delete($id)->getAffectedNumRows() === 0) {
                     throw new NoSuchItemException(__u('Account not found'));
                 }
+
+                // Nothing lists a link without its account, and the user who made it could not be
+                // deleted because of it.
+                $this->publicLinkRepository->deleteByAccountIds([$id]);
             },
             $this
         );
@@ -819,6 +827,8 @@ final class Account extends Service implements AccountService
             if ($affectedNumRows !== count($ids)) {
                 throw ServiceException::error(__u('Error while deleting the accounts'));
             }
+
+            $this->publicLinkRepository->deleteByAccountIds($ids);
         }, $this);
     }
 
