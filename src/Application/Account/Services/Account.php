@@ -459,7 +459,11 @@ final class Account extends Service implements AccountService
                     $accountCreateDto->userId,
                     $accountCreateDto->userGroupId
                 );
-                $accountCreateDto = $this->setPresetPrivate($accountCreateDto);
+                $accountCreateDto = $this->setPresetPrivate(
+                    $accountCreateDto,
+                    $accountCreateDto->userId,
+                    $accountCreateDto->userGroupId
+                );
 
                 $accountId = $this->accountRepository->create(AccountModel::create($accountCreateDto))->getLastId();
 
@@ -496,7 +500,8 @@ final class Account extends Service implements AccountService
      */
     private function setPresetPrivate(
         AccountCreateDto|AccountUpdateDto $accountDto,
-        ?int $accountId = null
+        ?int $ownerId,
+        ?int $groupId
     ): AccountCreateDto|AccountUpdateDto {
         $userDto = $this->context->getUserData();
         $itemPreset = $this->itemPresetService->getForCurrentUser(ItemPresetInterface::ITEM_TYPE_ACCOUNT_PRIVATE);
@@ -505,15 +510,9 @@ final class Account extends Service implements AccountService
             $accountPrivate = $itemPreset->hydrate(AccountPrivate::class);
 
             if ($accountPrivate !== null) {
-                if ($accountDto instanceof AccountUpdateDto && null !== $accountId) {
-                    $account = $this->getById($accountId);
-                    $accountDto =
-                        $accountDto->withUserId($account->getUserId())->withUserGroupId($account->getUserGroupId());
-                }
-
-                $privateUser = $userDto->id === $accountDto->userId
+                $privateUser = $userDto->id === $ownerId
                                && $accountPrivate->isPrivateUser();
-                $privateGroup = $userDto->userGroupId === $accountDto->userGroupId
+                $privateGroup = $userDto->userGroupId === $groupId
                                 && $accountPrivate->isPrivateGroup();
 
                 return $accountDto->withPrivate($privateUser)->withPrivateGroup($privateGroup);
@@ -567,12 +566,11 @@ final class Account extends Service implements AccountService
 
                 // Decided for whoever will own the account once this is saved: an owner or group
                 // the caller may not change is not changed, whatever the request said.
-                $accountUpdateDto = $this->constrainAccountPrivacy(
-                    $accountUpdateDto,
-                    $changeOwner ? $accountUpdateDto->userId : $account->getUserId(),
-                    $changeUserGroup ? $accountUpdateDto->userGroupId : $account->getUserGroupId()
-                );
-                $accountUpdateDto = $this->setPresetPrivate($accountUpdateDto, $id);
+                $ownerId = $changeOwner ? $accountUpdateDto->userId : $account->getUserId();
+                $groupId = $changeUserGroup ? $accountUpdateDto->userGroupId : $account->getUserGroupId();
+
+                $accountUpdateDto = $this->constrainAccountPrivacy($accountUpdateDto, $ownerId, $groupId);
+                $accountUpdateDto = $this->setPresetPrivate($accountUpdateDto, $ownerId, $groupId);
 
                 if ($accountUpdateDto->userEditId === null) {
                     $accountUpdateDto = $accountUpdateDto->mutate(['userEditId' => $userData->id]);

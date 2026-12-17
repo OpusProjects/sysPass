@@ -364,7 +364,7 @@ class AccountTest extends UnitaryTestCase
                                  ->mutate(
                                      [
                                          'id' => $accountUpdateDto->userId,
-                                         'userGroupId' => $accountUpdateDto->userGroupId,
+                                         'userGroupId' => $accountUpdateDto->userGroupId + 1,
                                          'isAdminApp' => true,
                                          'isAdminAcc' => false
                                      ]
@@ -378,19 +378,11 @@ class AccountTest extends UnitaryTestCase
         $this->itemPresetService->expects(self::once())->method('getForCurrentUser')
                                 ->with(ItemPresetInterface::ITEM_TYPE_ACCOUNT_PRIVATE)
                                 ->willReturn($itemPreset);
-        $account = new AccountModel(
-            [
-                'userId' => $accountUpdateDto->userId,
-                'userGroupId' => self::$faker->randomNumber(),
-            ]
-        );
-
-        $this->accountRepository->expects(self::exactly(3))->method('getById')
+        $this->accountRepository->expects(self::exactly(2))->method('getById')
                                 ->with($id)
                                 ->willReturnOnConsecutiveCalls(
                                     new QueryResult([$accountDataGenerator->buildAccount()]),
                                     new QueryResult([$accountDataGenerator->buildAccount()]),
-                                    new QueryResult([$account]),
                                 );
         $this->accountRepository->expects(self::once())->method('update')
                                 ->with(
@@ -408,7 +400,6 @@ class AccountTest extends UnitaryTestCase
                                       $id,
                                       $accountUpdateDto->withPrivate(true)
                                                        ->withPrivateGroup(false)
-                                                       ->withUserGroupId($account->getUserGroupId())
                                   );
 
         $this->accountPresetService->expects(self::once())->method('addPresetPermissions')->with($id);
@@ -442,7 +433,7 @@ class AccountTest extends UnitaryTestCase
                                  ->buildUserData()
                                  ->mutate(
                                      [
-                                         'id' => $accountUpdateDto->userId,
+                                         'id' => $accountUpdateDto->userId + 1,
                                          'userGroupId' => $accountUpdateDto->userGroupId,
                                          'isAdminApp' => true,
                                          'isAdminAcc' => false
@@ -457,19 +448,11 @@ class AccountTest extends UnitaryTestCase
         $this->itemPresetService->expects(self::once())->method('getForCurrentUser')
                                 ->with(ItemPresetInterface::ITEM_TYPE_ACCOUNT_PRIVATE)
                                 ->willReturn($itemPreset);
-        $account = new AccountModel(
-            [
-                'userId' => self::$faker->randomNumber(),
-                'userGroupId' => $accountUpdateDto->userGroupId,
-            ]
-        );
-
-        $this->accountRepository->expects(self::exactly(3))->method('getById')
+        $this->accountRepository->expects(self::exactly(2))->method('getById')
                                 ->with($id)
                                 ->willReturnOnConsecutiveCalls(
                                     new QueryResult([$accountDataGenerator->buildAccount()]),
                                     new QueryResult([$accountDataGenerator->buildAccount()]),
-                                    new QueryResult([$account]),
                                 );
         $this->accountRepository->expects(self::once())->method('update')
                                 ->with(
@@ -487,7 +470,6 @@ class AccountTest extends UnitaryTestCase
                                       $id,
                                       $accountUpdateDto->withPrivate(false)
                                                        ->withPrivateGroup(true)
-                                                       ->withUserId($account->getUserId())
                                   );
 
         $this->accountPresetService->expects(self::once())->method('addPresetPermissions')->with($id);
