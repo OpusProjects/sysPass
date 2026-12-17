@@ -128,7 +128,8 @@ class RefusalsTest extends WebControllerTestCase
             $application,
             $this->simpleControllerHelper($acl, 'configEncryption', 'save'),
             $masterPassService,
-            $configService
+            $configService,
+            $this->createStub(SessionKeyService::class)
         );
     }
 
