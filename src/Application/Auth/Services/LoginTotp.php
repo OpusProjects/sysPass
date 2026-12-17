@@ -153,7 +153,10 @@ final class LoginTotp extends LoginBase implements LoginTotpService
      */
     private function isRequired(UserDto $user): bool
     {
-        return $user->isTotpRequired === true || $this->config->getConfigData()->isTotpRequired();
+        $configData = $this->config->getConfigData();
+
+        // A demo refuses every enrolment, so asking for one would leave nobody able to sign in.
+        return !$configData->isDemoEnabled() && ($user->isTotpRequired === true || $configData->isTotpRequired());
     }
 
     /**

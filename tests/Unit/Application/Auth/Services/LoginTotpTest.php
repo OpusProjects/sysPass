@@ -335,4 +335,19 @@ class LoginTotpTest extends UnitaryTestCase
             $this->userTotpService
         );
     }
+
+    /**
+     * A demo refuses every enrolment, so requiring one there would leave nobody able to sign in.
+     */
+    #[DataProvider('requiredProvider')]
+    public function testADemoDoesNotAskToEnrol(bool $byUser, bool $byInstallation): void
+    {
+        $this->config->getConfigData()->setDemoEnabled(true);
+        $this->config->getConfigData()->setTotpRequired($byInstallation);
+
+        $this->userTotpService->method('isEnabled')->willReturn(false);
+        $this->userTotpService->expects($this->never())->method('startEnrolment');
+
+        self::assertNull($this->loginTotp->check($this->user($byUser)));
+    }
 }
