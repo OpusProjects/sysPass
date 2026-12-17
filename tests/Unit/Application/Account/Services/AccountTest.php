@@ -1392,7 +1392,7 @@ class AccountTest extends UnitaryTestCase
                             ->with('masterPwd')->willReturn($password);
 
         $accountDataGenerator = AccountDataGenerator::factory();
-        $account = $accountDataGenerator->buildAccount();
+        $account = $accountDataGenerator->buildAccount()->mutate(['isPrivate' => 0, 'isPrivateGroup' => 0]);
 
         $accountHistoryDto = $accountDataGenerator->buildAccountHistoryDto();
 
@@ -1444,7 +1444,7 @@ class AccountTest extends UnitaryTestCase
         $accountDataGenerator = AccountDataGenerator::factory();
 
         $this->accountRepository->method('getById')
-             ->willReturn(new QueryResult([$accountDataGenerator->buildAccount()]));
+             ->willReturn(new QueryResult([$accountDataGenerator->buildAccount()->mutate(['isPrivate' => 0, 'isPrivateGroup' => 0])]));
 
         $accountHistoryDto = $accountDataGenerator->buildAccountHistoryDto()
                                                   ->mutate(['isPrivate' => 1, 'isPrivateGroup' => 1]);
@@ -1477,7 +1477,7 @@ class AccountTest extends UnitaryTestCase
                             ->with('masterPwd')->willReturn($password);
 
         $accountDataGenerator = AccountDataGenerator::factory();
-        $account = $accountDataGenerator->buildAccount();
+        $account = $accountDataGenerator->buildAccount()->mutate(['isPrivate' => 0, 'isPrivateGroup' => 0]);
 
         $accountHistoryDto = $accountDataGenerator->buildAccountHistoryDto();
 
@@ -2225,5 +2225,27 @@ class AccountTest extends UnitaryTestCase
             $id,
             $accountDataGenerator->buildAccountUpdateDto()->mutate(['passDateChange' => null])
         );
+    }
+
+    /**
+     * Restoring an old version writes to the account, so it is refused like an edit when the
+     * account is private to somebody else.
+     */
+    public function testRestoreModifiedRefusesAnAccountPrivateToSomebodyElse(): void
+    {
+        $accountDataGenerator = AccountDataGenerator::factory();
+
+        $this->accountRepository->method('getById')->willReturn(
+            new QueryResult([
+                $accountDataGenerator->buildAccount()->mutate(
+                    ['isPrivate' => 1, 'userId' => $this->context->getUserData()->id + 1]
+                ),
+            ])
+        );
+        $this->accountRepository->expects(self::never())->method('restoreModified');
+
+        $this->expectException(NoSuchItemException::class);
+
+        $this->account->restoreModified($accountDataGenerator->buildAccountHistoryDto());
     }
 }

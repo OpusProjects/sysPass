@@ -135,7 +135,7 @@ class AccountHistoryManagerTest extends IntegrationTestCase
                 return new QueryResult([$accountHistory]);
             } elseif ($queryData->getMapClassName() === Account::class) {
                 $account = AccountDataGenerator::factory()
-                                               ->buildAccount();
+                                               ->buildAccount()->mutate(['isPrivate' => 0, 'isPrivateGroup' => 0]);
 
                 return new QueryResult([$account]);
             } elseif ($queryData->getMapClassName() === Config::class) {
