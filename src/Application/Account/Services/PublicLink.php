@@ -208,12 +208,23 @@ final class PublicLink extends Service implements PublicLinkService
     private function getSecuredLinkData(int $itemId, PublicLinkKey $key): string
     {
         $account = $this->accountService->getDataForLink($itemId);
+        $parentId = (int)$account['parentId'];
+        $pass = $account['pass'];
+        $passKey = $account['key'];
+
+        // A linked account has the password of the one it is linked to, and its own is an old one. It
+        // is read as any other, so the link cannot be made by somebody who may not see the parent.
+        if ($parentId > 0) {
+            $parent = $this->accountService->getPasswordForId($parentId);
+            $pass = $parent->getPass();
+            $passKey = $parent->getKey();
+        }
 
         $properties = [
             'pass' => Surrogates::join(
                 $this->crypt->decrypt(
-                    $account['pass'],
-                    $account['key'],
+                    $pass,
+                    $passKey,
                     $this->getMasterKeyFromContext()
                 )
             ),

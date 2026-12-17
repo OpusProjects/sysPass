@@ -26,6 +26,7 @@ declare(strict_types=1);
 
 namespace SP\Tests\Unit\Application\Account\Services;
 
+use SP\Domain\Account\Adapters\AccountPassItemWithIdAndName;
 use PHPUnit\Framework\Attributes\TestWith;
 use Defuse\Crypto\Exception\CryptoException;
 use Defuse\Crypto\Exception\EnvironmentIsBrokenException;
@@ -864,5 +865,21 @@ class PublicLinkTest extends UnitaryTestCase
         $this->expectExceptionMessage('Public links disabled');
 
         $this->publicLink->$method($method === 'create' ? new PublicLinkModel(['itemId' => 1]) : 1);
+    }
+
+    /**
+     * The link of a linked account gave the password that the account had before, and not the one
+     * that it shows.
+     */
+    public function testTheLinkOfALinkedAccountHasThePasswordOfTheOther(): void
+    {
+        $this->accountService->method('getDataForLink')
+                             ->willReturn(new Simple(['pass' => 'own', 'key' => 'own_key', 'parentId' => 5]));
+        $this->accountService->expects(self::once())->method('getPasswordForId')->with(5)
+                             ->willReturn(new AccountPassItemWithIdAndName(['pass' => 'parent', 'key' => 'parent_key']));
+        $this->crypt->expects(self::once())->method('decrypt')->with('parent', 'parent_key')->willReturn('clear');
+        $this->publicLinkRepository->method('create')->willReturn(new QueryResult(null, 0, 3));
+
+        self::assertSame(3, $this->publicLink->create(PublicLinkDataGenerator::factory()->buildPublicLink()));
     }
 }
