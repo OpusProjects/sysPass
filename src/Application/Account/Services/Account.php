@@ -563,6 +563,12 @@ final class Account extends Service implements AccountService
                     $changeUserGroup = false;
                 }
 
+                // The edit form has no field for the expiry, and the API's is optional. The row is
+                // written whole, so one that was not sent has to be read back or it is erased.
+                if ($accountUpdateDto->passDateChange === null && $account->getPassDateChange() !== null) {
+                    $accountUpdateDto = $accountUpdateDto->withPassDateChange($account->getPassDateChange());
+                }
+
                 $this->addHistory($id);
 
                 // Decided for whoever will own the account once this is saved: an owner or group
