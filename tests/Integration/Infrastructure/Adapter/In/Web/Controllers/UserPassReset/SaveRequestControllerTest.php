@@ -26,6 +26,7 @@ declare(strict_types=1);
 
 namespace SP\Tests\Integration\Infrastructure\Adapter\In\Web\Controllers\UserPassReset;
 
+use SP\Domain\User\Models\UserList;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\MockObject\Exception;
 use Psr\Container\ContainerExceptionInterface;
@@ -65,7 +66,7 @@ class SaveRequestControllerTest extends IntegrationTestCase
             ]
         );
 
-        $this->addDatabaseMapperResolver(UserModel::class, new QueryResult([$userData]));
+        $this->addDatabaseMapperResolver(UserList::class, new QueryResult([$userData]));
 
         $container = $this->buildContainer(
             IntegrationTestCase::buildRequest(
@@ -107,7 +108,7 @@ class SaveRequestControllerTest extends IntegrationTestCase
             ['login' => $login, 'email' => $email, 'isDisabled' => false, 'isLdap' => false]
         );
 
-        $this->addDatabaseMapperResolver(UserModel::class, new QueryResult([$userData]));
+        $this->addDatabaseMapperResolver(UserList::class, new QueryResult([$userData]));
 
         $sent = null;
         $mailService = $this->createStub(MailService::class);

@@ -26,6 +26,7 @@ declare(strict_types=1);
 
 namespace SP\Tests\Unit\Infrastructure\Adapter\Out\User\Repositories;
 
+use SP\Domain\User\Models\UserList;
 use SP\Infrastructure\Database\MysqlQueryFactory;
 use Aura\SqlQuery\Common\DeleteInterface;
 use Aura\SqlQuery\Common\InsertInterface;
@@ -433,7 +434,9 @@ class UserTest extends UnitaryTestCase
                     return count($params) === 2
                            && $params['login'] === 'a_login'
                            && $params['ssoLogin'] === 'a_login'
-                           && $queryData->getMapClassName() === UserModel::class;
+                           // The bar on top of every page shows the name of the group
+                           && str_contains($queryData->getQuery()->getStatement(), 'userGroupName')
+                           && $queryData->getMapClassName() === UserList::class;
                 })
             );
 

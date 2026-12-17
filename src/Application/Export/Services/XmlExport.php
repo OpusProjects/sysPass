@@ -244,10 +244,10 @@ final class XmlExport extends Service implements XmlExportService
     }
 
     /**
-     * The session's UserDto carries no userGroupName: it is built from UserRepository::getByLogin(),
-     * which selects only the User table's own columns. Writing it produced an empty <Group>, and the
-     * export then failed its own schema — syspass.xsd types that element as NonEmptyString — so every
-     * export ended in "Invalid XML schema".
+     * The session's UserDto carries no userGroupName when it was not made by signing in, or after the
+     * group of the user changes. Writing it then would produce an empty <Group>, and the export
+     * would fail its own schema — syspass.xsd types that element as NonEmptyString — so it
+     * would end in "Invalid XML schema".
      *
      * Resolve the name from the id instead. It always yields something: User.userGroupId is NOT NULL,
      * UserGroup.name is NOT NULL, and getByLogin() inner-joins UserGroup, so a logged-in user's group

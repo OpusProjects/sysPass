@@ -120,7 +120,7 @@ final class User extends Service implements UserService
             throw NoSuchItemException::error(__u('User not found'));
         }
 
-        return $result->getData(UserModel::class);
+        return $result->getData();
     }
 
     /**
