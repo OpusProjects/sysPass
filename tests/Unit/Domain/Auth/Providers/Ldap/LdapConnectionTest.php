@@ -113,28 +113,19 @@ class LdapConnectionTest extends UnitaryTestCase
      */
     private function expectConnectError(): void
     {
+        // The connection knows nothing about it any more, so only the exception can tell the code
+        $errorCode = 49;
+
         $this->ldap
             ->expects(self::once())
             ->method('bind')
             ->with($this->ldapParams->getBindDn(), $this->ldapParams->getBindPass())
-            ->willThrowException(new \Laminas\Ldap\Exception\LdapException());
+            ->willThrowException(new \Laminas\Ldap\Exception\LdapException(null, 'error', $errorCode));
 
         $this->eventDispatcher
             ->expects(self::exactly(2))
             ->method('notify')
             ->with(self::callback(fn(Event $e) => in_array($e->getName(), ['exception', 'ldap.bind'])));
-
-        $this->ldap
-            ->expects(self::exactly(2))
-            ->method('getLastError')
-            ->willReturn('error');
-
-        $errorCode = self::$faker->randomNumber();
-
-        $this->ldap
-            ->expects(self::once())
-            ->method('getLastErrorCode')
-            ->willReturn($errorCode);
 
         $this->expectException(LdapException::class);
         $this->expectExceptionMessage('LDAP connection error');

@@ -83,15 +83,14 @@ final class LdapConnection implements LdapConnectionHandler
                 'ldap.bind',
                 $this,
                 EventMessage::build(__u('LDAP connection error'))
-                                ->addDetail('LDAP ERROR', $this->ldap->getLastError())
+                                ->addDetail('LDAP ERROR', $e->getMessage())
                                 ->addDetail('LDAP DN', $username)
             ));
 
-            throw LdapException::error(
-                __u('LDAP connection error'),
-                $this->ldap->getLastError(),
-                $this->ldap->getLastErrorCode()
-            );
+            // Taken from the exception: the connection is dropped before it is thrown, and asked
+            // afterwards it answers "no error". A wrong password then looked like a failure of the
+            // directory, which is told to the user and never counted as an attempt.
+            throw LdapException::error(__u('LDAP connection error'), $e->getMessage(), $e->getCode(), $e);
         }
     }
 

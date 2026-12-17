@@ -25,9 +25,10 @@ Authentication is a **two-bind** sequence, and understanding it explains most fa
 1. Bind as the configured **bind user** — a service account, not the person signing in.
 2. Search for the user's entry with the user filter, and read their attributes and group
    memberships.
-3. Reject early if the account is **expired**, or if it is **not in the required group**.
+3. Reject early if the account is **expired**.
 4. Bind a second time, this time as the **user's own DN** with the password they typed. Success here
    is the actual authentication.
+5. Reject if the user is **not in the required group**, which is told only to who knows the password.
 
 The password is never compared by sysPass; the directory decides, by accepting or refusing the
 second bind. That also means a user whose entry cannot be found fails at step 2, which reports
