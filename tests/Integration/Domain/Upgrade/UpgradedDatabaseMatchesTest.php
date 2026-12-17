@@ -201,4 +201,25 @@ final class UpgradedDatabaseMatchesTest extends TestCase
                 WHERE CONSTRAINT_SCHEMA = DATABASE() AND TABLE_NAME = 'CustomFieldData'"
         )->fetch(PDO::FETCH_ASSOC);
     }
+
+    /**
+     * The presets get the same hash that saving them gives.
+     */
+    #[Test]
+    public function theHashesOfThePresetsAreWrittenAgain(): void
+    {
+        $this->pdo->exec('SET FOREIGN_KEY_CHECKS = 0');
+        $this->pdo->exec(
+            "INSERT INTO `ItemPreset` (`type`, `userProfileId`, `fixed`, `priority`, `data`, `hash`)
+                VALUES ('a', 1, 0, 10, '', SHA1('a00110'))"
+        );
+        $this->pdo->exec('SET FOREIGN_KEY_CHECKS = 1');
+
+        $this->execute('40026121704', '$$');
+
+        self::assertSame(
+            sha1('a|0|0|1|10'),
+            $this->pdo->query('SELECT `hash` FROM `ItemPreset`')->fetchColumn()
+        );
+    }
 }
