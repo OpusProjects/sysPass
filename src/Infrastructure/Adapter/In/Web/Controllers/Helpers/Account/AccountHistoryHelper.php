@@ -175,16 +175,16 @@ final class AccountHistoryHelper extends AccountHelperBase
      */
     public static function mapHistoryForDateSelect(array $history): array
     {
-        $values = array_map(static function ($item) {
+        $values = array_map(static function (Simple $item) {
             // Check whether the history entry is the first one (it has no editor or edit date)
-            if (empty($item->dateEdit) || $item->dateEdit === '0000-00-00 00:00:00') {
-                return sprintf('%s - %s', $item->dateAdd, $item->userAdd);
+            if (empty($item['dateEdit']) || $item['dateEdit'] === '0000-00-00 00:00:00') {
+                return sprintf('%s - %s', $item['dateAdd'], $item['userAdd']);
             }
 
-            return sprintf('%s - %s', $item->dateEdit, $item->userEdit);
+            return sprintf('%s - %s', $item['dateEdit'], $item['userEdit']);
         }, $history);
 
-        $keys = array_map(static fn($item) => $item->id, $history);
+        $keys = array_map(static fn(Simple $item) => $item['id'], $history);
 
         return array_combine($keys, $values);
     }

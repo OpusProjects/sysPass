@@ -73,8 +73,9 @@ final class AccountPreset extends Service implements AccountPresetService
     }
 
     /**
-     * @param AccountDto $accountDto
-     * @return AccountDto
+     * @template T of AccountDto
+     * @param T $accountDto
+     * @return T
      * @throws ConstraintException
      * @throws QueryException
      * @throws SPException

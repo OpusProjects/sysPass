@@ -88,7 +88,7 @@ abstract class NotificationViewBase extends ControllerBase
             $this->view->assign(
                 'users',
                 SelectItemAdapter::factory($this->userService->getAll())
-                    ->getItemsFromModelSelected([$notification->userId])
+                    ->getItemsFromModelSelected([$notification->getUserId()])
             );
         }
 

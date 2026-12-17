@@ -24,6 +24,7 @@
 
 namespace SP\Infrastructure\Adapter\In\Web\Controllers\User;
 
+use SP\Domain\Common\Models\Simple;
 use SP\Application\User\Ports\UserTotpService;
 use SP\Application\Application;
 use SP\Domain\Common\Services\ServiceException;
@@ -135,20 +136,18 @@ abstract class UserViewBase extends ControllerBase
             $this->view->assign(
                 'usage',
                 array_map(
-                    static function ($value) {
-                        // One assignment rather than one per kind: a kind the map does not know
-                        // still gets an icon, so a row is never rendered without one.
-                        $value->icon = match ($value->ref) {
+                    // One expression rather than one per kind: a kind the map does not know
+                    // still gets an icon, so a row is never rendered without one.
+                    static fn(Simple $value) => $value->mutate([
+                        'icon' => match ($value['ref']) {
                             'Account' => 'description',
                             'AccountHistory' => 'history',
                             'Notification' => 'notifications',
                             'PublicLink' => 'link',
                             'UserGroup' => 'group',
                             default => 'info_outline',
-                        };
-
-                        return $value;
-                    },
+                        },
+                    ]),
                     $this->userService->getUsageForUser($userId)
                 )
             );
