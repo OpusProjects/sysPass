@@ -199,4 +199,17 @@ class AccountToTagTest extends UnitaryTestCase
             $queryFactory,
         );
     }
+
+    /**
+     * An API request that repeated a tag was refused with a database error.
+     *
+     * @throws ConstraintException
+     * @throws QueryException
+     */
+    public function testAddWritesARepeatedTagOnce(): void
+    {
+        $this->database->expects(self::exactly(2))->method('runQuery');
+
+        $this->accountToTag->add(1, [3, 5, 3]);
+    }
 }

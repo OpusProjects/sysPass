@@ -177,7 +177,8 @@ final class AccountSearchFilterDto
      */
     public function setTagsId(?array $tagsId): AccountSearchFilterDto
     {
-        $this->tagsId = $tagsId;
+        // Without the repeated ones: a search for all of them counts how many an account has.
+        $this->tagsId = $tagsId === null ? null : array_values(array_unique($tagsId));
 
         return $this;
     }

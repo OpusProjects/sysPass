@@ -142,7 +142,8 @@ final class AccountToTag extends BaseRepository implements AccountToTagRepositor
      */
     public function add(int $accountId, array $tags): void
     {
-        foreach ($tags as $tag) {
+        // Repeated, as an API request may send them, the second one would be a duplicated row.
+        foreach (array_unique($tags) as $tag) {
             $query = $this->queryFactory
                 ->newInsert()
                 ->into('AccountToTag')
