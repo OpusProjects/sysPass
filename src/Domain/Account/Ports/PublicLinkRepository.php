@@ -76,6 +76,16 @@ interface PublicLinkRepository extends Repository
     public function deleteByIdBatch(array $ids): int;
 
     /**
+     * Deletes the links of the given accounts
+     *
+     * @param int[] $accountIds
+     *
+     * @throws ConstraintException
+     * @throws QueryException
+     */
+    public function deleteByAccountIds(array $accountIds): void;
+
+    /**
      * Searches for items by a given filter
      *
      * @param ItemSearchDto $itemSearchData

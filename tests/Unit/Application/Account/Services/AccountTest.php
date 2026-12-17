@@ -26,6 +26,7 @@ declare(strict_types=1);
 
 namespace SP\Tests\Unit\Application\Account\Services;
 
+use SP\Domain\Account\Ports\PublicLinkRepository;
 use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Constraint\Callback;
@@ -83,6 +84,7 @@ class AccountTest extends UnitaryTestCase
     private AccountCryptService|MockObject $accountCryptService;
     private AccountPresetService|MockObject $accountPresetService;
     private AccountItemsService|MockObject $accountItemsService;
+    private PublicLinkRepository|MockObject $publicLinkRepository;
     private Account $account;
 
     /**
@@ -2183,6 +2185,8 @@ class AccountTest extends UnitaryTestCase
         $this->accountItemsService = $this->createMock(AccountItemsService::class);
         $this->accountPresetService = $this->createMock(AccountPresetService::class);
 
+        $this->publicLinkRepository = $this->createMock(PublicLinkRepository::class);
+
         $this->account = new Account(
             $this->application,
             $this->accountRepository,
@@ -2194,7 +2198,8 @@ class AccountTest extends UnitaryTestCase
             $this->accountItemsService,
             $this->accountPresetService,
             $this->configService,
-            $this->accountCryptService
+            $this->accountCryptService,
+            $this->publicLinkRepository
         );
     }
 
@@ -2292,5 +2297,37 @@ class AccountTest extends UnitaryTestCase
             $id,
             $accountDataGenerator->buildAccountUpdateDto()->withPrivate(false)->withPrivateGroup(false)
         );
+    }
+
+    /**
+     * A link stayed when its account was deleted. It was listed nowhere, and the user who had made it
+     * could not be deleted because of it.
+     *
+     * @throws ServiceException
+     * @throws SPException
+     */
+    public function testTheLinksOfTheDeletedAccountsGoWithThem(): void
+    {
+        $this->configService->method('getByParam')->willReturn('a-hash');
+        $this->accountRepository->method('getById')->willReturnCallback(
+            static fn() => new QueryResult([
+                AccountDataGenerator::factory()->buildAccount()->mutate(['isPrivate' => 0, 'isPrivateGroup' => 0])
+            ])
+        );
+        $this->accountRepository->method('delete')->willReturn(new QueryResult(null, 1));
+        $this->accountRepository->method('deleteByIdBatch')->willReturn(new QueryResult(null, 2));
+
+        $deleted = [];
+        $this->publicLinkRepository
+            ->expects(self::exactly(2))
+            ->method('deleteByAccountIds')
+            ->willReturnCallback(static function (array $ids) use (&$deleted): void {
+                $deleted[] = $ids;
+            });
+
+        $this->account->delete(1);
+        $this->account->deleteByIdBatch([2, 3]);
+
+        self::assertSame([[1], [2, 3]], $deleted);
     }
 }

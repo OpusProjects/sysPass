@@ -142,6 +142,28 @@ final class UpgradedDatabaseMatchesTest extends TestCase
     }
 
     /**
+     * The links that deleted accounts left behind go, and the others stay.
+     */
+    #[Test]
+    public function theLinksOfDeletedAccountsAreRemoved(): void
+    {
+        $this->pdo->exec('SET FOREIGN_KEY_CHECKS = 0');
+        $this->pdo->exec(
+            "INSERT INTO `Account` (`id`, `userGroupId`, `userId`, `userEditId`, `clientId`, `categoryId`, `name`, `pass`, `key`, `dateAdd`)
+                VALUES (7, 1, 1, 1, 1, 1, 'a', '', '', NOW())"
+        );
+        $this->pdo->exec(
+            "INSERT INTO `PublicLink` (`itemId`, `hash`, `userId`, `typeId`, `dateAdd`, `dateExpire`)
+                VALUES (7, 'a', 1, 1, 0, 0), (8, 'b', 1, 1, 0, 0)"
+        );
+        $this->pdo->exec('SET FOREIGN_KEY_CHECKS = 1');
+
+        $this->execute('40026121703', '$$');
+
+        self::assertEquals([7], $this->pdo->query('SELECT `itemId` FROM `PublicLink`')->fetchAll(PDO::FETCH_COLUMN));
+    }
+
+    /**
      * Runs a schema file the way the installer and the upgrade do.
      */
     private function execute(string $file, string $delimiter): void

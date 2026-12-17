@@ -135,6 +135,23 @@ final class PublicLink extends BaseRepository implements PublicLinkRepository
     }
 
     /**
+     * @inheritDoc
+     */
+    public function deleteByAccountIds(array $accountIds): void
+    {
+        if (empty($accountIds)) {
+            return;
+        }
+
+        $query = $this->queryFactory
+            ->newDelete()
+            ->from('PublicLink')
+            ->where('itemId IN (:accountIds)', ['accountIds' => $accountIds]);
+
+        $this->db->runQuery(QueryData::build($query));
+    }
+
+    /**
      * Searches for items by a given filter
      *
      * @param ItemSearchDto $itemSearchData
