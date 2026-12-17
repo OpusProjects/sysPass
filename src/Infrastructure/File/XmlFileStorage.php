@@ -101,7 +101,7 @@ final readonly class XmlFileStorage implements XmlFileStorageService
                 $newNode->setAttribute('class', $value::class);
                 $this->serializeItems($value, $newNode, $key);
             } else {
-                $newNode->appendChild($this->document->createTextNode(trim((string)$value)));
+                $newNode->appendChild($this->document->createTextNode((string)$value));
             }
 
             $currentNode->appendChild($newNode);
@@ -196,10 +196,12 @@ final readonly class XmlFileStorage implements XmlFileStorageService
                     $nodes[$node->nodeName] = $this->deserializeItems($node->childNodes);
                 }
             } else {
-                $value = match (true) {
-                    is_numeric($node->nodeValue) && !str_contains($node->nodeValue, '.') => (int)$node->nodeValue,
-                    default => (string)$node->nodeValue
-                };
+                $text = (string)$node->nodeValue;
+
+                // An int only when it reads back as the same text. Every value is stored as text,
+                // so "looks numeric" also caught the database password `0123`, which loaded as 123,
+                // and `1e5`, which loaded as 100000.
+                $value = (string)(int)$text === $text ? (int)$text : $text;
 
                 if ($node->nodeName === 'item') {
                     $nodes[] = $value;

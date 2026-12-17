@@ -27,6 +27,7 @@ namespace SP\Tests\Unit\Infrastructure\File;
 
 use DOMDocument;
 use DOMException;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\MockObject\MockObject;
 use SP\Domain\Common\Services\ServiceException;
@@ -198,5 +199,55 @@ class XmlFileStorageTest extends UnitaryTestCase
 
         $this->fileHandler = $this->createMock(FileHandlerInterface::class);
         $this->xmlFileStorage = new XmlFileStorage($this->fileHandler);
+    }
+
+    /**
+     * The configuration holds passwords, and one that looks like a number is still text.
+     *
+     * @throws DOMException
+     * @throws FileException
+     * @throws ServiceException
+     */
+    #[DataProvider('textThatMustSurviveProvider')]
+    public function testTextIsReadBackAsItWasSaved(string|int $value): void
+    {
+        $file = tempnam(sys_get_temp_dir(), 'sp_xml_');
+
+        try {
+            $this->fileHandler->method('getFile')->willReturn($file);
+            $this->fileHandler
+                ->expects($this->once())
+                ->method('save')
+                ->willReturnCallback(function (string $xml) use ($file) {
+                    file_put_contents($file, $xml);
+
+                    return $this->fileHandler;
+                });
+
+            $this->xmlFileStorage->save(['dbPass' => $value, 'list' => ['a', $value]], 'config');
+
+            self::assertSame(
+                ['dbPass' => $value, 'list' => ['a', $value]],
+                $this->xmlFileStorage->load('config')
+            );
+        } finally {
+            unlink($file);
+        }
+    }
+
+    /**
+     * @return array<string, array{string|int}>
+     */
+    public static function textThatMustSurviveProvider(): array
+    {
+        return [
+            'leading zero' => ['0123456'],
+            'exponent' => ['1e5'],
+            'sign' => ['+34'],
+            'longer than an int' => ['12345678901234567890'],
+            'surrounding spaces' => [' a secret '],
+            'a real number' => [3306],
+            'a negative number' => [-5],
+        ];
     }
 }
