@@ -167,7 +167,8 @@ class LdapCheckTest extends UnitaryTestCase
 
         $out = $this->ldapCheck->getObjects($ldapParams);
 
-        $this->assertEquals(10, $out->count());
+        // The 5 people, the 15 members that the groups list and the 5 groups
+        $this->assertEquals(25, $out->count());
 
         $results = $out->getResults();
 
@@ -205,7 +206,8 @@ class LdapCheckTest extends UnitaryTestCase
 
         $out = $this->ldapCheck->getObjects($this->getLdapParams());
 
-        $this->assertEquals(10, $out->count());
+        // The 5 people, the 15 members that the groups list and the 5 groups
+        $this->assertEquals(25, $out->count());
 
         $results = $out->getResults();
 
@@ -267,5 +269,27 @@ class LdapCheckTest extends UnitaryTestCase
             $this->ldapActionsService,
             $this->application->getEventDispatcher()
         );
+    }
+
+    /**
+     * A group lists its members. It is not one of them.
+     *
+     * @throws LdapException
+     */
+    public function testTheMembersOfAGroupAreShownAndNotTheGroup()
+    {
+        $group = ['dn' => 'cn=Group,dc=org', 'member' => ['cn=Ann,dc=org', 'cn=Bob,dc=org']];
+        $posix = ['dn' => 'cn=Posix,dc=org', 'memberuid' => ['carl']];
+
+        $this->ldapActionsService
+            ->method('getObjects')
+            ->willReturnOnConsecutiveCalls(
+                new LdapResults(new ArrayIterator([['dn' => 'cn=Ann,dc=org']])),
+                new LdapResults(new ArrayIterator([$group, $posix]))
+            );
+
+        $results = $this->ldapCheck->getObjects($this->getLdapParams(), false)->getResults();
+
+        $this->assertSame(['cn=Ann,dc=org', 'cn=Bob,dc=org', 'carl'], $results[0]['items']);
     }
 }

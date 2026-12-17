@@ -26,6 +26,7 @@ declare(strict_types=1);
 
 namespace SP\Application\Auth\Services;
 
+use SP\Domain\Auth\Providers\Ldap\LdapTypeEnum;
 use SP\Domain\Auth\Dtos\LdapCheckResults;
 use SP\Domain\Auth\Ports\LdapActionsService;
 use SP\Application\Auth\Ports\LdapCheckService;
@@ -80,38 +81,41 @@ final readonly class LdapCheck implements LdapCheckService
     private static function getObjectsWithAttributes(
         LdapActionsService $ldapActionsService,
         string             $filter,
-        array              $attributes
+        array              $attributes,
+        ?string            $searchBase = null
     ): array {
         return self::ldapResultsMapper(
-            iterator_to_array($ldapActionsService->getObjects($filter, $attributes)->getIterator()),
+            iterator_to_array($ldapActionsService->getObjects($filter, $attributes, $searchBase)->getIterator()),
             $attributes
         );
     }
 
     /**
-     * Get the data from an LDAP search for an attribute
+     * Get the values that an LDAP search found for some attributes
+     *
+     * Every value of every attribute: a group lists its members in one of them, and comes with its
+     * own DN as well. Taking what came first showed the group among the people it was asked for.
      *
      * @param array<int|string, mixed> $data
      * @param string[] $attributes
      *
-     * @return array<int|string, mixed>
+     * @return string[]
      */
     private static function ldapResultsMapper(array $data, array $attributes = ['dn']): array
     {
-        $attributesKey = array_flip($attributes);
+        // The search gives every name in lower case
+        $attributes = array_flip(array_map(strtolower(...), $attributes));
+        $values = [];
 
-        return array_map(
-            static function (array $value) {
-                foreach ($value as $k => $v) {
-                    if ($k !== 'count') {
-                        return $v;
-                    }
-                }
+        foreach (array_filter($data, is_array(...)) as $entry) {
+            foreach (array_intersect_key(array_change_key_case($entry), $attributes) as $value) {
+                $value = array_filter((array)$value, static fn($key) => $key !== 'count', ARRAY_FILTER_USE_KEY);
 
-                return $value;
-            },
-            array_filter($data, static fn(mixed $d) => is_array($d) && array_intersect_key($d, $attributesKey))
-        );
+                array_push($values, ...array_values($value));
+            }
+        }
+
+        return array_values(array_filter($values, static fn(mixed $value) => $value !== null && $value !== ''));
     }
 
     /**
@@ -132,7 +136,11 @@ final readonly class LdapCheck implements LdapCheckService
         $directFilterItems = self::getObjectsWithAttributes(
             $ldapActionsService,
             $ldap->getGroupMembershipDirectFilter(),
-            ['member', 'memberUid', 'uniqueMember']
+            ['member', 'memberUid', 'uniqueMember'],
+            // Only that group when it is set by its DN, and not the others with the same name
+            $ldapParams->getType() === LdapTypeEnum::STD && stripos($ldapParams->getGroup() ?? '', 'cn=') === 0
+                ? $ldapParams->getGroup()
+                : null
         );
 
 

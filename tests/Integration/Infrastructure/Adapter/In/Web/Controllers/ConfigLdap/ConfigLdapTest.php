@@ -324,8 +324,9 @@ class ConfigLdapTest extends IntegrationTestCase
 
         self::assertCount(1, $filter);
         self::assertEquals('OK', $json->status);
-        self::assertEquals(['LDAP connection OK', 'Objects found: 5'], $json->description);
-        self::assertCount(5, $json->data->items[0]->items);
+        self::assertEquals(['LDAP connection OK', 'Objects found: 20'], $json->description);
+        // The 5 people, and the 3 members that each of the 5 entries lists
+        self::assertCount(20, $json->data->items[0]->items);
         self::assertNotEmpty($json->data->items[0]->items[0]);
         self::assertEquals('person', $json->data->items[0]->type);
     }
@@ -345,8 +346,9 @@ class ConfigLdapTest extends IntegrationTestCase
 
         self::assertCount(1, $filter);
         self::assertEquals('OK', $json->status);
-        self::assertEquals(['LDAP connection OK', 'Objects found: 10'], $json->description);
-        self::assertCount(5, $json->data->items[0]->items);
+        self::assertEquals(['LDAP connection OK', 'Objects found: 25'], $json->description);
+        // The 5 people, and the 3 members that each of the 5 entries lists
+        self::assertCount(20, $json->data->items[0]->items);
         self::assertNotEmpty($json->data->items[0]->items[0]);
         self::assertEquals('person', $json->data->items[0]->type);
         self::assertCount(5, $json->data->items[1]->items);
