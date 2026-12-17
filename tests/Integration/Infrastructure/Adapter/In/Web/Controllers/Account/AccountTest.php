@@ -26,6 +26,8 @@ declare(strict_types=1);
 
 namespace SP\Tests\Integration\Infrastructure\Adapter\In\Web\Controllers\Account;
 
+use SP\Domain\Core\Acl\AclActionsInterface;
+use SP\Domain\Core\Acl\AclInterface;
 use Defuse\Crypto\Exception\EnvironmentIsBrokenException;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
@@ -1369,5 +1371,41 @@ class AccountTest extends IntegrationTestCase
     private function outputCheckerExpiryDay(string $output): void
     {
         self::assertStringContainsString('2031-07-15', $output);
+    }
+
+    /**
+     * The link opens this same page, so it names the route. It named the number of the action, which
+     * the router reads as a controller that does not exist.
+     *
+     * @throws ContainerExceptionInterface
+     * @throws Exception
+     * @throws NotFoundExceptionInterface
+     */
+    #[Test]
+    #[BodyChecker('outputCheckerDirectLinkRoute')]
+    public function theDirectLinkNamesTheRouteOfTheAccount(): void
+    {
+        $this->addDatabaseMapperResolver(
+            AccountView::class,
+            new QueryResult([AccountDataGenerator::factory()->buildAccountDataView()])
+        );
+
+        $acl = self::createStub(AclInterface::class);
+        $acl->method('checkUserAccess')->willReturn(true);
+        $acl->method('getRouteFor')->willReturnCallback(static fn(int $actionId) => 'route-of-' . $actionId);
+
+        IntegrationTestCase::runApp(
+            $this->buildContainer(
+                IntegrationTestCase::buildRequest('get', 'index.php', ['r' => 'account/view/id/123']),
+                [AclInterface::class => $acl]
+            )
+        );
+    }
+
+    private function outputCheckerDirectLinkRoute(string $output): void
+    {
+        $link = (new Crawler($output))->filterXPath('//a[@title="Direct Link"]')->attr('href') ?? '';
+
+        self::assertStringContainsString('?r=route-of-' . AclActionsInterface::ACCOUNT_VIEW . '%2F', $link);
     }
 }
