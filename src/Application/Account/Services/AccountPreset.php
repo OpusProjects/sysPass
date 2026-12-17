@@ -28,6 +28,7 @@ namespace SP\Application\Account\Services;
 
 use SP\Application\Application;
 use SP\Domain\Account\Dtos\AccountDto;
+use SP\Domain\Account\Dtos\AccountUpdateDto;
 use SP\Application\Account\Ports\AccountPresetService;
 use SP\Domain\Account\Ports\AccountToUserGroupRepository;
 use SP\Domain\Account\Ports\AccountToUserRepository;
@@ -126,8 +127,9 @@ final class AccountPreset extends Service implements AccountPresetService
     public function checkPasswordExpiry(AccountDto $accountDto): AccountDto
     {
         // An edit that says nothing about the expiry keeps the stored one. Reading it as "never
-        // expires" gave the password a whole new lifetime each time its account was edited.
-        if ($accountDto->passDateChange === null) {
+        // expires" gave the password a whole new lifetime each time its account was edited. A new
+        // account has none stored, so one that arrives without it, as imports do, gets the limit.
+        if ($accountDto instanceof AccountUpdateDto && $accountDto->passDateChange === null) {
             return $accountDto;
         }
 
