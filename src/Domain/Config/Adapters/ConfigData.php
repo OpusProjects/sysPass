@@ -1253,7 +1253,7 @@ final class ConfigData extends DataCollection implements ConfigDataInterface
      */
     public function getLdapFilterUserAttributes(): array
     {
-        return $this->get(ConfigDataInterface::LDAP_FILTER_USER_ATTRIBUTES, []);
+        return $this->get(ConfigDataInterface::LDAP_FILTER_USER_ATTRIBUTES) ?? [];
     }
 
     /**
@@ -1261,7 +1261,7 @@ final class ConfigData extends DataCollection implements ConfigDataInterface
      */
     public function setLdapFilterUserAttributes(?array $attributes): ConfigDataInterface
     {
-        $this->set(ConfigDataInterface::LDAP_FILTER_USER_ATTRIBUTES, $attributes);
+        $this->set(ConfigDataInterface::LDAP_FILTER_USER_ATTRIBUTES, $attributes ?? []);
 
         return $this;
     }
@@ -1271,7 +1271,7 @@ final class ConfigData extends DataCollection implements ConfigDataInterface
      */
     public function getLdapFilterGroupAttributes(): array
     {
-        return $this->get(ConfigDataInterface::LDAP_FILTER_GROUP_ATTRIBUTES, []);
+        return $this->get(ConfigDataInterface::LDAP_FILTER_GROUP_ATTRIBUTES) ?? [];
     }
 
     /**
@@ -1279,7 +1279,7 @@ final class ConfigData extends DataCollection implements ConfigDataInterface
      */
     public function setLdapFilterGroupAttributes(?array $attributes): ConfigDataInterface
     {
-        $this->set(ConfigDataInterface::LDAP_FILTER_GROUP_ATTRIBUTES, $attributes);
+        $this->set(ConfigDataInterface::LDAP_FILTER_GROUP_ATTRIBUTES, $attributes ?? []);
 
         return $this;
     }

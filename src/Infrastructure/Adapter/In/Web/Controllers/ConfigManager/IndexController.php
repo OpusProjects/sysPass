@@ -349,8 +349,8 @@ final class IndexController extends ControllerBase
 
         $template->assign(
             'userAttributes',
-            SelectItemAdapter::factory($userAttributes)
-                             ->getItemsFromArraySelected($this->configData->getLdapFilterUserAttributes())
+            SelectItemAdapter::factory(array_unique($userAttributes))
+                             ->getItemsFromArraySelected($this->configData->getLdapFilterUserAttributes(), true)
         );
 
         $groupAttributes = array_merge(
@@ -361,8 +361,8 @@ final class IndexController extends ControllerBase
 
         $template->assign(
             'groupAttributes',
-            SelectItemAdapter::factory($groupAttributes)
-                             ->getItemsFromArraySelected($this->configData->getLdapFilterGroupAttributes())
+            SelectItemAdapter::factory(array_unique($groupAttributes))
+                             ->getItemsFromArraySelected($this->configData->getLdapFilterGroupAttributes(), true)
         );
 
         return new DataTab(__('LDAP'), $template);
