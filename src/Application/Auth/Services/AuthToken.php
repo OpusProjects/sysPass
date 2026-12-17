@@ -136,7 +136,30 @@ final class AuthToken extends Service implements AuthTokenService
             throw NoSuchItemException::info(__u('Token not found'));
         }
 
-        return $result->getData(AuthTokenModel::class);
+        $authToken = $result->getData(AuthTokenModel::class);
+
+        $this->assertOwnerManageable($authToken);
+
+        return $authToken;
+    }
+
+    /**
+     * Refuse acting on a token that belongs to somebody the caller may not act on
+     *
+     * A token is the credential of the user it was issued for, and reading one hands it over. The
+     * check on the user a token is *issued for* says nothing about the one a stored token already
+     * belongs to: a token manager could read an administrator's token and act as them, or edit it
+     * into their own. Answered as "not found", so that ids cannot be probed.
+     *
+     * @throws NoSuchItemException
+     */
+    private function assertOwnerManageable(AuthTokenModel $authToken): void
+    {
+        try {
+            $this->userService->assertManageable((int)$authToken->getUserId());
+        } catch (NoSuchItemException) {
+            throw NoSuchItemException::info(__u('Token not found'));
+        }
     }
 
     /**
@@ -146,6 +169,8 @@ final class AuthToken extends Service implements AuthTokenService
      */
     public function delete(int $id): void
     {
+        $this->getById($id);
+
         if ($this->authTokenRepository->delete($id)->getAffectedNumRows() === 0) {
             throw new NoSuchItemException(__u('Token not found'));
         }
@@ -162,6 +187,15 @@ final class AuthToken extends Service implements AuthTokenService
      */
     public function deleteByIdBatch(array $ids): void
     {
+        foreach ($ids as $id) {
+            $result = $this->authTokenRepository->getById((int)$id);
+
+            // One that is already gone is left for the count below to report.
+            if ($result->getNumRows() > 0) {
+                $this->assertOwnerManageable($result->getData(AuthTokenModel::class));
+            }
+        }
+
         // A batch that removed fewer rows than it was given ids has not done what it was asked,
         // and answering the caller with success reports the removal of something another session
         // had already deleted — or of an id that never existed — as done. `=== 0` only refuses
@@ -295,6 +329,7 @@ final class AuthToken extends Service implements AuthTokenService
     {
         $this->userService->assertManageable((int)$authToken->getUserId());
         $this->assertKnownAction((int)$authToken->getActionId());
+        $this->getById((int)$authToken->getId());
 
         $this->authTokenRepository->transactionAware(
             function () use ($authToken) {
@@ -336,6 +371,7 @@ final class AuthToken extends Service implements AuthTokenService
     {
         $this->userService->assertManageable((int)$authToken->getUserId());
         $this->assertKnownAction((int)$authToken->getActionId());
+        $this->getById((int)$authToken->getId());
 
         $secureAuthToken = $this->injectSecureData($authToken, $this->getOrBuildToken($authToken));
 

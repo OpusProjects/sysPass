@@ -363,6 +363,8 @@ class AuthTokenTest extends UnitaryTestCase
      */
     public function testUpdate()
     {
+        $this->givenTheTokenIsStored();
+
         $authToken = AuthTokenGenerator::factory()->buildAuthToken();
 
         $this->authTokenRepository
@@ -400,6 +402,8 @@ class AuthTokenTest extends UnitaryTestCase
      */
     public function testUpdateWithNoExistingToken()
     {
+        $this->givenTheTokenIsStored();
+
         $authToken = AuthTokenGenerator::factory()->buildAuthToken();
 
         $this->authTokenRepository
@@ -440,6 +444,8 @@ class AuthTokenTest extends UnitaryTestCase
     #[DataProvider('secureActionDataProvider')]
     public function testUpdateWithSecureAction(int $action)
     {
+        $this->givenTheTokenIsStored();
+
         $this->context->setTrasientKey('_masterpass', 'test_pass');
 
         $authToken = AuthTokenGenerator::factory()->buildAuthToken()->mutate(['actionId' => $action]);
@@ -543,6 +549,8 @@ class AuthTokenTest extends UnitaryTestCase
      */
     public function testDelete()
     {
+        $this->givenTheTokenIsStored();
+
         $id = self::$faker->randomNumber();
 
         $this->authTokenRepository
@@ -560,6 +568,8 @@ class AuthTokenTest extends UnitaryTestCase
      */
     public function testDeleteWithNotFound()
     {
+        $this->givenTheTokenIsStored();
+
         $id = self::$faker->randomNumber();
 
         $this->authTokenRepository
@@ -580,6 +590,8 @@ class AuthTokenTest extends UnitaryTestCase
      */
     public function testRefreshAndUpdate()
     {
+        $this->givenTheTokenIsStored();
+
         $this->context->setTrasientKey('_masterpass', 'test_pass');
 
         $authToken = AuthTokenGenerator::factory()->buildAuthToken();
@@ -657,6 +669,8 @@ class AuthTokenTest extends UnitaryTestCase
      */
     public function testRefreshAndUpdateThrowsWhenTheTokenIsGone()
     {
+        $this->givenTheTokenIsStored();
+
         $this->context->setTrasientKey('_masterpass', 'test_pass');
 
         $this->authTokenRepository
@@ -716,6 +730,13 @@ class AuthTokenTest extends UnitaryTestCase
         }
     }
 
+    private function givenTheTokenIsStored(): void
+    {
+        $this->authTokenRepository
+            ->method('getById')
+            ->willReturn(new QueryResult([AuthTokenGenerator::factory()->buildAuthToken()]));
+    }
+
     protected function setUp(): void
     {
         parent::setUp();
@@ -764,5 +785,58 @@ class AuthTokenTest extends UnitaryTestCase
                 // refused, as expected
             }
         }
+    }
+
+    /**
+     * A token is its owner's credential. A token manager who is not an administrator could read an
+     * administrator's and act as them, or save it over to themselves.
+     *
+     * @param callable(AuthToken, AuthTokenModel): mixed $act
+     */
+    #[DataProvider('actsOnAStoredTokenProvider')]
+    public function testATokenOfSomebodyTheCallerMayNotManageIsNotFound(callable $act): void
+    {
+        $stored = AuthTokenGenerator::factory()->buildAuthToken()->mutate(['id' => 10, 'userId' => 1]);
+
+        $authTokenRepository = $this->createMock(AuthTokenRepository::class);
+        $authTokenRepository->method('getById')->willReturn(new QueryResult([$stored]));
+        $authTokenRepository->expects(self::never())->method('update');
+        $authTokenRepository->expects(self::never())->method('delete');
+        $authTokenRepository->expects(self::never())->method('deleteByIdBatch');
+        $authTokenRepository->expects(self::never())->method('transactionAware');
+
+        $userService = $this->createStub(UserService::class);
+        $userService->method('assertManageable')->willReturnCallback(
+            static fn(int $userId) => $userId === 1
+                ? throw NoSuchItemException::info('User not found')
+                : null
+        );
+
+        $authToken = new AuthToken(
+            $this->application,
+            $authTokenRepository,
+            $this->crypt,
+            $userService,
+            $this->createStub(ActionsInterface::class)
+        );
+
+        $this->expectException(NoSuchItemException::class);
+        $this->expectExceptionMessage('Token not found');
+
+        $act($authToken, $stored->mutate(['userId' => 3]));
+    }
+
+    /**
+     * @return array<string, array{callable}>
+     */
+    public static function actsOnAStoredTokenProvider(): array
+    {
+        return [
+            'view' => [static fn(AuthToken $service, AuthTokenModel $token) => $service->getById(10)],
+            'edit' => [static fn(AuthToken $service, AuthTokenModel $token) => $service->update($token)],
+            'refresh' => [static fn(AuthToken $service, AuthTokenModel $token) => $service->refreshAndUpdate($token)],
+            'delete' => [static fn(AuthToken $service, AuthTokenModel $token) => $service->delete(10)],
+            'delete several' => [static fn(AuthToken $service, AuthTokenModel $token) => $service->deleteByIdBatch([10])],
+        ];
     }
 }
