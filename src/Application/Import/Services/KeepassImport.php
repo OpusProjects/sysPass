@@ -86,7 +86,8 @@ final class KeepassImport extends XmlImportBase implements ItemsImportService
         $this->getEntries();
 
         foreach ($this->entries as $groupName => $accounts) {
-            $this->processAccounts($accounts, $clientId, $importParamsDto, $groupName);
+            // A group called "2024" comes back from the array as a number.
+            $this->processAccounts($accounts, $clientId, $importParamsDto, (string)$groupName);
         }
     }
 
@@ -106,11 +107,10 @@ final class KeepassImport extends XmlImportBase implements ItemsImportService
 
         /** @var DOMElement $tag */
         foreach ($nodesList as $tag) {
-            // An empty <Name/> has no child text node, so item(0) is null. Skip it rather than
-            // feeding null to setItem(string) — there is no category name to create.
-            $groupName = $tag->childNodes->item(0)?->nodeValue;
+            $groupName = Filter::getString($tag->nodeValue ?? '');
 
-            if ($groupName === null) {
+            // There is no category to make from a group without a name.
+            if ($groupName === '') {
                 continue;
             }
 
@@ -124,8 +124,6 @@ final class KeepassImport extends XmlImportBase implements ItemsImportService
      */
     private function setItem(string $groupName): void
     {
-        $groupName = Filter::getString($groupName);
-
         if (!isset($this->entries[$groupName])) {
             $this->addCategory(new Category(['name' => $groupName, 'description' => 'KeePass']));
 
@@ -166,14 +164,13 @@ final class KeepassImport extends XmlImportBase implements ItemsImportService
                 $entryData[$key] = $string->childNodes->item(1)?->nodeValue;
             }
 
-            $groupName = $DOMXPath->query($path . '/../Name')->item(0)?->nodeValue;
+            // The same text the category was made from. With the name as it is in the file, a space at
+            // its end was enough for the entries of the group to be left out without a word. The ones
+            // in a group without a name go with the client's.
+            $groupName = Filter::getString($DOMXPath->query($path . '/../Name')->item(0)->nodeValue ?? '');
+            $groupName = $groupName !== '' ? $groupName : 'KeePass';
 
-            if ($groupName === null) {
-                // Same outcome getEntryFor() already produces for an unknown group: skip the
-                // entry, rather than passing null into the string-typed helpers below.
-                continue;
-            }
-
+            $this->setItem($groupName);
             $this->getEntryFor($groupName)?->offsetSet($this->mapEntryToAccount($entryData, $groupName));
         }
     }
