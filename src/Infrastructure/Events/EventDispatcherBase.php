@@ -98,7 +98,10 @@ abstract class EventDispatcherBase implements EventDispatcherInterface
         $eventName = $event->getName();
 
         /** @var EventReceiver $receiver */
-        foreach ($this->receivers as $receiver) {
+        // Over a copy: the storage has a single cursor, and a receiver that raises an event of its
+        // own — writing the event to the database does — runs it to the end, so the receivers
+        // after it were never told. With the database log on, no mail and no notification was sent.
+        foreach (iterator_to_array($this->receivers, false) as $receiver) {
             $events = $receiver->getEvents();
 
             if ($events === '*' || preg_match(sprintf('/%s/i', $events), $eventName)) {

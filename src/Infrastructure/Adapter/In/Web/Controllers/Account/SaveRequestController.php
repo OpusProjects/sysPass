@@ -82,7 +82,8 @@ final class SaveRequestController extends AccountControllerBase
         $deepLink = new Uri($baseUrl);
         $deepLink->addParam('r', $this->acl->getRouteFor(AclActionsInterface::ACCOUNT_VIEW) . '/' . $id);
 
-        $usersId = [$accountView->getUserId(), $accountView->getUserEditId()];
+        // Usually the same person, who is to be told once.
+        $usersId = array_values(array_unique([$accountView->getUserId(), $accountView->getUserEditId()]));
 
         $this->eventDispatcher->notify(new Event(
             'request.account',
