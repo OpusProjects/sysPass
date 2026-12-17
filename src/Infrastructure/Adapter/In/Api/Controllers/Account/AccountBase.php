@@ -133,7 +133,10 @@ abstract class AccountBase extends ControllerBase
             }
 
             // Only one level is followed, so the password would be an old one of that account
-            if ($parent->getParentId() > 0 || $parentId === $accountId) {
+            if ($parent->getParentId() > 0
+                || $parentId === $accountId
+                || ($accountId !== null && $this->accountService->getLinked($accountId) !== [])
+            ) {
                 throw ValidationException::error(__u('Wrong parameters'), 'parentId');
             }
         }
