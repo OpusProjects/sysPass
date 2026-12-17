@@ -26,6 +26,7 @@ declare(strict_types=1);
 
 namespace SP\Tests\Integration\Infrastructure\Adapter\In\Web\Controllers\ConfigDokuWiki;
 
+use SP\Domain\Core\Crypt\CryptPKIHandler;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\MockObject\Exception;
@@ -287,14 +288,17 @@ class ConfigDokuWikiTest extends IntegrationTestCase
      *
      * @throws Exception
      */
-    private function buildDokuWikiContainer(ConfigDataInterface $configData, array $postFields): ContainerInterface
-    {
+    private function buildDokuWikiContainer(
+        ConfigDataInterface $configData,
+        array               $postFields,
+        array               $definitions = []
+    ): ContainerInterface {
         $configFileService = self::createStub(ConfigFileService::class);
         $configFileService->method('getConfigData')->willReturn($configData);
 
         return $this->buildContainer(
             IntegrationTestCase::buildRequest('post', 'index.php', ['r' => 'configDokuWiki/save'], $postFields),
-            [ConfigFileService::class => $configFileService]
+            [ConfigFileService::class => $configFileService] + $definitions
         );
     }
 
@@ -340,5 +344,40 @@ class ConfigDokuWikiTest extends IntegrationTestCase
                 static fn(Event $event): bool => $event->getName() === 'save.config.dokuwiki'
             )
         );
+    }
+
+    /**
+     * The browser encrypts every password field. This one was stored as it came, so the wiki was
+     * sent the encrypted text and never let sysPass in.
+     *
+     * @throws ContainerExceptionInterface
+     * @throws NotFoundExceptionInterface
+     * @throws Exception
+     */
+    #[Test]
+    public function thePasswordIsDecryptedBeforeItIsStored(): void
+    {
+        $configData = $this->newConfigData();
+
+        $cryptPKI = self::createStub(CryptPKIHandler::class);
+        $cryptPKI->method('decryptRSA')->willReturnCallback(
+            static fn(string $data) => $data === 'sealed' ? 'p<a>ss & word' : null
+        );
+
+        $container = $this->buildDokuWikiContainer(
+            $configData,
+            [
+                'dokuwiki_enabled' => 'on',
+                'dokuwiki_url' => 'https://doku.example.org/lib/exe/xmlrpc.php',
+                'dokuwiki_urlbase' => 'https://doku.example.org/',
+                'dokuwiki_pass' => base64_encode('sealed'),
+            ],
+            [CryptPKIHandler::class => $cryptPKI]
+        );
+
+        IntegrationTestCase::runApp($container);
+
+        self::assertSame('p<a>ss & word', $configData->getDokuwikiPass());
+        $this->expectOutputRegex('/"status":"OK"/');
     }
 }
