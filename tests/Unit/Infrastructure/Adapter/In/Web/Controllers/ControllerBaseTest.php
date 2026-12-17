@@ -159,6 +159,29 @@ class ControllerBaseTest extends UnitaryTestCase
     }
 
     /**
+     * Most accounts have no SSO login. That is a mismatch like any other, not an internal error.
+     *
+     * @throws Exception
+     * @throws SPException
+     */
+    #[Test]
+    public function aMismatchIsRefusedForAUserWithNoSsoLogin(): void
+    {
+        $controller = $this->buildController(
+            authBasicEnabled: true,
+            browserAuthConfigurator: static function (BrowserAuthService|Stub $browser): void {
+                $browser->method('checkServerAuthUser')->willReturn(false);
+            },
+            ssoLogin: null
+        );
+
+        $this->expectException(AuthException::class);
+        $this->expectExceptionMessage('Invalid browser auth');
+
+        $controller->checkLoggedInPublic();
+    }
+
+    /**
      * The same check passes once the browser's identity matches either login the account carries —
      * a plain login match is enough, the SSO login is never even consulted.
      *
@@ -382,13 +405,14 @@ class ControllerBaseTest extends UnitaryTestCase
         ?BrowserAuthService      $browser = null,
         ?TemplateInterface       $template = null,
         ?RequestService          $request = null,
-        ?Application             $applicationOverride = null
+        ?Application             $applicationOverride = null,
+        ?string                  $ssoLogin = 'jdoe@sso.example'
     ): ControllerBaseFixture {
         $userDto = new UserDto(
             id: 7,
             userGroupId: 2,
             login: 'jdoe',
-            ssoLogin: 'jdoe@sso.example',
+            ssoLogin: $ssoLogin,
             isAdminApp: $isAdminApp,
             isAdminAcc: false
         );
