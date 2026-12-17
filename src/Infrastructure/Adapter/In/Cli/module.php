@@ -38,8 +38,9 @@ return [
     // the previous override here injected a bare Monolog\Logger, which the
     // container cannot construct ($name has no value)
     Application::class => create(Application::class),
-    OutputInterface::class => create(ConsoleOutput::class)
-        ->constructor(OutputInterface::VERBOSITY_NORMAL, true),
+    // With colours only where they are seen: told to use them always, it wrote their codes into
+    // the files and the programs that the output was sent to
+    OutputInterface::class => create(ConsoleOutput::class),
     InputInterface::class => create(ArgvInput::class),
     ModuleInterface::class => autowire(Init::class)
 ];
