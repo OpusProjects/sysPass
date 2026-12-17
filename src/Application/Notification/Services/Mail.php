@@ -184,7 +184,7 @@ final class Mail extends Service implements MailService
 
             $this->eventDispatcher->notify(new Event('exception', $e));
 
-            throw ServiceException::error(__u('Error while sending the email'));
+            throw ServiceException::error(__u('Error while sending the email'), $e->getMessage(), 0, $e);
         }
     }
 }

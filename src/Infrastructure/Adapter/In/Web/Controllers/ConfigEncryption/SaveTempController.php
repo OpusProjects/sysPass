@@ -83,10 +83,19 @@ final class SaveTempController extends SimpleControllerBase
                      && $this->request->analyzeBool('temporary_masterpass_email');
 
         if ($sendEmail) {
-            if ($groupId > 0) {
-                $this->temporaryMasterPassService->sendByEmailForGroup($groupId, $key);
-            } else {
-                $this->temporaryMasterPassService->sendByEmailForAllUsers($key);
+            try {
+                if ($groupId > 0) {
+                    $this->temporaryMasterPassService->sendByEmailForGroup($groupId, $key);
+                } else {
+                    $this->temporaryMasterPassService->sendByEmailForAllUsers($key);
+                }
+            } catch (ServiceException $e) {
+                // The password is valid already. The reason says which addresses were refused, as the
+                // others may have received it, and another password would invalidate theirs.
+                return ActionResponse::warning(
+                    __u('Temporary password generated'),
+                    array_values(array_filter([$e->getMessage(), $e->getHint()]))
+                );
             }
 
             return ActionResponse::ok(__u('Temporary password generated'), __u('Email sent'));
