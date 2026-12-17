@@ -24,6 +24,9 @@
 
 namespace SP\Infrastructure\Adapter\In\Api;
 
+use SP\Domain\Core\Exceptions\ConstraintException;
+use SP\Domain\Core\Exceptions\DuplicatedItemException;
+use SP\Domain\Core\Exceptions\ValidationException;
 use Closure;
 use SP\Infrastructure\Bootstrap\BootstrapBase;
 use SP\Domain\Api\Dtos\ApiResponse;
@@ -275,6 +278,14 @@ final class Bootstrap extends BootstrapBase
 
         if ($code >= 400 && $code < 600) {
             return $code;
+        }
+
+        // The caller's to solve: a value that is refused, taken, or that another item depends on.
+        if ($e instanceof ValidationException
+            || $e instanceof DuplicatedItemException
+            || $e instanceof ConstraintException
+        ) {
+            return Code::BAD_REQUEST->value;
         }
 
         return Code::INTERNAL_SERVER_ERROR->value;

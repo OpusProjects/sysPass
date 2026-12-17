@@ -63,6 +63,8 @@ class ClientControllerTest extends ApiTestCase
     {
         $r = $this->createClient(['name' => 'Google']);
 
+        // The caller's mistake, and not a failure of the server.
+        $this->assertSame(400, $r->status);
         $this->assertInstanceOf(stdClass::class, $r->body->error);
         $this->assertSame('Duplicated client', $r->body->error->message);
     }
