@@ -26,7 +26,7 @@ declare(strict_types=1);
 
 namespace SP\Tests\Unit\Domain\Core\Dtos;
 
-use Aura\SqlQuery\QueryFactory;
+use SP\Infrastructure\Database\MysqlQueryFactory;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
@@ -101,7 +101,7 @@ class PaginationIsNotNegativeTest extends TestCase
     {
         $dto = new ItemSearchDto('', -5, -1);
 
-        $statement = (new QueryFactory('mysql'))
+        $statement = (new MysqlQueryFactory())
             ->newSelect()
             ->cols(['id'])
             ->from('User')

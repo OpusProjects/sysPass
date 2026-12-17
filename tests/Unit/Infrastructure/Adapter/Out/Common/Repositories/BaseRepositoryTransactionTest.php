@@ -26,7 +26,7 @@ declare(strict_types=1);
 
 namespace SP\Tests\Unit\Infrastructure\Adapter\Out\Common\Repositories;
 
-use Aura\SqlQuery\QueryFactory;
+use SP\Infrastructure\Database\MysqlQueryFactory;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\MockObject\MockObject;
 use RuntimeException;
@@ -104,7 +104,7 @@ class BaseRepositoryTransactionTest extends UnitaryTestCase
             $this->db,
             $this->context,
             $this->application->getEventDispatcher(),
-            new QueryFactory('mysql')
+            new MysqlQueryFactory()
         ) extends BaseRepository {
         };
     }

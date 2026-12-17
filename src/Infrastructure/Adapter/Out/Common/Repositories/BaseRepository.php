@@ -26,7 +26,7 @@ declare(strict_types=1);
 
 namespace SP\Infrastructure\Adapter\Out\Common\Repositories;
 
-use Aura\SqlQuery\QueryFactory;
+use SP\Infrastructure\Database\MysqlQueryFactory;
 use Closure;
 use Exception;
 use SP\Domain\Core\Events\Event;
@@ -55,7 +55,7 @@ abstract class BaseRepository implements Repository
         protected readonly DatabaseInterface        $db,
         protected readonly Context $context,
         protected readonly EventDispatcherInterface $eventDispatcher,
-        protected readonly QueryFactory             $queryFactory
+        protected readonly MysqlQueryFactory        $queryFactory
     ) {
     }
 

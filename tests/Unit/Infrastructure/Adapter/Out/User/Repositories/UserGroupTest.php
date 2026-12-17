@@ -25,11 +25,11 @@ declare(strict_types=1);
 
 namespace SP\Tests\Unit\Infrastructure\Adapter\Out\User\Repositories;
 
+use SP\Infrastructure\Database\MysqlQueryFactory;
 use Aura\SqlQuery\Common\DeleteInterface;
 use Aura\SqlQuery\Common\InsertInterface;
 use Aura\SqlQuery\Common\SelectInterface;
 use Aura\SqlQuery\Common\UpdateInterface;
-use Aura\SqlQuery\QueryFactory;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Constraint\Callback;
 use PHPUnit\Framework\MockObject\MockObject;
@@ -451,7 +451,7 @@ class UserGroupTest extends UnitaryTestCase
         parent::setUp();
 
         $this->database = $this->createMock(DatabaseInterface::class);
-        $queryFactory = new QueryFactory('mysql');
+        $queryFactory = new MysqlQueryFactory();
 
         $this->userGroup = new UserGroup(
             $this->database,

@@ -937,12 +937,6 @@ parameters:
 			path: src/Infrastructure/Adapter/Out/Client/Repositories/Client.php
 
 		-
-			message: '#^Call to an undefined method Aura\\SqlQuery\\Common\\UpdateInterface\:\:limit\(\)\.$#'
-			identifier: method.notFound
-			count: 1
-			path: src/Infrastructure/Adapter/Out/Config/Repositories/Config.php
-
-		-
 			message: '#^Method SP\\Infrastructure\\Adapter\\Out\\CustomField\\Repositories\\CustomFieldData\:\:deleteBatch\(\) should return SP\\Domain\\Common\\Dtos\\QueryResult\<SP\\Domain\\Common\\Models\\Simple\> but returns SP\\Domain\\Common\\Dtos\\QueryResult\<object\>\.$#'
 			identifier: return.type
 			count: 1
@@ -955,28 +949,10 @@ parameters:
 			path: src/Infrastructure/Adapter/Out/CustomField/Repositories/CustomFieldDefinition.php
 
 		-
-			message: '#^Call to an undefined method Aura\\SqlQuery\\Common\\UpdateInterface\:\:limit\(\)\.$#'
-			identifier: method.notFound
-			count: 1
-			path: src/Infrastructure/Adapter/Out/ItemPreset/Repositories/ItemPreset.php
-
-		-
 			message: '#^Method SP\\Infrastructure\\Adapter\\Out\\ItemPreset\\Repositories\\ItemPreset\:\:deleteByIdBatch\(\) should return SP\\Domain\\Common\\Dtos\\QueryResult\<SP\\Domain\\Common\\Models\\Simple\> but returns SP\\Domain\\Common\\Dtos\\QueryResult\<object\>\.$#'
 			identifier: return.type
 			count: 1
 			path: src/Infrastructure/Adapter/Out/ItemPreset/Repositories/ItemPreset.php
-
-		-
-			message: '#^Call to an undefined method Aura\\SqlQuery\\Common\\DeleteInterface\:\:limit\(\)\.$#'
-			identifier: method.notFound
-			count: 2
-			path: src/Infrastructure/Adapter/Out/Notification/Repositories/Notification.php
-
-		-
-			message: '#^Call to an undefined method Aura\\SqlQuery\\Common\\UpdateInterface\:\:limit\(\)\.$#'
-			identifier: method.notFound
-			count: 2
-			path: src/Infrastructure/Adapter/Out/Notification/Repositories/Notification.php
 
 		-
 			message: '#^Method SP\\Infrastructure\\Adapter\\Out\\Notification\\Repositories\\Notification\:\:deleteAdminBatch\(\) should return SP\\Domain\\Common\\Dtos\\QueryResult\<SP\\Domain\\Common\\Models\\Simple\> but returns SP\\Domain\\Common\\Dtos\\QueryResult\<object\>\.$#'
@@ -997,34 +973,10 @@ parameters:
 			path: src/Infrastructure/Adapter/Out/Notification/Repositories/Notification.php
 
 		-
-			message: '#^Call to an undefined method Aura\\SqlQuery\\Common\\DeleteInterface\:\:limit\(\)\.$#'
-			identifier: method.notFound
-			count: 1
-			path: src/Infrastructure/Adapter/Out/Plugin/Repositories/Plugin.php
-
-		-
-			message: '#^Call to an undefined method Aura\\SqlQuery\\Common\\UpdateInterface\:\:limit\(\)\.$#'
-			identifier: method.notFound
-			count: 6
-			path: src/Infrastructure/Adapter/Out/Plugin/Repositories/Plugin.php
-
-		-
 			message: '#^Method SP\\Infrastructure\\Adapter\\Out\\Plugin\\Repositories\\Plugin\:\:deleteByIdBatch\(\) should return SP\\Domain\\Common\\Dtos\\QueryResult\<SP\\Domain\\Common\\Models\\Simple\> but returns SP\\Domain\\Common\\Dtos\\QueryResult\<object\>\.$#'
 			identifier: return.type
 			count: 1
 			path: src/Infrastructure/Adapter/Out/Plugin/Repositories/Plugin.php
-
-		-
-			message: '#^Call to an undefined method Aura\\SqlQuery\\Common\\DeleteInterface\:\:limit\(\)\.$#'
-			identifier: method.notFound
-			count: 1
-			path: src/Infrastructure/Adapter/Out/Plugin/Repositories/PluginData.php
-
-		-
-			message: '#^Call to an undefined method Aura\\SqlQuery\\Common\\UpdateInterface\:\:limit\(\)\.$#'
-			identifier: method.notFound
-			count: 1
-			path: src/Infrastructure/Adapter/Out/Plugin/Repositories/PluginData.php
 
 		-
 			message: '#^Method SP\\Infrastructure\\Adapter\\Out\\Plugin\\Repositories\\PluginData\:\:deleteByNameBatch\(\) should return SP\\Domain\\Common\\Dtos\\QueryResult\<SP\\Domain\\Common\\Models\\Simple\> but returns SP\\Domain\\Common\\Dtos\\QueryResult\<object\>\.$#'
@@ -1039,40 +991,10 @@ parameters:
 			path: src/Infrastructure/Adapter/Out/Plugin/Repositories/PluginData.php
 
 		-
-			message: '#^Call to an undefined method Aura\\SqlQuery\\Common\\UpdateInterface\:\:limit\(\)\.$#'
-			identifier: method.notFound
-			count: 1
-			path: src/Infrastructure/Adapter/Out/Security/Repositories/Track.php
-
-		-
-			message: '#^Call to an undefined method Aura\\SqlQuery\\Common\\DeleteInterface\:\:limit\(\)\.$#'
-			identifier: method.notFound
-			count: 1
-			path: src/Infrastructure/Adapter/Out/Tag/Repositories/Tag.php
-
-		-
-			message: '#^Call to an undefined method Aura\\SqlQuery\\Common\\UpdateInterface\:\:limit\(\)\.$#'
-			identifier: method.notFound
-			count: 1
-			path: src/Infrastructure/Adapter/Out/Tag/Repositories/Tag.php
-
-		-
 			message: '#^Method SP\\Infrastructure\\Adapter\\Out\\Tag\\Repositories\\Tag\:\:deleteByIdBatch\(\) should return SP\\Domain\\Common\\Dtos\\QueryResult\<SP\\Domain\\Common\\Models\\Simple\> but returns SP\\Domain\\Common\\Dtos\\QueryResult\<object\>\.$#'
 			identifier: return.type
 			count: 1
 			path: src/Infrastructure/Adapter/Out/Tag/Repositories/Tag.php
-
-		-
-			message: '#^Call to an undefined method Aura\\SqlQuery\\Common\\DeleteInterface\:\:limit\(\)\.$#'
-			identifier: method.notFound
-			count: 1
-			path: src/Infrastructure/Adapter/Out/User/Repositories/User.php
-
-		-
-			message: '#^Call to an undefined method Aura\\SqlQuery\\Common\\UpdateInterface\:\:limit\(\)\.$#'
-			identifier: method.notFound
-			count: 6
-			path: src/Infrastructure/Adapter/Out/User/Repositories/User.php
 
 		-
 			message: '#^Method SP\\Infrastructure\\Adapter\\Out\\User\\Repositories\\User\:\:deleteByIdBatch\(\) should return SP\\Domain\\Common\\Dtos\\QueryResult\<SP\\Domain\\Common\\Models\\Simple\> but returns SP\\Domain\\Common\\Dtos\\QueryResult\<object\>\.$#'
@@ -1087,40 +1009,10 @@ parameters:
 			path: src/Infrastructure/Adapter/Out/User/Repositories/User.php
 
 		-
-			message: '#^Call to an undefined method Aura\\SqlQuery\\Common\\DeleteInterface\:\:limit\(\)\.$#'
-			identifier: method.notFound
-			count: 1
-			path: src/Infrastructure/Adapter/Out/User/Repositories/UserGroup.php
-
-		-
-			message: '#^Call to an undefined method Aura\\SqlQuery\\Common\\UpdateInterface\:\:limit\(\)\.$#'
-			identifier: method.notFound
-			count: 1
-			path: src/Infrastructure/Adapter/Out/User/Repositories/UserGroup.php
-
-		-
 			message: '#^Method SP\\Infrastructure\\Adapter\\Out\\User\\Repositories\\UserGroup\:\:deleteByIdBatch\(\) should return SP\\Domain\\Common\\Dtos\\QueryResult\<SP\\Domain\\Common\\Models\\Simple\> but returns SP\\Domain\\Common\\Dtos\\QueryResult\<object\>\.$#'
 			identifier: return.type
 			count: 1
 			path: src/Infrastructure/Adapter/Out/User/Repositories/UserGroup.php
-
-		-
-			message: '#^Call to an undefined method Aura\\SqlQuery\\Common\\UpdateInterface\:\:limit\(\)\.$#'
-			identifier: method.notFound
-			count: 1
-			path: src/Infrastructure/Adapter/Out/User/Repositories/UserPassRecover.php
-
-		-
-			message: '#^Call to an undefined method Aura\\SqlQuery\\Common\\DeleteInterface\:\:limit\(\)\.$#'
-			identifier: method.notFound
-			count: 1
-			path: src/Infrastructure/Adapter/Out/User/Repositories/UserProfile.php
-
-		-
-			message: '#^Call to an undefined method Aura\\SqlQuery\\Common\\UpdateInterface\:\:limit\(\)\.$#'
-			identifier: method.notFound
-			count: 1
-			path: src/Infrastructure/Adapter/Out/User/Repositories/UserProfile.php
 
 		-
 			message: '#^Method SP\\Infrastructure\\Adapter\\Out\\User\\Repositories\\UserProfile\:\:deleteByIdBatch\(\) should return SP\\Domain\\Common\\Dtos\\QueryResult\<SP\\Domain\\Common\\Models\\Simple\> but returns SP\\Domain\\Common\\Dtos\\QueryResult\<object\>\.$#'
