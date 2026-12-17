@@ -62,7 +62,7 @@ final class SaveController extends SimpleControllerBase
         $dokuwikiUrl = $this->request->analyzeString('dokuwiki_url');
         $dokuwikiUrlBase = $this->request->analyzeString('dokuwiki_urlbase');
         $dokuwikiUser = $this->request->analyzeString('dokuwiki_user');
-        $dokuwikiPass = $this->request->analyzeString('dokuwiki_pass');
+        $dokuwikiPass = $this->request->analyzeEncrypted('dokuwiki_pass');
         $dokuwikiNamespace = $this->request->analyzeString('dokuwiki_namespace');
 
         if ($dokuwikiEnabled && (!$dokuwikiUrl || !$dokuwikiUrlBase)) {
