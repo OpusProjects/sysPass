@@ -215,4 +215,19 @@ class PhpMailerServiceTest extends UnitaryTestCase
         $this->phpMailer = $this->createMock(PHPMailer::class);
         $this->phpMailerService = new PhpMailerService($this->phpMailer, true);
     }
+
+    /**
+     * A wrong server was answered with "Email sent", for the test of the settings too: PHPMailer
+     * returns false instead of throwing.
+     */
+    public function testSendThatFailsIsAnError(): void
+    {
+        $this->phpMailer->expects($this->once())->method('send')->willReturn(false);
+        $this->phpMailer->ErrorInfo = 'SMTP connect() failed.';
+
+        $this->expectException(MailerException::class);
+        $this->expectExceptionMessage('SMTP connect() failed.');
+
+        $this->phpMailerService->send();
+    }
 }

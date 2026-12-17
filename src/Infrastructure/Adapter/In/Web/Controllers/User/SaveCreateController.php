@@ -74,9 +74,9 @@ final class SaveCreateController extends UserSaveBase
 
             $this->addCustomFieldsForItem(AclActionsInterface::USER, $id, $this->request, $this->customFieldService);
 
-            $this->checkChangeUserPass($id, $itemData);
+            $mailError = $this->checkChangeUserPass($id, $itemData);
 
-            return ActionResponse::ok(__u('User added'));
+            return ActionResponse::ok(__u('User added'), $mailError);
         } catch (ValidationException $e) {
             return ActionResponse::error($e->getMessage());
         } catch (Exception $e) {

@@ -26,6 +26,7 @@ declare(strict_types=1);
 
 namespace SP\Domain\Notification\Services;
 
+use RuntimeException;
 use Exception;
 use PHPMailer\PHPMailer\PHPMailer;
 use SP\Domain\Core\AppInfoInterface;
@@ -95,7 +96,12 @@ final readonly class PhpMailerService implements MailerInterface
     public function send(): bool
     {
         try {
-            return $this->mailer->send();
+            // Unless it is told to throw, PHPMailer answers false, and the mail was taken as sent.
+            if (!$this->mailer->send()) {
+                throw new RuntimeException($this->mailer->ErrorInfo);
+            }
+
+            return true;
         } catch (Exception $e) {
             throw MailerException::from($e);
         }

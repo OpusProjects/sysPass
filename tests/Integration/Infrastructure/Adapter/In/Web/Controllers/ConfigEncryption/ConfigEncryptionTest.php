@@ -26,6 +26,8 @@ declare(strict_types=1);
 
 namespace SP\Tests\Integration\Infrastructure\Adapter\In\Web\Controllers\ConfigEncryption;
 
+use SP\Domain\Common\Services\ServiceException;
+use SP\Application\Crypt\Ports\TemporaryMasterPassService;
 use SP\Application\Crypt\Ports\MasterPassService;
 use SP\Domain\Crypt\Ports\SessionKeyService;
 use PHPUnit\Framework\Attributes\Group;
@@ -243,6 +245,51 @@ class ConfigEncryptionTest extends IntegrationTestCase
             $this->buildContainer(
                 IntegrationTestCase::buildRequest('post', 'index.php', ['r' => 'configEncryption/save']),
                 [MasterPassService::class => $masterPassService]
+            )
+        );
+    }
+
+    /**
+     * One refused address fails the whole mail, though the rest are delivered. The password is there
+     * all the same, and whoever made it has to know both.
+     *
+     * @throws ContainerExceptionInterface
+     * @throws NotFoundExceptionInterface
+     * @throws Exception
+     */
+    #[Test]
+    public function saveTempSaysWhyTheMailWasNotSent(): void
+    {
+        $configData = self::createConfiguredStub(
+            ConfigDataInterface::class,
+            ['isMailEnabled' => true] + $this->getConfigData()
+        );
+        $configFileService = self::createStub(ConfigFileService::class);
+        $configFileService->method('getConfigData')->willReturn($configData);
+
+        $temporaryMasterPass = self::createStub(TemporaryMasterPassService::class);
+        $temporaryMasterPass->method('create')->willReturn('a-key');
+        $temporaryMasterPass
+            ->method('sendByEmailForAllUsers')
+            ->willThrowException(ServiceException::error('Error while sending the email', 'a@example.com refused'));
+
+        $this->expectOutputString(
+            '{"status":"WARNING","description":"Temporary password generated",'
+            . '"data":["Error while sending the email","a@example.com refused"]}'
+        );
+
+        IntegrationTestCase::runApp(
+            $this->buildContainer(
+                IntegrationTestCase::buildRequest(
+                    'post',
+                    'index.php',
+                    ['r' => 'configEncryption/saveTemp'],
+                    ['temporary_masterpass_email' => 'on']
+                ),
+                [
+                    ConfigFileService::class => $configFileService,
+                    TemporaryMasterPassService::class => $temporaryMasterPass,
+                ]
             )
         );
     }

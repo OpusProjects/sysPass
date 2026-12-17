@@ -83,12 +83,14 @@ final class SaveEditController extends UserSaveBase
 
             $this->updateCustomFieldsForItem(AclActionsInterface::USER, $id, $this->request, $this->customFieldService);
 
+            $mailError = null;
+
             // Without mail the flag is the one that was there before, and nothing can be sent.
             if ($this->configData->isMailEnabled()) {
-                $this->checkChangeUserPass($id, $itemData);
+                $mailError = $this->checkChangeUserPass($id, $itemData);
             }
 
-            return ActionResponse::ok(__u('User updated'));
+            return ActionResponse::ok(__u('User updated'), $mailError);
         } catch (ValidationException $e) {
             return ActionResponse::error($e->getMessage());
         } catch (Exception $e) {

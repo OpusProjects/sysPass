@@ -26,6 +26,7 @@ declare(strict_types=1);
 
 namespace SP\Tests\Integration\Infrastructure\Adapter\In\Web\Controllers\User;
 
+use SP\Domain\Common\Services\ServiceException;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\MockObject\Exception;
@@ -780,5 +781,38 @@ class UserTest extends IntegrationTestCase
         $rows = $crawler->filterXPath('//table/tbody[@id="data-rows-tblUsers"]//tr[string-length(@data-item-id) > 0]');
 
         self::assertCount(2, $rows);
+    }
+
+    /**
+     * The user is there by the time the mail fails. Taken as a failure, the form stayed open, and
+     * saving it again answered that the user already existed.
+     *
+     * @throws ContainerExceptionInterface
+     * @throws Exception
+     * @throws NotFoundExceptionInterface
+     */
+    #[Test]
+    public function saveCreateSaysThatTheMailWasNotSent(): void
+    {
+        $mailService = self::createStub(MailService::class);
+        $mailService
+            ->method('send')
+            ->willThrowException(ServiceException::error('Error while sending the email'));
+
+        $container = $this->buildContainer(
+            IntegrationTestCase::buildRequest(
+                'post',
+                'index.php',
+                ['r' => 'user/saveCreate'],
+                self::userFields() + self::passwordFields() + ['changepass_enabled' => '1']
+            ),
+            [MailService::class => $mailService]
+        );
+
+        IntegrationTestCase::runApp($container);
+
+        $this->expectOutputString(
+            '{"status":"OK","description":"User added","data":"Error while sending the email"}'
+        );
     }
 }

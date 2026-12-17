@@ -49,6 +49,7 @@ use SP\Infrastructure\Adapter\In\Web\Controllers\Helpers\WebControllerHelper;
 
 use function SP\__;
 use function SP\__u;
+use function SP\processException;
 
 /**
  * Class UserSaveBase
@@ -150,18 +151,27 @@ abstract class UserSaveBase extends ControllerBase
     }
 
     /**
+     * Ask the user by mail for a new password, when the administrator wants it changed
+     *
      * @param  int  $userId
      * @param User $userData
+     *
+     * @return string|null Why it was not sent. The user is saved by then, so it goes along with the
+     *                     result: taken as a failure, the form stayed open and saving it again
+     *                     answered that the user already existed
      *
      * @throws EnvironmentIsBrokenException
      * @throws Exception
      * @throws ConstraintException
      * @throws QueryException
-     * @throws ServiceException
      */
-    final protected function checkChangeUserPass(int $userId, User $userData): void
+    final protected function checkChangeUserPass(int $userId, User $userData): ?string
     {
-        if ($userData->isChangePass()) {
+        if (!$userData->isChangePass()) {
+            return null;
+        }
+
+        try {
             $hash = $this->userPassRecoverService->requestForUserId($userId);
 
             $this->mailService->send(
@@ -169,6 +179,12 @@ abstract class UserSaveBase extends ControllerBase
                 $userData->getEmail() ?? '',
                 UserPassRecover::getMailMessage($hash, $this->configData, $this->uriContext)
             );
+        } catch (ServiceException $e) {
+            processException($e);
+
+            return $e->getMessage();
         }
+
+        return null;
     }
 }
