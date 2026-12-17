@@ -79,7 +79,12 @@ final class Vault implements VaultInterface
      */
     public function reKey(string $newSeed, string $oldSeed): VaultInterface
     {
-        return $this->saveData($this->getData($oldSeed), $newSeed);
+        $vault = new Vault($this->crypt);
+        $vault->seal($this->getData($oldSeed), $newSeed);
+        // Another key for the same data, which is as old as it was.
+        $vault->timeSet = $this->timeSet;
+
+        return $vault;
     }
 
     /**
@@ -91,10 +96,20 @@ final class Vault implements VaultInterface
     {
         $vault = new Vault($this->crypt);
         $vault->timeSet = time();
-        $vault->key = $this->crypt->makeSecuredKey($key);
-        $vault->data = $this->crypt->encrypt($data, $vault->key, $key);
+        $vault->seal($data, $key);
 
         return $vault;
+    }
+
+    /**
+     * Encrypt the data of this vault
+     *
+     * @throws CryptException
+     */
+    private function seal(string $data, string $key): void
+    {
+        $this->key = $this->crypt->makeSecuredKey($key);
+        $this->data = $this->crypt->encrypt($data, $this->key, $key);
     }
 
     /**
@@ -120,7 +135,7 @@ final class Vault implements VaultInterface
     }
 
     /**
-     * Get the last time the key and data were set
+     * Get the last time the data was set
      *
      * @return int
      */

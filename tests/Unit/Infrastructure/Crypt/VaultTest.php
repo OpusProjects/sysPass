@@ -90,6 +90,6 @@ class VaultTest extends UnitaryTestCase
         $vaultRekey = $vault->reKey($newKey, $key);
 
         $this->assertEquals($data, $vaultRekey->getData($newKey));
-        $this->assertGreaterThanOrEqual($vault->getTimeSet(), $vaultRekey->getTimeSet());
+        $this->assertSame($vault->getTimeSet(), $vaultRekey->getTimeSet());
     }
 }

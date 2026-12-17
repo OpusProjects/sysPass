@@ -24,6 +24,8 @@
 
 namespace SP\Infrastructure\Adapter\In\Web;
 
+use SP\Application\Config\Ports\ConfigService;
+use SP\Application\Crypt\Services\MasterPass;
 use Defuse\Crypto\Exception\EnvironmentIsBrokenException;
 use Exception;
 use Throwable;
@@ -162,6 +164,7 @@ final class Init extends HttpModuleBase
         private readonly UserProfileService    $userProfileService,
         private readonly UriContextInterface   $uriContext,
         private readonly UserService           $userService,
+        private readonly ConfigService         $configService,
         private readonly ?SessionKeyService    $sessionKeyService = null,
     ) {
         parent::__construct(
@@ -303,6 +306,10 @@ final class Init extends HttpModuleBase
                         logger('User disabled; ending session', 'INFO');
 
                         SessionLifecycleHandler::restart();
+                    } elseif ($this->isMasterPasswordOutdated()) {
+                        logger('Master password changed; ending session', 'INFO');
+
+                        SessionLifecycleHandler::restart();
                     } elseif ($user !== null) {
                         $this->refreshSignedInUser($user);
                     }
@@ -371,6 +378,35 @@ final class Init extends HttpModuleBase
             logger($e->getMessage());
 
             return null;
+        }
+    }
+
+    /**
+     * Whether the master password was changed after this session got its copy.
+     *
+     * Such a session goes on encrypting with the old one, and nobody can open what it saves. The
+     * time of the user's own copy does not tell: signing in from another browser renews it for both.
+     *
+     * Not in maintenance mode, where the change is made: whoever made it would be left out, unable
+     * to sign in again to turn the mode off.
+     */
+    private function isMasterPasswordOutdated(): bool
+    {
+        $vault = $this->requireSessionContext()->getVault();
+
+        if ($vault === null || $this->configData->isMaintenance()) {
+            return false;
+        }
+
+        try {
+            return $vault->getTimeSet() < (int)$this->configService->getByParam(
+                MasterPass::PARAM_MASTER_PASS_TIME,
+                '0'
+            );
+        } catch (Throwable $e) {
+            logger($e->getMessage());
+
+            return false;
         }
     }
 

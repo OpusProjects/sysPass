@@ -26,6 +26,10 @@ declare(strict_types=1);
 
 namespace SP\Tests\Unit\Infrastructure\Adapter\In\Web;
 
+use PHPUnit\Framework\Attributes\TestWith;
+use SP\Infrastructure\Crypt\Crypt;
+use SP\Domain\Crypt\Vault;
+use SP\Application\Config\Ports\ConfigService;
 use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\RunClassInSeparateProcess;
@@ -93,6 +97,7 @@ class InitSessionTest extends UnitaryTestCase
     private ItemPresetService|MockObject $itemPresetService;
     private SessionKeyService|MockObject $sessionKeyService;
     private MockObject|UserService $userService;
+    private ?ConfigService $configService = null;
     private ?UserProfileService $userProfileService = null;
     private Session $session;
 
@@ -291,6 +296,30 @@ class InitSessionTest extends UnitaryTestCase
         $init->initialize(IndexController::class);
 
         self::assertArrayNotHasKey('context', $_SESSION, 'the session must be gone');
+    }
+
+    /**
+     * A session opened before the master password was changed holds the old one, and what it saved
+     * could not be read by anybody. Re-keying the session does not make its copy any newer.
+     *
+     * @throws Exception
+     */
+    #[TestWith([-10, false])]
+    #[TestWith([10, true])]
+    public function testASessionOlderThanTheMasterPasswordIsEnded(int $changedAfter, bool $isEnded): void
+    {
+        $this->givenAnInstalledInstance();
+        $this->session->setUserData(new UserDto(id: 7, login: 'admin'));
+
+        $vault = Vault::factory(new Crypt())->saveData('a_master_pass', 'a_key');
+        $this->session->setVault($vault->reKey('another_key', 'a_key'));
+
+        $this->configService = $this->createStub(ConfigService::class);
+        $this->configService->method('getByParam')->willReturn((string)($vault->getTimeSet() + $changedAfter));
+
+        $this->buildInitForAFreshSession(new Session())->initialize(IndexController::class);
+
+        self::assertSame($isEnded, !array_key_exists('context', $_SESSION));
     }
 
     /**
@@ -494,6 +523,7 @@ class InitSessionTest extends UnitaryTestCase
             $this->userProfileService ?? $this->createStub(UserProfileService::class),
             $uriContext,
             $this->userService,
+            $this->configService ?? $this->createStub(ConfigService::class),
             $this->sessionKeyService
         );
 
@@ -689,6 +719,7 @@ class InitSessionTest extends UnitaryTestCase
             $this->createStub(UserProfileService::class),
             $uriContext,
             $this->userService,
+            $this->configService ?? $this->createStub(ConfigService::class),
             $this->sessionKeyService
         );
     }
