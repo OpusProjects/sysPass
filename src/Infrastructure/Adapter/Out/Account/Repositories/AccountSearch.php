@@ -50,6 +50,11 @@ final class AccountSearch extends BaseRepository implements AccountSearchReposit
 {
     private readonly SelectInterface $query;
 
+    /**
+     * @var array<int, array{0: string, 1: array<string, mixed>}> The special filters of the search
+     */
+    private array $filters = [];
+
     public function __construct(
         DatabaseInterface        $database,
         Context                  $session,
@@ -112,7 +117,7 @@ final class AccountSearch extends BaseRepository implements AccountSearchReposit
         $this->accountFilterUser->buildFilter($accountSearchFilter->getGlobalSearch(), $this->query);
         $this->filterByFavorite($accountSearchFilter);
 
-        // The user's search dimensions (text, category, client, tags) are chained
+        // The user's search dimensions (text, special filters, category, client, tags) are chained
         // with the chosen operator: AND (default) — match all — or OR — match any.
         $this->filterByDimensions($accountSearchFilter);
 
@@ -135,6 +140,7 @@ final class AccountSearch extends BaseRepository implements AccountSearchReposit
     private function filterByDimensions(AccountSearchFilterDto $accountSearchFilter): void
     {
         $conditions = array_filter([
+            ...$this->filters,
             $this->buildTextFilter($accountSearchFilter),
             $this->buildCategoryFilter($accountSearchFilter),
             $this->buildClientFilter($accountSearchFilter),
@@ -314,10 +320,8 @@ final class AccountSearch extends BaseRepository implements AccountSearchReposit
     /**
      * @param int $userId
      * @param int $userGroupId
-     *
-     * @return SelectInterface
      */
-    public function withFilterForUser(int $userId, int $userGroupId): SelectInterface
+    public function withFilterForUser(int $userId, int $userGroupId): void
     {
         // Names of their own: the access filter binds :userId and :userGroupId for the signed-in
         // user in this same statement, and whichever is bound last answers for both.
@@ -329,178 +333,173 @@ final class AccountSearch extends BaseRepository implements AccountSearchReposit
                                     SELECT AccountToUserGroup.accountId FROM AccountToUserGroup WHERE AccountToUserGroup.accountId = Account.id AND AccountToUserGroup.userGroupId = :searchUserGroupId)',
         ];
 
-        return $this->query
-            ->where(sprintf('(%s)', join(sprintf(' %s ', AccountSearchConstants::FILTER_CHAIN_OR), $where)))
-            ->bindValues([
-                             'searchUserId' => $userId,
-                             'searchUserGroupId' => $userGroupId,
-                         ]);
+        $this->addFilter(
+            sprintf('(%s)', join(sprintf(' %s ', AccountSearchConstants::FILTER_CHAIN_OR), $where)),
+            [
+                'searchUserId' => $userId,
+                'searchUserGroupId' => $userGroupId,
+            ]
+        );
     }
 
     /**
      * @param int $userGroupId
-     *
-     * @return SelectInterface
      */
-    public function withFilterForGroup(int $userGroupId): SelectInterface
+    public function withFilterForGroup(int $userGroupId): void
     {
-        return $this->query
-            ->where(
-                '(Account.userGroupId = :searchGroupId OR Account.id IN (SELECT AccountToUserGroup.accountId FROM AccountToUserGroup WHERE AccountToUserGroup.accountId = id AND AccountToUserGroup.userGroupId = :searchGroupId))'
-            )
-            ->bindValues([
-                             'searchGroupId' => $userGroupId,
-                         ]);
+        $this->addFilter(
+            '(Account.userGroupId = :searchGroupId OR Account.id IN (SELECT AccountToUserGroup.accountId FROM AccountToUserGroup WHERE AccountToUserGroup.accountId = id AND AccountToUserGroup.userGroupId = :searchGroupId))',
+            [
+                'searchGroupId' => $userGroupId,
+            ]
+        );
     }
 
     /**
      * @param string $userGroupName
-     *
-     * @return SelectInterface
      */
-    public function withFilterForMainGroup(string $userGroupName): SelectInterface
+    public function withFilterForMainGroup(string $userGroupName): void
     {
         $userGroupNameLike = Filter::getLikePattern($userGroupName);
 
-        return $this->query
-            ->where('Account.userGroupName LIKE :userGroupName')
-            ->bindValues([
-                             'userGroupName' => $userGroupNameLike,
-                         ]);
+        $this->addFilter(
+            'Account.userGroupName LIKE :userGroupName',
+            [
+                'userGroupName' => $userGroupNameLike,
+            ]
+        );
     }
 
     /**
      * @param string $owner
-     *
-     * @return SelectInterface
      */
-    public function withFilterForOwner(string $owner): SelectInterface
+    public function withFilterForOwner(string $owner): void
     {
         $ownerLike = Filter::getLikePattern($owner);
 
-        return $this->query
-            ->where('(Account.userLogin LIKE :userLogin OR Account.userName LIKE :userName)')
-            ->bindValues([
-                             'userLogin' => $ownerLike,
-                             'userName' => $ownerLike,
-                         ]);
+        $this->addFilter(
+            '(Account.userLogin LIKE :userLogin OR Account.userName LIKE :userName)',
+            [
+                'userLogin' => $ownerLike,
+                'userName' => $ownerLike,
+            ]
+        );
     }
 
     /**
      * @param string $fileName
-     *
-     * @return SelectInterface
      */
-    public function withFilterForFile(string $fileName): SelectInterface
+    public function withFilterForFile(string $fileName): void
     {
         $fileNameLike = Filter::getLikePattern($fileName);
 
-        return $this->query
-            ->where(
-                '(Account.id IN (SELECT AccountFile.accountId FROM AccountFile WHERE AccountFile.name LIKE :fileName))'
-            )
-            ->bindValues([
-                             'fileName' => $fileNameLike,
-                         ]);
+        $this->addFilter(
+            '(Account.id IN (SELECT AccountFile.accountId FROM AccountFile WHERE AccountFile.name LIKE :fileName))',
+            [
+                'fileName' => $fileNameLike,
+            ]
+        );
     }
 
     /**
      * @param int $accountId
-     *
-     * @return SelectInterface
      */
-    public function withFilterForAccountId(int $accountId): SelectInterface
+    public function withFilterForAccountId(int $accountId): void
     {
-        return $this->query
-            ->where('Account.id = :accountId')
-            ->bindValues([
-                             'accountId' => $accountId,
-                         ]);
+        $this->addFilter(
+            'Account.id = :accountId',
+            [
+                'accountId' => $accountId,
+            ]
+        );
     }
 
     /**
      * @param string $clientName
-     *
-     * @return SelectInterface
      */
-    public function withFilterForClient(string $clientName): SelectInterface
+    public function withFilterForClient(string $clientName): void
     {
         $clientNameLike = Filter::getLikePattern($clientName);
 
-        return $this->query
-            ->where('Account.clientName LIKE :clientName')
-            ->bindValues([
-                             'clientName' => $clientNameLike,
-                         ]);
+        $this->addFilter(
+            'Account.clientName LIKE :clientName',
+            [
+                'clientName' => $clientNameLike,
+            ]
+        );
     }
 
     /**
      * @param string $categoryName
-     *
-     * @return SelectInterface
      */
-    public function withFilterForCategory(string $categoryName): SelectInterface
+    public function withFilterForCategory(string $categoryName): void
     {
         $categoryNameLike = Filter::getLikePattern($categoryName);
 
-        return $this->query
-            ->where('Account.categoryName LIKE :categoryName')
-            ->bindValues([
-                             'categoryName' => $categoryNameLike,
-                         ]);
+        $this->addFilter(
+            'Account.categoryName LIKE :categoryName',
+            [
+                'categoryName' => $categoryNameLike,
+            ]
+        );
     }
 
     /**
      * @param string $accountName
-     *
-     * @return SelectInterface
      */
-    public function withFilterForAccountNameRegex(string $accountName): SelectInterface
+    public function withFilterForAccountNameRegex(string $accountName): void
     {
-        return $this->query
-            ->where('Account.name REGEXP :nameRegex')
-            ->bindValues([
-                             'nameRegex' => $accountName,
-                         ]);
+        $this->addFilter(
+            'Account.name REGEXP :nameRegex',
+            [
+                'nameRegex' => $accountName,
+            ]
+        );
     }
 
-    public function withFilterForIsExpired(): SelectInterface
+    public function withFilterForIsExpired(): void
     {
-        return $this->query
-            ->where('(Account.passDateChange > 0 AND UNIX_TIMESTAMP() > Account.passDateChange)');
+        $this->addFilter(
+            '(Account.passDateChange > 0 AND UNIX_TIMESTAMP() > Account.passDateChange)'
+        );
     }
 
-    public function withFilterForIsNotExpired(): SelectInterface
+    public function withFilterForIsNotExpired(): void
     {
-        return $this->query
-            ->where(
-                '(Account.passDateChange = 0 OR Account.passDateChange IS NULL OR UNIX_TIMESTAMP() < Account.passDateChange)'
-            );
+        $this->addFilter(
+            '(Account.passDateChange = 0 OR Account.passDateChange IS NULL OR UNIX_TIMESTAMP() < Account.passDateChange)'
+        );
     }
 
     /**
      * @param int $userId
      * @param int $userGroupId
-     *
-     * @return SelectInterface
      */
-    public function withFilterForIsPrivate(int $userId, int $userGroupId): SelectInterface
+    public function withFilterForIsPrivate(int $userId, int $userGroupId): void
     {
-        return $this->query
-            ->where(
-                '((Account.isPrivate = 1 AND Account.userId = :userId) OR (Account.isPrivateGroup = 1 AND Account.userGroupId = :userGroupId))'
-            )
-            ->bindValues([
-                             'userId' => $userId,
-                             'userGroupId' => $userGroupId,
-                         ]);
+        $this->addFilter(
+            '((Account.isPrivate = 1 AND Account.userId = :userId) OR (Account.isPrivateGroup = 1 AND Account.userGroupId = :userGroupId))',
+            [
+                'userId' => $userId,
+                'userGroupId' => $userGroupId,
+            ]
+        );
     }
 
-    public function withFilterForIsNotPrivate(): SelectInterface
+    public function withFilterForIsNotPrivate(): void
     {
-        return $this->query
-            ->where(
-                '(Account.isPrivate = 0 OR Account.isPrivate IS NULL) AND (Account.isPrivateGroup = 0 OR Account.isPrivateGroup IS NULL)'
-            );
+        $this->addFilter(
+            '((Account.isPrivate = 0 OR Account.isPrivate IS NULL) AND (Account.isPrivateGroup = 0 OR Account.isPrivateGroup IS NULL))'
+        );
+    }
+
+    /**
+     * Keep a special filter (`owner:`, `is:expired`…) until the operator to chain it with is known
+     *
+     * @param array<string, mixed> $params
+     */
+    private function addFilter(string $condition, array $params = []): void
+    {
+        $this->filters[] = [$condition, $params];
     }
 }
