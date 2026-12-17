@@ -26,6 +26,8 @@ declare(strict_types=1);
 
 namespace SP\Tests\Integration\Infrastructure\Adapter\In\Web\Controllers\ItemPreset;
 
+use SP\Domain\ItemPreset\Models\Password;
+use PHPUnit\Framework\Attributes\TestWith;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\MockObject\Exception;
@@ -523,5 +525,39 @@ class ItemPresetTest extends IntegrationTestCase
         );
 
         self::assertCount(2, $rows);
+    }
+
+    /**
+     * A preset with no expiry was shown as one day, and saving the form made it so: the passwords of
+     * every account it applied to were due the day after.
+     *
+     * @throws ContainerExceptionInterface
+     * @throws Exception
+     * @throws NotFoundExceptionInterface
+     */
+    #[Test]
+    #[TestWith([0])]
+    #[TestWith([90])]
+    public function thePasswordExpiryIsShownAsItIsStored(int $days): void
+    {
+        $preset = (new ItemPreset(
+            ['id' => 100, 'type' => ItemPresetInterface::ITEM_TYPE_ACCOUNT_PASSWORD, 'userId' => 1, 'fixed' => 1]
+        ))->dehydrate(new Password(8, true, true, false, true, true, false, $days, 0));
+
+        // Every request looks for a session preset too, and this is not one.
+        $this->databaseQueryResolver = fn(QueryData $queryData): QueryResult =>
+            ($queryData->getQuery()->getBindValues()['id'] ?? null) === 100
+                ? new QueryResult([$preset])
+                : new QueryResult([], 1, 100);
+
+        ob_start();
+
+        IntegrationTestCase::runApp(
+            $this->buildContainer(IntegrationTestCase::buildRequest('get', 'index.php', ['r' => 'itemPreset/edit/100']))
+        );
+
+        $crawler = new Crawler(json_decode((string)ob_get_clean())->data->html);
+
+        self::assertSame((string)$days, $crawler->filterXPath('//input[@name="expire_time"]')->attr('value'));
     }
 }
