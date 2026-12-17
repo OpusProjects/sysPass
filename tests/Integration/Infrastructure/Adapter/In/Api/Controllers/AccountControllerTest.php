@@ -529,4 +529,21 @@ class AccountControllerTest extends ApiTestCase
         $this->assertSame(1, (int)$item->isPrivate);
         $this->assertSame($expiry, $item->passDateChange);
     }
+
+    /**
+     * A linked account answered with its own password, the one it had before, while the web showed
+     * the one of the account it is linked to.
+     */
+    public function testViewPassActionOfALinkedAccount(): void
+    {
+        $parentId = $this->createAccount()->body->itemId;
+        $id = $this->createAccount(
+            ['name' => 'API linked', 'pass' => 'an_old_one', 'parentId' => $parentId] + self::PARAMS
+        )->body->itemId;
+
+        $r = $this->callApi(AclActionsInterface::ACCOUNT_VIEW_PASS, ['id' => $id]);
+
+        $this->assertSame(200, $r->status);
+        $this->assertSame(self::PARAMS['pass'], $r->body->data->password);
+    }
 }
