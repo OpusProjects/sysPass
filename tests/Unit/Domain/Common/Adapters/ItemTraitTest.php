@@ -141,11 +141,11 @@ class ItemTraitTest extends UnitaryTestCase
     }
 
     /**
-     * A value that looks like a link is turned into one. The templates escape the field value
-     * before printing it, so this is markup for the read-only views, not a way to inject any.
+     * An address is read as it was written. It was wrapped in a link, and the form that shows the
+     * value saved the markup back in its place.
      */
     #[Test]
-    public function aLinkValueIsMadeClickable()
+    public function anAddressIsLeftAsItIs()
     {
         $service = $this->createStub(CustomFieldDataService::class);
         $service->method('getBy')->willReturn([$this->buildRow(['data' => 'ciphertext', 'key' => 'a key'])]);
@@ -153,10 +153,7 @@ class ItemTraitTest extends UnitaryTestCase
 
         $fields = $this->host->readCustomFields(self::MODULE_ID, 1, $service);
 
-        self::assertSame(
-            '<a href="https://example.invalid/x" target="_blank">https://example.invalid/x</a>',
-            $fields[0]->value
-        );
+        self::assertSame('https://example.invalid/x', $fields[0]->value);
     }
 
     /**

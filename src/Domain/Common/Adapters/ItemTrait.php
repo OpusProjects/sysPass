@@ -59,7 +59,7 @@ trait ItemTrait
         foreach ($customFieldDataService->getBy($moduleId, $itemId) as $item) {
             $valueEncrypted = !empty($item['data']) && !empty($item['key']);
             $value = $valueEncrypted
-                ? self::formatValue($customFieldDataService->decrypt($item['data'], $item['key']) ?? '')
+                ? $customFieldDataService->decrypt($item['data'], $item['key']) ?? ''
                 : $item['data'];
 
             $customField = new CustomFieldItem(
@@ -89,22 +89,6 @@ trait ItemTrait
         }
 
         return $customFields;
-    }
-
-    /**
-     * Format the field value
-     *
-     * @param $value string The field value
-     *
-     * @return string
-     */
-    private static function formatValue(string $value): string
-    {
-        if (preg_match('#https?://#', $value)) {
-            return sprintf('<a href="%s" target="_blank">%s</a>', $value, $value);
-        }
-
-        return $value;
     }
 
     /**
