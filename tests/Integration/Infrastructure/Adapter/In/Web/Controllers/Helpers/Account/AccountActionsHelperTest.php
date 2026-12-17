@@ -54,6 +54,7 @@ class AccountActionsHelperTest extends IntegrationTestCase
     private const ACCOUNT_ID = 100;
     private const PUBLIC_LINK_ID = 200;
     private const HISTORY_ID = 300;
+    private const PARENT_ID = 400;
     private const ANOTHER_USER_ID = 999;
     private const VIEWER_ID = 500;
 
@@ -675,5 +676,41 @@ class AccountActionsHelperTest extends IntegrationTestCase
         );
 
         return $container->get(AccountActionsHelper::class);
+    }
+
+    /**
+     * The password of an old version is asked for by the id of the version. The account's parent has
+     * no say in it, and naming it asked for the version with the parent's number instead.
+     */
+    #[Test]
+    public function thePasswordActionsOfAnOldVersionDoNotNameTheParentAccount(): void
+    {
+        foreach ([self::HISTORY_ID => [false, false], 0 => [true, true]] as $historyId => $expected) {
+            $permission = new AccountPermission(AclActionsInterface::ACCOUNT_VIEW, $historyId > 0);
+            $permission->setResultView(true);
+            $permission->setShowViewPass(true);
+
+            $actions = array_values(
+                array_filter(
+                    $this->helper()->getActionsGrouppedForAccount(
+                        $permission,
+                        new AccountActionsDto(self::ACCOUNT_ID, $historyId ?: null, self::PARENT_ID)
+                    ),
+                    static fn(DataGridActionInterface $action) => in_array(
+                        $action->getName(),
+                        ['View password', 'Copy Password to Clipboard'],
+                        true
+                    )
+                )
+            );
+
+            self::assertSame(
+                $expected,
+                array_map(
+                    static fn(DataGridActionInterface $action) => array_key_exists('parent-id', $action->getData()),
+                    $actions
+                )
+            );
+        }
     }
 }

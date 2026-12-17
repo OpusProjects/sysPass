@@ -309,10 +309,12 @@ final class AccountActionsHelper extends HelperBase
                                        ->addData('item-id', $accountActionsDto->getAccountId());
                 $actionCopy = $this->getCopyPassAction()
                                    ->addData('item-id', $accountActionsDto->getAccountId());
-            }
 
-            $actionViewPass->addData('parent-id', $accountActionsDto->getAccountParentId());
-            $actionCopy->addData('parent-id', $accountActionsDto->getAccountParentId());
+                // Only here: the script asks for the parent's password in place of the item's own,
+                // and for a version from the history the item is not an account.
+                $actionViewPass->addData('parent-id', $accountActionsDto->getAccountParentId());
+                $actionCopy->addData('parent-id', $accountActionsDto->getAccountParentId());
+            }
 
             $actions[] = $actionViewPass;
             $actions[] = $actionCopy;
