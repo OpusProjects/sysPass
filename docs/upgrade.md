@@ -77,13 +77,17 @@ error rather than a silent no-op.
 
 ## The migrations
 
-Two schema migrations ship today, plus one that rewrites configuration rather than rows.
+Six database migrations ship today, plus one that rewrites configuration rather than rows.
 
 | Version | Handler | What it does |
 |---|---|---|
 | `400.24210101` | `UpgradeDatabase` → `schemas/40024210101.sql` | Schema changes for the 4.0 rewrite |
 | `400.24240101` | `UpgradeDatabase` → `schemas/40024240101.sql` | Decodes HTML entities in 28 columns across 12 tables |
 | `400.24240101` | `UpgradeConfigText` | The same decode for `config.xml`, which SQL cannot reach |
+| `400.26112001` | `UpgradeDatabase` → `schemas/40026112001.sql` | Adds the tables of two-factor sign-in |
+| `400.26112101` | `UpgradeDatabase` → `schemas/40026112101.sql` | Lets an administrator require two-factor sign-in |
+| `400.26121701` | `UpgradeDatabase` → `schemas/40026121701.sql` | Stores every character, and whole logins in the event log |
+| `400.26121702` | `UpgradeDatabase` → `schemas/40026121702.sql` | Deletes the values of a custom field along with it |
 
 The pair at `400.24240101` exist because escaping moved from input to output. Text used to be run
 through `htmlspecialchars()` on the way in, so a category typed as `Q&A <b>notes</b>` was *stored*
@@ -117,13 +121,16 @@ connection.
 
 ## What is deliberately not migrated
 
-Two categories are left alone, and both would be worse to touch.
+Three things are left alone, and each would be worse to touch.
 
 - **`EventLog`** is a record of what happened. Rewriting it would be rewriting history.
 - **Encrypted custom field values.** Reading them requires the master password, which an upgrade
   does not have and should not ask for. The exclusion is enforced in the statement itself, which
   joins `CustomFieldData` to its definition on `isEncrypted = 0` — unencrypted values are decoded
   like any other text, encrypted ones keep whatever form they were stored in.
+- **Repeated names.** A fresh installation holds client, group and profile names and user logins
+  unique in the database. One that came from sysPass 3 may already hold two that are equal, and
+  which of them is the right one is for an administrator to decide.
 
 ---
 
