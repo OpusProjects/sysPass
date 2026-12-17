@@ -71,12 +71,12 @@ abstract class AccountHelperBase extends HelperBase
     final public function initializeFor(int $actionId): void
     {
         if (!$this->acl->checkUserAccess($actionId)) {
-            throw new UnauthorizedPageException(SPException::INFO);
+            throw new UnauthorizedPageException(type: SPException::INFO);
         }
 
         if (!$this->masterPassService->checkUserUpdateMPass($this->context->getUserData()->lastUpdateMPass ?? 0)
         ) {
-            throw new UpdatedMasterPassException(SPException::INFO);
+            throw new UpdatedMasterPassException(type: SPException::INFO);
         }
 
         $this->actionId = $actionId;

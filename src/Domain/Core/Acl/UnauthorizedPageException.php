@@ -26,8 +26,8 @@ declare(strict_types=1);
 
 namespace SP\Domain\Core\Acl;
 
-use Exception;
 use SP\Domain\Core\Exceptions\SPException;
+use Throwable;
 
 use function SP\__u;
 
@@ -37,18 +37,19 @@ use function SP\__u;
 final class UnauthorizedPageException extends SPException
 {
     /**
-     * SPException constructor.
-     *
-     * @param int $type
-     * @param int $code
-     * @param Exception|null $previous
+     * The text is always the same one unless another is given
      */
-    public function __construct(int $type, int $code = 0, ?Exception $previous = null)
-    {
+    public function __construct(
+        ?string    $message = null,
+        int        $type = SPException::ERROR,
+        ?string    $hint = null,
+        int|string $code = 0,
+        ?Throwable $previous = null
+    ) {
         parent::__construct(
-            __u('You don\'t have permission to access this page'),
+            $message ?? __u('You don\'t have permission to access this page'),
             $type,
-            __u('Please contact to the administrator'),
+            $hint ?? __u('Please contact to the administrator'),
             $code,
             $previous
         );

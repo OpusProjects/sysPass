@@ -77,7 +77,7 @@ final class SearchController extends ControllerBase
     public function searchAction(): ActionResponse
     {
         if (!$this->acl->checkUserAccess(AclActionsInterface::TRACK_SEARCH)) {
-            throw new UnauthorizedActionException(SPException::ERROR);
+            throw new UnauthorizedActionException(type: SPException::ERROR);
         }
 
         $this->view->addTemplate('datagrid-table', 'grid');

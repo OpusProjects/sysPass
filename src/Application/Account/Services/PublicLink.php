@@ -241,7 +241,7 @@ final class PublicLink extends Service implements PublicLinkService
     private function requirePasswordPermission(): void
     {
         if (!$this->acl->checkUserAccess(AclActionsInterface::ACCOUNT_VIEW_PASS)) {
-            throw new AccountPermissionException(SPException::ERROR);
+            throw new AccountPermissionException(type: SPException::ERROR);
         }
     }
 

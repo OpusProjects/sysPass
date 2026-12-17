@@ -35,6 +35,10 @@ use SP\Domain\Common\Adapters\PrintableTrait;
  * Class Model
  *
  * @implements ArrayAccess<string, mixed>
+ *
+ * Its copies are built with the constructor, so every model takes the same parameters
+ *
+ * @phpstan-consistent-constructor
  */
 abstract class Model implements JsonSerializable, ArrayAccess
 {

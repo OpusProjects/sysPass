@@ -27,6 +27,8 @@ namespace SP\Domain\Core\Messages;
 
 /**
  * Class MessageBase
+ *
+ * @phpstan-consistent-constructor
  */
 abstract class MessageBase implements MessageInterface
 {

@@ -27,7 +27,6 @@ declare(strict_types=1);
 namespace SP\Tests\Unit\Domain\Core\Acl;
 
 use Exception;
-use TypeError;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use SP\Domain\Core\Acl\UnauthorizedActionException;
@@ -73,7 +72,7 @@ class UnauthorizedActionExceptionTest extends UnitaryTestCase
     {
         $previous = new Exception('acl lookup failed');
 
-        $exception = new UnauthorizedActionException(SPException::WARNING, 42, $previous);
+        $exception = new UnauthorizedActionException(type: SPException::WARNING, code: 42, previous: $previous);
 
         self::assertSame(SPException::WARNING, $exception->getType());
         self::assertSame(42, $exception->getCode());
@@ -82,39 +81,26 @@ class UnauthorizedActionExceptionTest extends UnitaryTestCase
     }
 
     /**
-     * The inherited static factories cannot be used on this class, and that is worth knowing here
-     * rather than from a fatal.
-     *
-     * `SPException` offers `error()`, `info()`, `critical()`, `warning()` and `from()`, each of
-     * which does `new static($message, …)`. This class fixes its own message and takes an
-     * `int $type` first instead, so `UnauthorizedActionException::error('...')` hands a string to a
-     * parameter declared `int` and dies. The idiom is used everywhere else in the codebase —
-     * `ServiceException::error(…)`, `ValidationException::error(…)` — which is exactly why reaching
-     * for it here is a natural mistake.
-     *
-     * Pinned rather than fixed: the four fixed-message exceptions are constructed at some twenty
-     * sites that all pass a type first, so changing the signature is wide, behaviour-neutral churn
-     * to close a trap nobody has yet stepped in. `new` with a type is the way to raise these.
+     * The inherited factories build the class they are called on, as they do for every other
+     * exception. This class took its type first, so the message went into it and the call died.
      */
     #[Test]
-    public function theInheritedStaticFactoriesDoNotWorkOnAFixedMessageException(): void
+    public function theInheritedFactoriesBuildIt(): void
     {
-        $this->expectException(TypeError::class);
-        // Named, so this cannot pass on a TypeError raised for some unrelated reason: the failure
-        // has to be the message arriving where the type belongs.
-        $this->expectExceptionMessage('Argument #1 ($type) must be of type int, string given');
+        $exception = UnauthorizedActionException::info('a message of its own');
 
-        UnauthorizedActionException::error('a message this class has no room for');
+        self::assertSame('a message of its own', $exception->getMessage());
+        self::assertSame(SPException::INFO, $exception->getType());
+        self::assertSame('Please contact to the administrator', $exception->getHint());
     }
 
     /**
-     * And the way that does work, so the pin above says what to do instead rather than only what
-     * not to do.
+     * With only the type, it carries the standard denial.
      */
     #[Test]
-    public function raisingItMeansConstructingItWithATypeInstead(): void
+    public function aTypeAloneKeepsTheStandardMessage(): void
     {
-        $exception = new UnauthorizedActionException(SPException::INFO);
+        $exception = new UnauthorizedActionException(type: SPException::INFO);
 
         self::assertSame(SPException::INFO, $exception->getType());
         self::assertSame('You don\'t have permission to do this operation', $exception->getMessage());

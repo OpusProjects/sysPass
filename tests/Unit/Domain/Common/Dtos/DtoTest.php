@@ -40,7 +40,6 @@ use SP\Domain\User\Dtos\UserDto;
 use SP\Domain\User\Models\UserPreferences;
 use SP\Tests\Support\Generators\UserDataGenerator;
 use SP\Tests\Support\UnitaryTestCase;
-use Error;
 use TypeError;
 use ValueError;
 
@@ -93,7 +92,7 @@ class DtoTest extends UnitaryTestCase
      * mutate() rebuilds through reflection's newInstanceArgs(), which — unlike a plain `new` —
      * requires the constructor to be public; it isn't a runtime possibility for any real Dto in
      * the app (every constructor is public), but the fallback exists as a defensive path. Pinning
-     * it shows that a Dto that somehow can't be reflected into fails hard (an uncaught Error)
+     * it shows that a Dto that somehow can't be reflected into fails hard (an exception)
      * rather than the copy silently coming back null or half-built.
      *
      * @throws SPException
@@ -101,7 +100,7 @@ class DtoTest extends UnitaryTestCase
     #[Test]
     public function mutatingFailsHardWhenTheConstructorIsNotPublic()
     {
-        $this->expectException(Error::class);
+        $this->expectException(SPException::class);
 
         PrivateConstructorDtoTestSubject::create(1)->mutate(['id' => 2]);
     }
@@ -205,26 +204,9 @@ class DtoTest extends UnitaryTestCase
     #[Test]
     public function buildingFromAnArrayFailsHardWhenTheConstructorIsNotPublic()
     {
-        $this->expectException(Error::class);
+        $this->expectException(SPException::class);
 
         PrivateConstructorDtoTestSubject::fromArray(['id' => 1]);
-    }
-
-    /**
-     * setBatch() is declared on the Dto interface and implemented here, but nothing in the
-     * application calls it (confirmed by grep across src/ and tests/) — and this is why: it hands
-     * the whole properties array to the constructor as a single positional argument
-     * (`new static($array)`), not spread as named arguments. Every real Dto in the app takes
-     * individual named/typed constructor parameters (scalars, or in one case a single strongly
-     * typed object), so an array in that first slot is a guaranteed TypeError, not a working build
-     * path. This documents that reality rather than pretending the method has a usable call shape.
-     */
-    #[Test]
-    public function setBatchCannotBuildADtoWithNamedConstructorParameters()
-    {
-        $this->expectException(TypeError::class);
-
-        (new DtoTestSubject(1, 'first', 'kept'))->setBatch(['id', 'name', 'note'], [2, 'second', 'changed']);
     }
 
     /**

@@ -104,7 +104,7 @@ abstract class SimpleControllerBase
     protected function checkAccess(int $action): void
     {
         if (!$this->acl->checkUserAccess($action) && !$this->session->getUserData()->isAdminApp) {
-            throw new UnauthorizedPageException(SPException::INFO);
+            throw new UnauthorizedPageException(type: SPException::INFO);
         }
     }
 }

@@ -57,7 +57,7 @@ final class UnlockController extends TrackBase
     {
         try {
             if (!$this->acl->checkUserAccess(AclActionsInterface::TRACK_UNLOCK)) {
-                throw new UnauthorizedActionException(SPException::ERROR);
+                throw new UnauthorizedActionException(type: SPException::ERROR);
             }
 
             $this->trackService->unlock($id);

@@ -102,9 +102,9 @@ class ErrorUtilTest extends IntegrationTestCase
 
         foreach (
             [
-                new UnauthorizedPageException(SPException::INFO),
-                new AccountPermissionException(SPException::INFO),
-                new UpdatedMasterPassException(SPException::INFO),
+                new UnauthorizedPageException(type: SPException::INFO),
+                new AccountPermissionException(type: SPException::INFO),
+                new UpdatedMasterPassException(type: SPException::INFO),
                 new SPException('Something else'),
             ] as $exception
         ) {
