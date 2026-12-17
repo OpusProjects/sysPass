@@ -568,4 +568,12 @@ class AccountSearchTest extends UnitaryTestCase
             (string)preg_replace('/\s+/', ' ', $this->searchedQuery($filter)->getStatement())
         );
     }
+
+    /**
+     * A repeated tag asked for one more than an account can have, and nothing was found.
+     */
+    public function testARepeatedTagIsCountedOnce(): void
+    {
+        self::assertSame([3, 5], AccountSearchFilterDto::build('')->setTagsId([3, 5, 3])->getTagsId());
+    }
 }
