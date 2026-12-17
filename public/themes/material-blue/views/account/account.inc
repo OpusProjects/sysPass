@@ -112,8 +112,9 @@ $showCustomFields = count($_getvar('customFields', [])) > 0;
               data-action-route="<?php
               echo $_e($_getvar('formRoute') ?: ''); ?>"
               data-item-id="<?php
-              echo $_e($_getvar('accountId') ?: ''); ?>"
-              data-hash="">
+              echo $_e($_getvar('accountId') ?: ''); ?>" <?php
+        // With it, a form that nobody changed is not sent. A copy is new as it is.
+        echo $_getvar('copyAction') ? '' : 'data-hash=""'; ?>>
 
             <input type="hidden" name="sk" value="<?php
             echo $sk ?? ''; ?>">
@@ -278,14 +279,18 @@ $showCustomFields = count($_getvar('customFields', [])) > 0;
                         </td>
                     </tr>
                     <?php
-                    if ($accountAcl->isShowPass()): ?>
+                    if ($accountAcl->isShowPass()):
+                        // The copy of a linked account is linked as well, and has the password of the
+                        // other one. Picking another option changes it on the page.
+                        $usesLinkedPass = !$showLinked && $_getvar('usesLinkedPass', false); ?>
                         <tr>
                             <td class="descField"><?php
                                 echo __('Password'); ?></td>
                             <td class="valField">
                                 <div class="mdl-textfield mdl-js-textfield mdl-textfield--floating-label">
                                     <input id="password" name="password"
-                                           type="password" required
+                                           type="password" <?php
+                                           echo $usesLinkedPass ? 'disabled' : 'required'; ?>
                                            class="mdl-textfield__input mdl-color-text--indigo-400 passwordfield__input"
                                            maxlength="255"
                                            autocomplete="off">
@@ -302,7 +307,8 @@ $showCustomFields = count($_getvar('customFields', [])) > 0;
                                 <div class="mdl-textfield mdl-js-textfield mdl-textfield--floating-label">
                                     <input id="password_repeat"
                                            name="password_repeat"
-                                           type="password" required
+                                           type="password" <?php
+                                           echo $usesLinkedPass ? 'disabled' : 'required'; ?>
                                            class="mdl-textfield__input mdl-color-text--indigo-400"
                                            maxlength="255" autocomplete="off">
                                     <label class="mdl-textfield__label"
