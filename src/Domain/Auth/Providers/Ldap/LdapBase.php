@@ -101,6 +101,14 @@ abstract class LdapBase implements LdapService
     }
 
     /**
+     * Whether the group is set by its DN rather than by its name.
+     */
+    protected function isGroupDn(): bool
+    {
+        return stripos($this->ldapParams->getGroup() ?? '', 'cn=') === 0;
+    }
+
+    /**
      * @return string
      */
     protected function getGroupFromParams(): string
@@ -111,7 +119,7 @@ abstract class LdapBase implements LdapService
             return '';
         }
 
-        if (stripos($group, 'cn') === 0) {
+        if ($this->isGroupDn()) {
             return LdapUtil::getGroupName($group) ?: '';
         }
 
@@ -124,7 +132,7 @@ abstract class LdapBase implements LdapService
      */
     protected function getGroupDn(): string
     {
-        if (stripos($this->ldapParams->getGroup(), 'cn') === 0) {
+        if ($this->isGroupDn()) {
             return $this->ldapParams->getGroup();
         }
 

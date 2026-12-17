@@ -45,7 +45,9 @@ class LdapUtilTest extends UnitaryTestCase
             ['sn=TestGroup,dc=foor,dc=bar', null],
             ['uid=TestGroup,dc=foor,dc=bar', null],
             ['ou=TestGroup,dc=foor,dc=bar', null],
-            ['cn=TestGroup', null]
+            ['cn=TestGroup', null],
+            ['cn=Smith\\, John,ou=Test,dc=bar', 'Smith, John'],
+            ['cn=Smith\\2C John,ou=Test,dc=bar', 'Smith, John'],
         ];
     }
 
