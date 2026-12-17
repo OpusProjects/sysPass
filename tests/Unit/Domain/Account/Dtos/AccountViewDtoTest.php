@@ -198,4 +198,21 @@ class AccountViewDtoTest extends UnitaryTestCase
         self::assertNull($dto->getTags());
         self::assertSame('An account', $dto->getName());
     }
+
+    /**
+     * Accounts imported in sysPass 3 have no value in the private columns. Their public links failed
+     * on every visit, each one using up a view.
+     *
+     * @throws SPException
+     */
+    #[Test]
+    public function anAccountWithNoPrivateFlagsIsNotPrivate(): void
+    {
+        $dto = AccountViewDto::fromModel(
+            new Simple(array_merge(self::ROW, ['isPrivate' => null, 'isPrivateGroup' => null]))
+        );
+
+        self::assertFalse($dto->isPrivate());
+        self::assertFalse($dto->isPrivateGroup());
+    }
 }

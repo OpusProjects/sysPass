@@ -58,8 +58,10 @@ class AccountViewDto extends Dto
         public readonly int     $userEditId,
         public readonly string  $userEditName,
         public readonly string  $userEditLogin,
-        public readonly bool    $isPrivate,
-        public readonly bool    $isPrivateGroup,
+        // Nullable because the columns are: sysPass 3 left both unset in the accounts it imported,
+        // and the links created for those carry the null inside.
+        public readonly ?bool   $isPrivate,
+        public readonly ?bool   $isPrivateGroup,
         public readonly int     $userGroupId,
         public readonly string  $userGroupName,
         public readonly bool    $otherUserEdit,
@@ -168,12 +170,12 @@ class AccountViewDto extends Dto
 
     public function isPrivate(): bool
     {
-        return $this->isPrivate;
+        return (bool)$this->isPrivate;
     }
 
     public function isPrivateGroup(): bool
     {
-        return $this->isPrivateGroup;
+        return (bool)$this->isPrivateGroup;
     }
 
     public function getUserGroupId(): int
