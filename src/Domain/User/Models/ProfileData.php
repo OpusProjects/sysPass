@@ -56,7 +56,14 @@ class ProfileData extends Model
         return $this->constrainedTo($actorProfile)->toArray() !== $this->toArray();
     }
 
-    public function constrainedTo(?ProfileData $actorProfile): ProfileData
+    /**
+     * This profile with the permissions that the actor may decide on, which are their own
+     *
+     * @param ProfileData|null $stored The profile being edited. What the actor may not decide on is
+     *                                 left as it is there; without one, as in a new profile, it is
+     *                                 not granted.
+     */
+    public function constrainedTo(?ProfileData $actorProfile, ?ProfileData $stored = null): ProfileData
     {
         $mutations = [];
 
@@ -71,7 +78,9 @@ class ProfileData extends Model
                 continue;
             }
 
-            $mutations[$property] = $value && ($actorProfile !== null && $actorProfile->$getter());
+            $mutations[$property] = $actorProfile !== null && $actorProfile->$getter()
+                ? $value
+                : $stored !== null && $stored->$getter();
         }
 
         return $this->mutate($mutations);

@@ -239,8 +239,8 @@ class ProfileControllerTest extends ApiTestCase
             'profile' => json_encode(['accView' => true]),
         ]);
 
-        $this->assertSame(500, $r->status);
-        $this->assertSame('Error while updating the profile', $r->body->error->message);
+        $this->assertSame(404, $r->status);
+        $this->assertSame('Profile not found', $r->body->error->message);
     }
 
     public function testDeleteAction(): void

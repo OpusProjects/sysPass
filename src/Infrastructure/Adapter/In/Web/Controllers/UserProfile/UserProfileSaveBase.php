@@ -59,6 +59,6 @@ abstract class UserProfileSaveBase extends ControllerBase
 
         $this->userProfileService = $userProfileService;
         $this->customFieldService = $customFieldService;
-        $this->form = new UserProfileForm($application, $this->request);
+        $this->form = new UserProfileForm($application, $this->request, $userProfileService);
     }
 }
