@@ -67,6 +67,9 @@ use Symfony\Component\DomCrawler\Crawler;
 #[InjectVault]
 class AccountTest extends IntegrationTestCase
 {
+    /** Over 50 bytes, with a space and a multibyte letter where a wrap would fall. */
+    private const LONG_TEXT = 'correct horse battery staple correct horse batter ñandú ñandú ñandú';
+
     private const UNLISTABLE_ACCOUNT_NAME = 'an-account-this-user-cannot-list';
 
     private const OWNER_NAME = 'Fixture Person';
@@ -1254,5 +1257,44 @@ class AccountTest extends IntegrationTestCase
         )->extract(['id']);
 
         self::assertCount(3, $filter);
+    }
+
+    /**
+     * The copy button takes the password from the page, so the page has to hold it as it is. It
+     * was wrapped every 50 bytes, which took out a space or split a letter at the edge.
+     *
+     * @throws ContainerExceptionInterface
+     * @throws Exception
+     * @throws NotFoundExceptionInterface
+     */
+    #[Test]
+    #[BodyChecker('outputCheckerLongPassword')]
+    #[InjectCrypt]
+    public function aLongPasswordIsShownAsItIs(): void
+    {
+        $this->addDatabaseMapperResolver(
+            AccountPassItemWithIdAndName::class,
+            new QueryResult([
+                AccountPassItemWithIdAndName::buildFromSimpleModel(
+                    AccountDataGenerator::factory()->buildAccountDataView()->mutate(['login' => self::LONG_TEXT])
+                ),
+            ])
+        );
+
+        IntegrationTestCase::runApp(
+            $this->buildContainer(
+                IntegrationTestCase::buildRequest('get', 'index.php', ['r' => 'account/viewPass/id/123'])
+            )
+        );
+    }
+
+    private function outputCheckerLongPassword(string $output): void
+    {
+        $html = json_decode($output)->data->html;
+
+        self::assertSame(
+            self::LONG_TEXT,
+            (new Crawler($html))->filterXPath('//td[contains(@class, "dialog-user-text")]')->text(null, false)
+        );
     }
 }
