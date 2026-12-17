@@ -26,6 +26,7 @@ declare(strict_types=1);
 
 namespace SP\Tests\Unit\Application\Account\Services;
 
+use SP\Domain\Core\Exceptions\CryptException;
 use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\MockObject\Exception;
@@ -295,8 +296,7 @@ class AccountMasterPasswordTest extends UnitaryTestCase
     /**
      * AccountHistory.mPassHash records which master password a row is currently encrypted under.
      * A row whose hash doesn't match the one being rotated away from (e.g. left over from an
-     * earlier, aborted rotation) is skipped rather than decrypted with the wrong key — decrypting
-     * it under the current master pass would produce garbage, not the real password. Skipping it
+     * earlier, aborted rotation) and that the current master password does not open is skipped. That
      * is also not counted as an error, so a rotation full of such rows still completes rather than
      * aborting.
      *
@@ -317,14 +317,37 @@ class AccountMasterPasswordTest extends UnitaryTestCase
         $this->accountHistory->expects(self::once())
                              ->method('getAccountsPassData')
                              ->willReturn([$mismatched]);
-        $this->crypt->expects(self::never())
-                    ->method('decrypt');
+        $this->crypt->expects(self::once())
+                    ->method('decrypt')
+                    ->willThrowException(CryptException::error('test'));
         $this->accountCrypt->expects(self::never())
                            ->method('getPasswordEncrypted');
         $this->accountHistory->expects(self::never())
                              ->method('updatePasswordMasterPass');
 
         $this->accountMasterPassword->updateHistoryMasterPassword($request);
+    }
+
+    /**
+     * The hash is salted, so storing the same master password again gives another one. The entries
+     * kept from before were skipped for it, and their passwords were lost with the next change.
+     *
+     * @throws ServiceException
+     */
+    public function testUpdateHistoryMasterPasswordTakesARowWithAnotherHashOfTheSamePassword(): void
+    {
+        $history = AccountDataGenerator::factory()
+                                       ->buildAccountHistoryData()
+                                       ->mutate(['mPassHash' => 'another-hash-of-it']);
+
+        $this->accountHistory->method('getAccountsPassData')->willReturn([$history]);
+        $this->crypt->expects(self::once())->method('decrypt')->willReturn('the-password');
+        $this->accountCrypt->method('getPasswordEncrypted')->willReturn(new EncryptedPassword('a', 'b'));
+        $this->accountHistory->expects(self::once())->method('updatePasswordMasterPass');
+
+        $this->accountMasterPassword->updateHistoryMasterPassword(
+            new UpdateMasterPassRequest(self::$faker->password(), self::$faker->password(), 'the-current-hash')
+        );
     }
 
     /**
