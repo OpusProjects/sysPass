@@ -57,8 +57,9 @@ final readonly class PathsContext implements ArrayAccess
 
     /**
      * @inheritDoc
+     * @return string
      */
-    public function offsetGet(mixed $offset): mixed
+    public function offsetGet(mixed $offset): string
     {
         return $this->paths->offsetGet($offset);
     }
@@ -92,10 +93,6 @@ final readonly class PathsContext implements ArrayAccess
     public function addPaths(array $paths): void
     {
         foreach ($paths as $pathSpec) {
-            if (!is_array($pathSpec)) {
-                throw new ValueError('Path spec must be an array');
-            }
-
             $this->addPath(...$pathSpec);
         }
     }

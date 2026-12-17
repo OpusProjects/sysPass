@@ -35,7 +35,7 @@ readonly class Password implements PresetInterface
     private const PRESET_TYPE = 'password';
 
     public const EXPIRE_TIME_MULTIPLIER = 86400;
-    private int|float $expireTime;
+    private int $expireTime;
 
     public function __construct(
         private int     $length,

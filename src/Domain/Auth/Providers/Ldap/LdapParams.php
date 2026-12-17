@@ -110,7 +110,7 @@ final class LdapParams
 
         $data = preg_match(sprintf("#%s#i", self::REGEX_SERVER), $params['server'], $serverAndPort);
 
-        if ($data !== 1 || empty($serverAndPort)) {
+        if ($data !== 1) {
             throw ValidationException::error(__u('Wrong LDAP parameters'));
         }
 
@@ -260,12 +260,12 @@ final class LdapParams
         return $this;
     }
 
-    public function getBindDn(): ?string
+    public function getBindDn(): string
     {
         return $this->bindDn;
     }
 
-    public function getBindPass(): ?string
+    public function getBindPass(): string
     {
         return $this->bindPass;
     }
@@ -282,7 +282,7 @@ final class LdapParams
         return $this;
     }
 
-    public function getServer(): ?string
+    public function getServer(): string
     {
         return $this->server;
     }
