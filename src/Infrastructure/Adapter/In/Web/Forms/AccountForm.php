@@ -126,7 +126,10 @@ final class AccountForm extends FormBase implements FormInterface
             'clientId' => $this->request->analyzeInt('client_id'),
             'categoryId' => $this->request->analyzeInt('category_id'),
             'pass' => $this->request->analyzeEncrypted('password'),
-            'userId' => $this->request->analyzeInt('owner_id', $this->context->getUserData()->id),
+            // No default: an owner the form leaves blank is "no change" in an edit, and the service
+            // gives a new account to whoever creates it. Defaulting to the signed-in user here
+            // made them the owner of every account in a bulk edit.
+            'userId' => $this->request->analyzeInt('owner_id'),
             'url' => $this->request->analyzeString('url'),
             'notes' => $this->request->analyzeUnsafeString('notes'),
             // Keyed by the DTO's own property names: Dto::fromArray() matches constructor

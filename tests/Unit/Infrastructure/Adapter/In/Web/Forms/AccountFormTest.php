@@ -343,4 +343,17 @@ final class AccountFormTest extends UnitaryTestCase
 
         return $request;
     }
+
+    /**
+     * A bulk edit leaves the owner blank to keep each account's own. Filling in the signed-in user
+     * handed them every selected account.
+     */
+    public function testABlankOwnerIsNotTheSignedInUser(): void
+    {
+        $form = $this->buildForm($this->mockAccountRequest());
+
+        self::assertNull(
+            $form->validateFor(AclActionsInterface::ACCOUNTMGR_BULK_EDIT, 42)->getItemData()->userId
+        );
+    }
 }
