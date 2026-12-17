@@ -26,6 +26,7 @@ declare(strict_types=1);
 
 namespace SP\Tests\Integration\Infrastructure\Adapter\In\Web\Controllers\Account;
 
+use SP\Tests\Support\LegacyData;
 use SP\Domain\Core\Acl\AclActionsInterface;
 use SP\Domain\Core\Acl\AclInterface;
 use Defuse\Crypto\Exception\EnvironmentIsBrokenException;
@@ -199,6 +200,59 @@ class AccountTest extends IntegrationTestCase
         );
 
         IntegrationTestCase::runApp($container);
+    }
+
+    /**
+     * The links made in sysPass 3 hold its own classes, and what it did not read is left at its
+     * defaults. Each visit to one ended in an error and used up a view.
+     *
+     * @throws ContainerExceptionInterface
+     * @throws CryptException
+     * @throws EnvironmentIsBrokenException
+     * @throws Exception
+     * @throws NotFoundExceptionInterface
+     */
+    #[Test]
+    #[BodyChecker('outputCheckerViewLink')]
+    public function viewLinkOfSysPass3(): void
+    {
+        $account = [
+            'id' => 1, 'userId' => 0, 'userGroupId' => 0, 'userEditId' => 0, 'name' => 'An account',
+            'clientId' => 0, 'categoryId' => 0, 'login' => 'a_login', 'url' => '', 'pass' => 'a_password',
+            'key' => null, 'notes' => '', 'otherUserEdit' => false, 'otherUserGroupEdit' => false,
+            'dateAdd' => 0, 'dateEdit' => 0, 'countView' => 0, 'countDecrypt' => 0, 'isPrivate' => 0,
+            'isPrivateGroup' => 0, 'passDate' => 0, 'passDateChange' => 0, 'parentId' => 0,
+            'usersId' => [], 'userGroupsId' => [], 'tags' => [], 'categoryName' => 'A category',
+            'clientName' => 'A client', 'userGroupName' => '', 'userName' => '', 'userLogin' => '',
+            'userEditName' => '', 'userEditLogin' => '', 'publicLinkHash' => '',
+        ];
+
+        $publicLinkKey = new PublicLinkKey($this->passwordSalt);
+        $vault = Vault::factory(new Crypt())->saveData(
+            LegacyData::build('SP\\DataModel\\AccountExtData', $account, array_keys($account)),
+            $publicLinkKey->getKey()
+        );
+
+        $publicLink = PublicLinkDataGenerator::factory()->buildPublicLink()->mutate(
+            [
+                'dateExpire' => time() + 100,
+                'maxCountViews' => 3,
+                'countViews' => 0,
+                'hash' => $publicLinkKey->getHash(),
+                'data' => LegacyData::serialize($vault, 'SP\\Core\\Crypt\\Vault')
+            ]
+        );
+        $this->addDatabaseMapperResolver(PublicLink::class, new QueryResult([$publicLink]));
+
+        IntegrationTestCase::runApp(
+            $this->buildContainer(
+                IntegrationTestCase::buildRequest(
+                    'get',
+                    'index.php',
+                    ['r' => 'account/viewLink/' . self::$faker->sha1()]
+                )
+            )
+        );
     }
 
     /**

@@ -121,21 +121,7 @@ final readonly class LegacySerializedData
      */
     public static function toJson(string $serialized, string $class): string
     {
-        // No class is instantiated: whatever the blob names arrives as an incomplete object, and
-        // only its property values are taken from it.
-        $value = @unserialize($serialized, ['allowed_classes' => false]);
-
-        if (!is_object($value)) {
-            throw SPException::error(__u('Couldn\'t deserialize the data'));
-        }
-
-        $legacy = [];
-
-        foreach ((array)$value as $key => $item) {
-            // Protected and private names carry "\0*\0" and "\0Class\0" prefixes.
-            $legacy[substr((string)$key, (int)strrpos("\0" . $key, "\0"))] = $item;
-        }
-
+        $legacy = Serde::deserializeProperties($serialized);
         $reflection = new ReflectionClass($class);
         $defaults = self::constructorDefaults($reflection);
         $values = [];
