@@ -76,10 +76,12 @@ trait SerializedModel
 
     private function parseAttribute(callable $callback): mixed
     {
-        $reflectionClass = new ReflectionClass($this);
-
-        foreach ($reflectionClass->getAttributes(Hydratable::class) as $attribute) {
-            return $callback($attribute->newInstance());
+        // A class does not inherit the attributes of its parent, and the models that add the columns
+        // of a join are children of the one that has it.
+        for ($class = new ReflectionClass($this); $class !== false; $class = $class->getParentClass()) {
+            foreach ($class->getAttributes(Hydratable::class) as $attribute) {
+                return $callback($attribute->newInstance());
+            }
         }
 
         return null;
