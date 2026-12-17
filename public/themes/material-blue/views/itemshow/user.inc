@@ -265,10 +265,9 @@ $user = $_getvar('user');
                         <textarea class="mdl-textfield__input" rows="3"
                                   id="notes" name="notes"
                                   maxlength="1000" <?php
-                        echo $_e($_getvar('readonly')); ?>>
-                            <?php
-                            echo $_e($user->getNotes()); ?>
-                        </textarea>
+                        echo $_e($_getvar('readonly')); ?>><?php
+                            // With nothing around, which would be part of the text
+                            echo $_e($user->getNotes()); ?></textarea>
                                 <label class="mdl-textfield__label"
                                        for="notes"><?php
                                     echo __('Notes'); ?></label>
