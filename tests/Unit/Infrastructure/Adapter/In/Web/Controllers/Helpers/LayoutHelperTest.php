@@ -536,6 +536,23 @@ class LayoutHelperTest extends UnitaryTestCase
             $acl
         );
     }
+
+    /**
+     * The script forgets the pages to go back to when the attribute it reads says so. The views gave
+     * it another name, so Back went on to the sections opened before.
+     */
+    public function testTheMenuNamesTheHistoryResetAsTheScriptReadsIt(): void
+    {
+        $root = REAL_APP_ROOT;
+        $script = (string)file_get_contents($root . '/public/js/app-triggers.min.js');
+        $sources = file_get_contents($root . '/public/themes/material-blue/views/_partials/fixed-header.inc')
+                   . file_get_contents($root . '/src/Infrastructure/Adapter/In/Web/Controllers/Helpers/LayoutHelper.php');
+
+        self::assertStringContainsString('data-history-reset', $script);
+        self::assertStringContainsString('data-history-reset="1"', $sources);
+        self::assertStringContainsString("'history-reset' => 1", $sources);
+        self::assertStringNotContainsStringIgnoringCase('historyReset', $sources);
+    }
 }
 
 /**
