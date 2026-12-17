@@ -440,7 +440,8 @@ final class Account extends Service implements AccountService
                 }
 
                 $accountCreateDto = $accountCreateDto->withEncryptedPassword(
-                    $this->accountCryptService->getPasswordEncrypted($accountCreateDto->pass)
+                    // None for a linked account, as the form asks for no password then
+                    $this->accountCryptService->getPasswordEncrypted($accountCreateDto->pass ?? '')
                 );
 
                 $accountCreateDto = $this->constrainAccountPrivacy(
