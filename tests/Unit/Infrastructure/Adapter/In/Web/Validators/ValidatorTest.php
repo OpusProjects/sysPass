@@ -102,4 +102,17 @@ class ValidatorTest extends TestCase
 
         $this->assertFalse(Validator::isRegex($regex));
     }
+
+    /**
+     * Every symbol of a keyboard counts as one.
+     */
+    public function testHasSymbolsWithEachOfThem()
+    {
+        foreach (str_split('!"#$%&\'()*+,-./:;<=>?@[\\]^_`{|}~') as $symbol) {
+            $this->assertTrue(Validator::hasSymbols('abc' . $symbol . '123'), $symbol);
+        }
+
+        $this->assertTrue(Validator::hasSymbols('abc€123'));
+        $this->assertFalse(Validator::hasSymbols('año 2031'));
+    }
 }

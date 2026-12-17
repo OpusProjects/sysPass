@@ -52,7 +52,7 @@ final class Validator
 
     public static function hasSymbols(string $string): bool
     {
-        return preg_match('#[$-/:-?{-~!"^_`\[\]]+#', $string) === 1;
+        return preg_match('/[^\p{L}\p{N}\s]/u', $string) === 1;
     }
 
     public static function matchRegex(string $string, string $regex): bool
