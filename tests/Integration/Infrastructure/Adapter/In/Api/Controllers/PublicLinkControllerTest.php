@@ -254,4 +254,22 @@ class PublicLinkControllerTest extends ApiTestCase
 
         return $this->accountId;
     }
+
+    /**
+     * The sealed account came in every answer, and who had opened the link as PHP stores it.
+     */
+    public function testNoAnswerHasTheSealedAccount(): void
+    {
+        $id = $this->createLink()->body->itemId;
+
+        $viewed = $this->callApi(AclActionsInterface::PUBLICLINK_VIEW, ['id' => $id]);
+        $found = $this->callApi(AclActionsInterface::PUBLICLINK_SEARCH, []);
+        $deleted = $this->callApi(AclActionsInterface::PUBLICLINK_DELETE, ['id' => $id]);
+
+        foreach ([$viewed->body->data, $found->body->data[0], $deleted->body->data] as $link) {
+            $this->assertObjectNotHasProperty('data', $link);
+            $this->assertIsArray($link->useInfo);
+            $this->assertNotEmpty($link->hash);
+        }
+    }
 }

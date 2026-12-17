@@ -26,6 +26,6 @@ final class ViewController extends PublicLinkBase
                 ->addDetail('ID', $id)
         ));
 
-        return ApiResponse::makeSuccess($linkData);
+        return ApiResponse::makeSuccess(self::withoutVault($linkData));
     }
 }

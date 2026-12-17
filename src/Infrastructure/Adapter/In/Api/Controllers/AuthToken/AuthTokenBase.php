@@ -52,6 +52,17 @@ abstract class AuthTokenBase extends ControllerBase
     }
 
     /**
+     * The same with the token, for who may view it or has just created it. Neither the hash of its
+     * password nor the vault with the master password are of use to anybody who reads them.
+     *
+     * @return array<string, mixed>
+     */
+    protected static function withToken(AuthTokenModel $authToken): array
+    {
+        return $authToken->toArray(null, array_values(array_diff(AuthTokenModel::SECRET_COLS, ['token'])), true);
+    }
+
+    /**
      * What a token that carries a vault needs before it can be written.
      *
      * A vault is the master password sealed with the token's own password and the token itself, so

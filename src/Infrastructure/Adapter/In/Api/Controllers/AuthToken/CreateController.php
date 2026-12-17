@@ -43,6 +43,6 @@ final class CreateController extends AuthTokenBase
                 ->addDetail('ID', $id)
         ));
 
-        return ApiResponse::makeSuccess($tokenData, __('Authorization added'), $id);
+        return ApiResponse::makeSuccess(self::withToken($tokenData), __('Authorization added'), $id);
     }
 }

@@ -28,6 +28,6 @@ final class DeleteController extends PublicLinkBase
                 ->addDetail('ID', $id)
         ));
 
-        return ApiResponse::makeSuccess($linkData, __('Public link removed'), $id);
+        return ApiResponse::makeSuccess(self::withoutVault($linkData), __('Public link removed'), $id);
     }
 }

@@ -81,6 +81,7 @@ class EditControllerTest extends UnitaryTestCase
         parent::setUp();
         $this->apiService = $this->createMock(ApiService::class);
         $this->authTokenService = $this->createMock(AuthTokenService::class);
+        $this->authTokenService->method('getById')->willReturn(new AuthToken(['id' => 5]));
         $this->context->setTrasientKey('_actionName', 'edit');
         $this->controller = new EditController(
             $this->application,
