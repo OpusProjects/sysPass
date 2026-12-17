@@ -46,7 +46,7 @@ final readonly class UserLoginRequest
     ) {
     }
 
-    public function getLogin(): ?string
+    public function getLogin(): string
     {
         return $this->login;
     }

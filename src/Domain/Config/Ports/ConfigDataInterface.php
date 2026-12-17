@@ -388,7 +388,7 @@ interface ConfigDataInterface extends JsonSerializable, IteratorAggregate
 
     public function setSiteTheme(?string $siteTheme): ConfigDataInterface;
 
-    public function getConfigVersion(): ?string;
+    public function getConfigVersion(): string;
 
     public function setConfigVersion(?string $configVersion): ConfigDataInterface;
 

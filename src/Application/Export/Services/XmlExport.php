@@ -305,10 +305,10 @@ final class XmlExport extends Service implements XmlExportService
 
     /**
      * @param string $password
-     * @return DOMElement|DOMNode|false|null
+     * @return DOMElement|null
      * @throws DOMException
      */
-    private function getEncryptedNode(string $password): DOMElement|null|false|DOMNode
+    private function getEncryptedNode(string $password): ?DOMElement
     {
         $encryptedNode = $this->document->documentElement->getElementsByTagName('Encrypted');
 

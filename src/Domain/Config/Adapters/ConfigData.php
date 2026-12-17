@@ -765,7 +765,7 @@ final class ConfigData extends DataCollection implements ConfigDataInterface
         return $this;
     }
 
-    public function getConfigVersion(): ?string
+    public function getConfigVersion(): string
     {
         return (string)$this->get(ConfigDataInterface::CONFIG_VERSION);
     }

@@ -43,12 +43,6 @@ parameters:
 			path: src/Application/Export/Services/BackupFile.php
 
 		-
-			message: '#^Method SP\\Application\\Export\\Services\\XmlExport\:\:getEncryptedNode\(\) never returns false so it can be removed from the return type\.$#'
-			identifier: return.unusedType
-			count: 1
-			path: src/Application/Export/Services/XmlExport.php
-
-		-
 			message: '#^Property SP\\Application\\Export\\Services\\XmlExport\:\:\$extensionChecker is never read, only written\.$#'
 			identifier: property.onlyWritten
 			count: 1
@@ -133,42 +127,6 @@ parameters:
 			path: src/Domain/Auth/Models/AuthToken.php
 
 		-
-			message: '#^Variable \$adServers in empty\(\) always exists and is not falsy\.$#'
-			identifier: empty.variable
-			count: 1
-			path: src/Domain/Auth/Providers/Ldap/LdapMsAds.php
-
-		-
-			message: '#^Method SP\\Domain\\Auth\\Providers\\Ldap\\LdapParams\:\:getBindDn\(\) never returns null so it can be removed from the return type\.$#'
-			identifier: return.unusedType
-			count: 1
-			path: src/Domain/Auth/Providers/Ldap/LdapParams.php
-
-		-
-			message: '#^Method SP\\Domain\\Auth\\Providers\\Ldap\\LdapParams\:\:getBindPass\(\) never returns null so it can be removed from the return type\.$#'
-			identifier: return.unusedType
-			count: 1
-			path: src/Domain/Auth/Providers/Ldap/LdapParams.php
-
-		-
-			message: '#^Method SP\\Domain\\Auth\\Providers\\Ldap\\LdapParams\:\:getServer\(\) never returns null so it can be removed from the return type\.$#'
-			identifier: return.unusedType
-			count: 1
-			path: src/Domain/Auth/Providers/Ldap/LdapParams.php
-
-		-
-			message: '#^Variable \$serverAndPort in empty\(\) always exists and is not falsy\.$#'
-			identifier: empty.variable
-			count: 1
-			path: src/Domain/Auth/Providers/Ldap/LdapParams.php
-
-		-
-			message: '#^Method SP\\Domain\\Common\\Adapters\\Date\:\:getDateFromUnix\(\) never returns int so it can be removed from the return type\.$#'
-			identifier: return.unusedType
-			count: 1
-			path: src/Domain/Common/Adapters/Date.php
-
-		-
 			message: '#^Method SP\\Domain\\Common\\Adapters\\Serde\:\:deserialize\(\) return type has no value type specified in iterable type array\.$#'
 			identifier: missingType.iterableValue
 			count: 1
@@ -217,24 +175,6 @@ parameters:
 			path: src/Domain/Common/Providers/Version.php
 
 		-
-			message: '#^Method SP\\Domain\\Config\\Adapters\\ConfigData\:\:getConfigVersion\(\) never returns null so it can be removed from the return type\.$#'
-			identifier: return.unusedType
-			count: 1
-			path: src/Domain/Config/Adapters/ConfigData.php
-
-		-
-			message: '#^Call to function is_array\(\) with array\{SP\\Domain\\Core\\Bootstrap\\Path, string\} will always evaluate to true\.$#'
-			identifier: function.alreadyNarrowedType
-			count: 1
-			path: src/Domain/Core/Bootstrap/PathsContext.php
-
-		-
-			message: '#^Method SP\\Domain\\Core\\Bootstrap\\PathsContext\:\:offsetGet\(\) never returns null so it can be removed from the return type\.$#'
-			identifier: return.unusedType
-			count: 1
-			path: src/Domain/Core/Bootstrap/PathsContext.php
-
-		-
 			message: '#^Type mixed in generic type ArrayObject\<mixed, mixed\> in PHPDoc tag @extends is not subtype of template type TKey of \(int\|string\) of class ArrayObject\.$#'
 			identifier: generics.notSubtype
 			count: 1
@@ -257,12 +197,6 @@ parameters:
 			identifier: argument.templateType
 			count: 1
 			path: src/Domain/ItemPreset/Models/ItemPreset.php
-
-		-
-			message: '#^Property SP\\Domain\\ItemPreset\\Models\\Password\:\:\$expireTime \(float\|int\) is never assigned float so it can be removed from the property type\.$#'
-			identifier: property.unusedType
-			count: 1
-			path: src/Domain/ItemPreset/Models/Password.php
 
 		-
 			message: '#^Method SP\\Domain\\Plugin\\Models\\PluginData\:\:decrypt\(\) has invalid return type SP\\Domain\\Core\\Models\\EncryptedModel\.$#'
@@ -323,12 +257,6 @@ parameters:
 			identifier: method.unused
 			count: 1
 			path: src/Domain/User/Dtos/UserDto.php
-
-		-
-			message: '#^Method SP\\Domain\\User\\Dtos\\UserLoginRequest\:\:getLogin\(\) never returns null so it can be removed from the return type\.$#'
-			identifier: return.unusedType
-			count: 1
-			path: src/Domain/User/Dtos/UserLoginRequest.php
 
 		-
 			message: '#^Unable to resolve the template type T in call to static method SP\\Domain\\Common\\Adapters\\Serde\:\:deserializeObjectFromJson\(\)$#'

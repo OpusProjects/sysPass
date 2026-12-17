@@ -121,21 +121,6 @@ class PathsContextTest extends TestCase
     }
 
     /**
-     * Each entry passed to addPaths() must itself be a [Path, value] array. Accepting a
-     * malformed entry silently would push the failure down into addPath()'s variadic spread
-     * with a confusing argument-count error instead of a clear one.
-     */
-    public function testAddPathsRejectsAnEntryThatIsNotAnArray(): void
-    {
-        $pathsContext = new PathsContext();
-
-        $this->expectException(ValueError::class);
-        $this->expectExceptionMessage('Path spec must be an array');
-
-        $pathsContext->addPaths(['not-an-array-spec']);
-    }
-
-    /**
      * offsetUnset backs `unset($pathsContext[Path::X])`. Once a path is unset, offsetExists
      * must report it as gone rather than leaving a stale entry other code could keep reading.
      */

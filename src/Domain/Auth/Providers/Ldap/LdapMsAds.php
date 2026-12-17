@@ -197,7 +197,7 @@ final class LdapMsAds extends LdapBase
 
     protected function pickServer(): string
     {
-        $server = $this->ldapParams->getServer() ?? '';
+        $server = $this->ldapParams->getServer();
 
         if (preg_match(Address::PATTERN_IP_ADDRESS, $server)) {
             return $server;
@@ -225,6 +225,6 @@ final class LdapMsAds extends LdapBase
             $adServers[] = $record['target'];
         }
 
-        return !empty($adServers) ? $adServers[array_rand($adServers)] : $server;
+        return $adServers[array_rand($adServers)];
     }
 }

@@ -36,9 +36,9 @@ final class Date
      * @param int|string $date
      * @param string $format
      *
-     * @return int|string
+     * @return string
      */
-    public static function getDateFromUnix(int|string $date, string $format = 'Y-m-d H:i'): int|string
+    public static function getDateFromUnix(int|string $date, string $format = 'Y-m-d H:i'): string
     {
         return is_numeric($date) ? date($format, $date) : $date;
     }
