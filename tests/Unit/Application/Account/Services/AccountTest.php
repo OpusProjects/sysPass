@@ -2215,4 +2215,33 @@ class AccountTest extends UnitaryTestCase
             $this->accountCryptService
         );
     }
+
+    /**
+     * The edit form does not carry the password expiry, so an edit must leave the stored one.
+     *
+     * @throws ServiceException
+     * @throws SPException
+     */
+    public function testUpdateKeepsThePasswordExpiryItWasNotGiven(): void
+    {
+        $id = self::$faker->randomNumber();
+        $expiry = time() + 86400;
+        $accountDataGenerator = AccountDataGenerator::factory();
+        $stored = $accountDataGenerator->buildAccount()->mutate(['passDateChange' => $expiry]);
+
+        $this->configService->method('getByParam')->willReturn(self::$faker->password());
+        $this->itemPresetService->method('getForCurrentUser')->willReturn(null);
+        $this->accountRepository->method('getById')->willReturn(new QueryResult([$stored]));
+        $this->accountRepository->expects(self::once())->method('update')
+            ->with(
+                $id,
+                self::callback(static fn(AccountModel $account) => $account->getPassDateChange() === $expiry)
+            )
+            ->willReturn(new QueryResult(null, 1));
+
+        $this->account->update(
+            $id,
+            $accountDataGenerator->buildAccountUpdateDto()->mutate(['passDateChange' => null])
+        );
+    }
 }

@@ -640,4 +640,25 @@ class AccountPresetTest extends UnitaryTestCase
             );
     }
 
+    /**
+     * An edit that does not mention the expiry does not renew it.
+     *
+     * @throws ConstraintException
+     * @throws QueryException
+     * @throws SPException
+     */
+    public function testCheckPasswordExpiryDoesNotInventOne(): void
+    {
+        $this->itemPresetService->method('getForCurrentUser')->willReturn(
+            ItemPresetDataGenerator::factory()
+                                   ->buildItemPresetData($this->buildPasswordPresetWithExpireDays(10))
+                                   ->mutate(['fixed' => 1])
+        );
+
+        $out = $this->accountPreset->checkPasswordExpiry(
+            AccountDataGenerator::factory()->buildAccountUpdateDto()->mutate(['passDateChange' => null])
+        );
+
+        self::assertNull($out->passDateChange);
+    }
 }

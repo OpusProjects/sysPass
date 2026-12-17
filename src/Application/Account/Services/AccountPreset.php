@@ -119,6 +119,12 @@ final class AccountPreset extends Service implements AccountPresetService
      */
     public function checkPasswordExpiry(AccountDto $accountDto): AccountDto
     {
+        // An edit that says nothing about the expiry keeps the stored one. Reading it as "never
+        // expires" gave the password a whole new lifetime each time its account was edited.
+        if ($accountDto->passDateChange === null) {
+            return $accountDto;
+        }
+
         $itemPreset = $this->itemPresetService->getForCurrentUser(ItemPresetInterface::ITEM_TYPE_ACCOUNT_PASSWORD);
 
         if ($itemPreset === null || $itemPreset->getFixed() !== 1) {
