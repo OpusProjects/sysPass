@@ -701,10 +701,13 @@ final class Account extends BaseRepository implements AccountRepository
             ->join('INNER', 'Client', 'Account.clientId = Client.id')
             ->orderBy(['Account.name ASC']);
 
+        // For a new account as well: the password of a linked account is the one of its parent, and only
+        // one level is followed.
+        $query->where('(Account.parentId = 0 OR Account.parentId IS NULL)');
+
         if ($accountId) {
             $query
                 ->where('Account.id <> :id')
-                ->where('(Account.parentId = 0 OR Account.parentId IS NULL)')
                 ->bindValues(['id' => $accountId]);
         }
 

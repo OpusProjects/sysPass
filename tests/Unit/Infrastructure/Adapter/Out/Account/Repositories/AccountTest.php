@@ -824,7 +824,8 @@ class AccountTest extends UnitaryTestCase
 
                 return count($params) === 0
                        && $arg->getMapClassName() === Simple::class
-                       && !empty($arg->getQuery()->getStatement());
+                       // Linking to a linked account would give its own password and not the shared one
+                       && str_contains($arg->getQuery()->getStatement(), 'IS NULL');
             }
         );
 
