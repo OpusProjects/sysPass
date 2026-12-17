@@ -479,6 +479,21 @@ class ItemTraitTest extends UnitaryTestCase
 
         return $request;
     }
+
+    /**
+     * A zero is something to store, when the item is created and when it is changed.
+     */
+    #[Test]
+    public function aZeroIsStored()
+    {
+        $service = $this->createMock(CustomFieldDataService::class);
+        $service->expects(self::once())->method('create');
+        $service->expects(self::once())->method('updateOrCreate');
+        $service->expects(self::never())->method('deleteForDefinition');
+
+        $this->host->addCustomFields(self::MODULE_ID, 7, $this->givenThePostedFields([4 => '0']), $service);
+        $this->host->updateCustomFields(self::MODULE_ID, 7, $this->givenThePostedFields([4 => '0']), $service);
+    }
 }
 
 /**
