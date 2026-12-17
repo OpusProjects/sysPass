@@ -153,7 +153,8 @@ trait ItemTrait
                     ]
                 );
 
-                if (!empty($customFieldData->getData())) {
+                // "0" is a value as good as any other.
+                if ($value !== '') {
                     $customFieldDataService->create($customFieldData);
                 }
             }
@@ -239,7 +240,7 @@ trait ItemTrait
                     ]
                 );
 
-                if (empty($customFieldData->getData())) {
+                if ($value === '') {
                     // Only this field. delete() is keyed on the item and the module alone — which
                     // is what deleting the item itself wants — so clearing one field used to take
                     // every other custom field on the item with it, silently, in the same save.
