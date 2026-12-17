@@ -55,6 +55,7 @@ class ConfigEncryptionTest extends IntegrationTestCase
      * @throws Exception
      */
     #[Test]
+    #[InjectConfigParam(['masterPwd' => '$2y$12$cDrKi9DTKBCQyBnbJ5q8iOPLzoZMyMisR/.9cRbX2rb2oSNNEYswm'])]
     public function refresh()
     {
         $container = $this->buildContainer(
@@ -188,5 +189,26 @@ class ConfigEncryptionTest extends IntegrationTestCase
     protected function getUserDataDto(): UserDto
     {
         return parent::getUserDataDto()->mutate(['id' => 100]);
+    }
+
+    /**
+     * A session from before a change holds the old master password. Its hash was stored all the same,
+     * and the one that opens the accounts was refused from then on.
+     *
+     * @throws ContainerExceptionInterface
+     * @throws NotFoundExceptionInterface
+     * @throws Exception
+     */
+    #[Test]
+    #[InjectConfigParam(['masterPwd' => '$2y$10$6imglyA01feP1AnEmlAgUeQPa7vysHeKQLz0MDA1Zf7iG6ep.7PaC'])]
+    public function refreshIsRefusedWithAnOldMasterPassword(): void
+    {
+        $this->expectOutputRegex('/"status":"ERROR","description":"The current master password does not match"/');
+
+        IntegrationTestCase::runApp(
+            $this->buildContainer(
+                IntegrationTestCase::buildRequest('get', 'index.php', ['r' => 'configEncryption/refresh'])
+            )
+        );
     }
 }

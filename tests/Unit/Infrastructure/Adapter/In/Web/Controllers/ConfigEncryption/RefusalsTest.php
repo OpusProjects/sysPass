@@ -89,7 +89,7 @@ class RefusalsTest extends WebControllerTestCase
     public function refreshingIsRefusedWhenTheAclDenies(): void
     {
         $masterPassService = $this->createMock(MasterPassService::class);
-        $masterPassService->expects(self::never())->method('updateConfig');
+        $masterPassService->expects(self::never())->method('updateHash');
 
         $sessionKeyService = $this->createMock(SessionKeyService::class);
         $sessionKeyService->expects(self::never())->method('getSessionKey');

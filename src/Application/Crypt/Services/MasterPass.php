@@ -179,7 +179,15 @@ final class MasterPass extends Service implements MasterPassService
      */
     public function updateConfig(string $hash): void
     {
-        $this->configService->save(self::PARAM_MASTER_PASS_HASH, $hash);
+        $this->updateHash($hash);
         $this->configService->save(self::PARAM_MASTER_PASS_TIME, (string)time());
+    }
+
+    /**
+     * @inheritDoc
+     */
+    public function updateHash(string $hash): void
+    {
+        $this->configService->save(self::PARAM_MASTER_PASS_HASH, $hash);
     }
 }
