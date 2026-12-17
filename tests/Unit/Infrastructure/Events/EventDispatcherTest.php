@@ -127,4 +127,31 @@ class EventDispatcherTest extends UnitaryTestCase
         $this->eventDispatcher = new EventDispatcher();
     }
 
+    /**
+     * Writing an event to the database is itself an event, so a receiver notifying from within its
+     * own update() is the ordinary case.
+     */
+    public function testAReceiverThatRaisesAnEventDoesNotSilenceTheOnesAfterIt(): void
+    {
+        $nesting = $this->createStub(EventReceiver::class);
+        $nesting->method('getEvents')->willReturn('outer');
+        $nesting->method('update')->willReturnCallback(
+            fn() => $this->eventDispatcher->notify(new Event('inner', $this))
+        );
+
+        $received = [];
+        $last = $this->createStub(EventReceiver::class);
+        $last->method('getEvents')->willReturn('*');
+        $last->method('update')->willReturnCallback(
+            static function (Event $event) use (&$received) {
+                $received[] = $event->getName();
+            }
+        );
+
+        $this->eventDispatcher->attach($nesting);
+        $this->eventDispatcher->attach($last);
+        $this->eventDispatcher->notify(new Event('outer', $this));
+
+        self::assertSame(['inner', 'outer'], $received);
+    }
 }
