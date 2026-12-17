@@ -127,6 +127,15 @@ class PhpExtensionCheckerTest extends UnitaryTestCase
         $phpExtensionChecker = new PhpExtensionChecker();
         $out = $phpExtensionChecker->getMissing();
 
-        $this->assertCount(0, $out);
+        // The optional ones depend on the PHP that runs this
+        $this->assertSame(
+            array_filter(
+                PhpExtensionChecker::EXTENSIONS,
+                static fn(string $extension): bool => !extension_loaded($extension),
+                ARRAY_FILTER_USE_KEY
+            ),
+            $out
+        );
+        $this->assertNotContains(true, $out);
     }
 }

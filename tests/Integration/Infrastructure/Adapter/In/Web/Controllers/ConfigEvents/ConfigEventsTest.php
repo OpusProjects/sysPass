@@ -26,6 +26,8 @@ declare(strict_types=1);
 
 namespace SP\Tests\Integration\Infrastructure\Adapter\In\Web\Controllers\ConfigEvents;
 
+use SP\Domain\Core\PhpExtensionCheckerService;
+use SP\Domain\Core\Exceptions\CheckException;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\MockObject\Exception;
@@ -436,16 +438,53 @@ class ConfigEventsTest extends IntegrationTestCase
      * @throws NotFoundExceptionInterface
      * @throws Exception
      */
-    private function whenSaving(array $fields, ConfigDataInterface $configData): void
-    {
+    private function whenSaving(
+        array               $fields,
+        ConfigDataInterface $configData,
+        ?CheckException     $missing = null
+    ): void {
         $configFileService = self::createStub(ConfigFileService::class);
         $configFileService->method('getConfigData')->willReturn($configData);
 
+        // Whatever the PHP that runs this has
+        $extensionChecker = self::createStub(PhpExtensionCheckerService::class);
+        $missing === null
+            ? $extensionChecker->method('checkIsAvailable')->willReturn(true)
+            : $extensionChecker->method('checkIsAvailable')->willThrowException($missing);
+
         $container = $this->buildContainer(
             IntegrationTestCase::buildRequest('post', 'index.php', ['r' => 'configEvents/save'], $fields),
-            [ConfigFileService::class => $configFileService]
+            [ConfigFileService::class => $configFileService, PhpExtensionCheckerService::class => $extensionChecker]
         );
 
         IntegrationTestCase::runApp($container);
+    }
+
+    /**
+     * Saved without the extension it needs, every page failed, this one included, until somebody
+     * edited the configuration file.
+     *
+     * @throws ContainerExceptionInterface
+     * @throws NotFoundExceptionInterface
+     * @throws Exception
+     */
+    #[Test]
+    public function saveRefusesARemoteSyslogThatPhpCannotReach(): void
+    {
+        $captured = [];
+
+        $this->expectOutputRegex('/some extensions are not available/');
+
+        $this->whenSaving(
+            [
+                'remotesyslog_enabled' => 'on',
+                'remotesyslog_server' => 'syslog.example.com',
+                'remotesyslog_port' => 514,
+            ],
+            $this->buildConfigDataStub($captured),
+            new CheckException("Oops, it seems that some extensions are not available: 'sockets'")
+        );
+
+        self::assertArrayNotHasKey('syslog_remote_enabled', $captured);
     }
 }

@@ -30,7 +30,8 @@ RUN for l in en_US es_ES ca_ES de_DE hu_HU fr_FR pl_PL ru_RU nl_NL pt_BR it_IT j
     && localedef -i da_DK -f UTF-8 da.UTF-8 \
     && localedef -i fo_FO -f UTF-8 fo.UTF-8
 
-# PHP extensions required by composer.json (gd, ldap, gettext, pdo_mysql, zip, intl, mbstring).
+# PHP extensions required by composer.json (gd, ldap, gettext, pdo_mysql, zip, intl, mbstring)
+# and sockets, for the remote syslog.
 # dom, json, libxml, fileinfo, zlib, curl ship enabled in the base image.
 RUN docker-php-ext-configure gd --with-freetype --with-jpeg \
     && docker-php-ext-configure ldap --with-libdir=lib/x86_64-linux-gnu \
@@ -41,7 +42,8 @@ RUN docker-php-ext-configure gd --with-freetype --with-jpeg \
         gettext \
         zip \
         intl \
-        mbstring
+        mbstring \
+        sockets
 
 RUN a2enmod rewrite headers
 

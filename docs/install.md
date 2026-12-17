@@ -13,8 +13,9 @@ What the host needs before either installation route below will work.
 
 - **PHP 8.4+** with extensions: `pdo_mysql`, `gettext`, `mbstring`, `openssl`,
   `dom` / `xml`, `json`, `fileinfo`, and `ldap` (optional — only for LDAP / Active
-  Directory authentication). `gd`, `curl`, and `zlib` are also optional (some
-  features degrade without them, but the app runs). These are the extensions
+  Directory authentication). `gd`, `curl`, `zlib` and `sockets` (only for
+  a remote syslog) are also optional: the app runs without them, with some
+  features degraded or off. These are the extensions
   `PhpExtensionChecker` verifies at runtime; see `src/Infrastructure/PhpExtensionChecker.php`.
 - **MariaDB 10.1+** (11.8 is the version tested in CI and the Docker dev stack;
   or MySQL 5.7+).

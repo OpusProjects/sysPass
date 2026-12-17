@@ -27,7 +27,7 @@ declare(strict_types=1);
 namespace SP\Infrastructure\Adapter\In\Web\Controllers\Helpers;
 
 use SP\Infrastructure\Bootstrap\Router;
-use SP\Infrastructure\PhpExtensionChecker;
+use SP\Domain\Core\PhpExtensionCheckerService;
 use SP\Domain\Core\Acl\AclInterface;
 use SP\Domain\Core\Bootstrap\RouteContextData;
 use SP\Domain\Core\Bootstrap\UriContextInterface;
@@ -45,7 +45,7 @@ final readonly class SimpleControllerHelper
         private Router               $router,
         private AclInterface        $acl,
         private RequestService      $request,
-        private PhpExtensionChecker $extensionChecker,
+        private PhpExtensionCheckerService $extensionChecker,
         private UriContextInterface $uriContext,
         private RouteContextData    $routeContextData
     ) {
@@ -71,7 +71,7 @@ final readonly class SimpleControllerHelper
         return $this->request;
     }
 
-    public function getExtensionChecker(): PhpExtensionChecker
+    public function getExtensionChecker(): PhpExtensionCheckerService
     {
         return $this->extensionChecker;
     }

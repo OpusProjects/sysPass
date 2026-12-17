@@ -77,6 +77,8 @@ final class SaveController extends SimpleControllerBase
                 throw new ValidationException(__u('Missing remote syslog parameters'));
             }
 
+            $this->extensionChecker->checkIsAvailable('sockets', true);
+
             if ($configData->isSyslogRemoteEnabled() === false) {
                 $eventMessage->addDescription(__u('Remote syslog enabled'));
             }
