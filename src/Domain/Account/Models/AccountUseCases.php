@@ -115,6 +115,7 @@ trait AccountUseCases
         $account = new Account();
         $account->pass = $accountHistoryDto->pass;
         $account->key = $accountHistoryDto->key;
+        $account->passDate = $accountHistoryDto->passDate;
         $account->userEditId = $userEditId;
 
         self::buildCommon($accountHistoryDto, $account);

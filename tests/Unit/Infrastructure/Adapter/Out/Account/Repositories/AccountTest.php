@@ -303,7 +303,8 @@ class AccountTest extends UnitaryTestCase
             static function (QueryData $arg) use ($account) {
                 $params = $arg->getQuery()->getBindValues();
 
-                return count($params) === 18
+                return count($params) === 19
+                       && $params['passDate'] === $account->getPassDate()
                        && $params['id'] === $account->getId()
                        && $params['userId'] === $account->getUserId()
                        && $params['userGroupId'] === $account->getUserGroupId()
