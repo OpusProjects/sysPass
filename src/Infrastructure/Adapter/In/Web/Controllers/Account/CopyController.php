@@ -88,6 +88,16 @@ final class CopyController extends AccountViewBase
         );
         $this->view->assign('formRoute', 'account/saveCopy');
         $this->view->assign('copyAction', true);
+        // Only with an account that the form offers: if it was deleted, or cannot be seen, the copy
+        // is linked to none and needs a password of its own.
+        $this->view->assign(
+            'usesLinkedPass',
+            in_array(
+                $accountEnrichedDto->getAccountView()->getParentId(),
+                array_map(static fn($account) => (int)$account['id'], $this->accountService->getForUser($id)),
+                true
+            )
+        );
 
         $this->eventDispatcher->notify(new Event('show.account.copy', $this));
 
