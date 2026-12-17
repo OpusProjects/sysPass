@@ -2,7 +2,7 @@
   "openapi": "3.0.3",
   "info": {
     "title": "sysPass API",
-    "description": "sysPass password manager REST API.\n\n**Authentication:** Include an `Authorization: Bearer <token>` header with every request. Create tokens in the web UI under Users > Authorizations.",
+    "description": "sysPass password manager REST API.\n\n**Authentication:** Include an `Authorization: Bearer <token>` header with every request. Create tokens in the web UI under Users > Authorizations.\n\n**Errors:** `400` the parameters are wrong or the change is not allowed, `401` the token is not valid for the action, `404` there is no such item or endpoint, `405` the endpoint does not take that method, `500` the server failed or the token does not exist.\n\n**Editing:** an optional field that is left out keeps its value. Send it empty to clear it.",
     "version": "@@VERSION@@",
     "license": {
       "name": "GPL-3.0",
@@ -46,14 +46,13 @@
           {"name": "count", "in": "query", "schema": {"type": "integer", "default": 50}, "description": "Number of results"},
           {"name": "categoryId", "in": "query", "schema": {"type": "integer"}, "description": "Filter by category ID"},
           {"name": "clientId", "in": "query", "schema": {"type": "integer"}, "description": "Filter by client ID"},
-          {"name": "tagsId", "in": "query", "schema": {"type": "array", "items": {"type": "integer"}}, "description": "Filter by tag IDs"},
+          {"name": "tagsId[]", "in": "query", "schema": {"type": "array", "items": {"type": "integer"}}, "description": "Filter by tag IDs, as tagsId[]=1&tagsId[]=2"},
           {"name": "op", "in": "query", "schema": {"type": "string", "enum": ["and", "or"]}, "description": "Filter operator"},
-          {"name": "order", "in": "query", "schema": {"type": "integer"}, "description": "Sort order"}
+          {"name": "order", "in": "query", "schema": {"type": "integer", "enum": [0, 1], "default": 0}, "description": "Sort order: 0 ascending, 1 descending"}
         ],
         "responses": {
           "200": {"description": "Search results", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/SuccessResponse"}}}},
-          "401": {"description": "Unauthorized", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/ErrorResponse"}}}},
-          "500": {"description": "Server error", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/ErrorResponse"}}}}
+          "default": {"description": "Refused or failed, see the status codes above", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/ErrorResponse"}}}}
         }
       },
       "post": {
@@ -90,8 +89,7 @@
         },
         "responses": {
           "201": {"description": "Account created", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/SuccessResponse"}}}},
-          "400": {"description": "Bad request", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/ErrorResponse"}}}},
-          "401": {"description": "Unauthorized", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/ErrorResponse"}}}}
+          "default": {"description": "Refused or failed, see the status codes above", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/ErrorResponse"}}}}
         }
       }
     },
@@ -107,7 +105,7 @@
         ],
         "responses": {
           "200": {"description": "Account details", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/SuccessResponse"}}}},
-          "404": {"description": "Not found", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/ErrorResponse"}}}}
+          "default": {"description": "Refused or failed, see the status codes above", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/ErrorResponse"}}}}
         }
       },
       "put": {
@@ -145,7 +143,7 @@
         },
         "responses": {
           "200": {"description": "Account updated", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/SuccessResponse"}}}},
-          "400": {"description": "Bad request", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/ErrorResponse"}}}}
+          "default": {"description": "Refused or failed, see the status codes above", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/ErrorResponse"}}}}
         }
       },
       "delete": {
@@ -157,7 +155,7 @@
         ],
         "responses": {
           "200": {"description": "Account deleted", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/SuccessResponse"}}}},
-          "404": {"description": "Not found", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/ErrorResponse"}}}}
+          "default": {"description": "Refused or failed, see the status codes above", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/ErrorResponse"}}}}
         }
       }
     },
@@ -186,7 +184,7 @@
         },
         "responses": {
           "200": {"description": "Decrypted password", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/SuccessResponse"}}}},
-          "401": {"description": "Unauthorized", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/ErrorResponse"}}}}
+          "default": {"description": "Refused or failed, see the status codes above", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/ErrorResponse"}}}}
         }
       },
       "put": {
@@ -214,7 +212,7 @@
         },
         "responses": {
           "200": {"description": "Password updated", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/SuccessResponse"}}}},
-          "400": {"description": "Bad request", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/ErrorResponse"}}}}
+          "default": {"description": "Refused or failed, see the status codes above", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/ErrorResponse"}}}}
         }
       }
     },
@@ -227,7 +225,8 @@
           {"name": "id", "in": "path", "required": true, "schema": {"type": "integer"}, "description": "Account ID"}
         ],
         "responses": {
-          "200": {"description": "File list", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/SuccessResponse"}}}}
+          "200": {"description": "File list", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/SuccessResponse"}}}},
+          "default": {"description": "Refused or failed, see the status codes above", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/ErrorResponse"}}}}
         }
       },
       "post": {
@@ -255,7 +254,8 @@
           }
         },
         "responses": {
-          "201": {"description": "File uploaded", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/SuccessResponse"}}}}
+          "200": {"description": "File uploaded", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/SuccessResponse"}}}},
+          "default": {"description": "Refused or failed, see the status codes above", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/ErrorResponse"}}}}
         }
       }
     },
@@ -269,7 +269,8 @@
           {"name": "fileId", "in": "path", "required": true, "schema": {"type": "integer"}, "description": "File ID"}
         ],
         "responses": {
-          "200": {"description": "File data", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/SuccessResponse"}}}}
+          "200": {"description": "File data", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/SuccessResponse"}}}},
+          "default": {"description": "Refused or failed, see the status codes above", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/ErrorResponse"}}}}
         }
       },
       "delete": {
@@ -281,7 +282,8 @@
           {"name": "fileId", "in": "path", "required": true, "schema": {"type": "integer"}, "description": "File ID"}
         ],
         "responses": {
-          "200": {"description": "File deleted", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/SuccessResponse"}}}}
+          "200": {"description": "File deleted", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/SuccessResponse"}}}},
+          "default": {"description": "Refused or failed, see the status codes above", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/ErrorResponse"}}}}
         }
       }
     },
@@ -295,7 +297,8 @@
           {"name": "count", "in": "query", "schema": {"type": "integer", "default": 25}, "description": "Number of results"}
         ],
         "responses": {
-          "200": {"description": "Search results", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/SuccessResponse"}}}}
+          "200": {"description": "Search results", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/SuccessResponse"}}}},
+          "default": {"description": "Refused or failed, see the status codes above", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/ErrorResponse"}}}}
         }
       },
       "post": {
@@ -318,7 +321,8 @@
           }
         },
         "responses": {
-          "201": {"description": "Category created", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/SuccessResponse"}}}}
+          "201": {"description": "Category created", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/SuccessResponse"}}}},
+          "default": {"description": "Refused or failed, see the status codes above", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/ErrorResponse"}}}}
         }
       }
     },
@@ -333,7 +337,8 @@
           {"name": "tokenPass", "in": "query", "schema": {"type": "string"}}
         ],
         "responses": {
-          "200": {"description": "Category details", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/SuccessResponse"}}}}
+          "200": {"description": "Category details", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/SuccessResponse"}}}},
+          "default": {"description": "Refused or failed, see the status codes above", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/ErrorResponse"}}}}
         }
       },
       "put": {
@@ -359,7 +364,8 @@
           }
         },
         "responses": {
-          "200": {"description": "Category updated", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/SuccessResponse"}}}}
+          "200": {"description": "Category updated", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/SuccessResponse"}}}},
+          "default": {"description": "Refused or failed, see the status codes above", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/ErrorResponse"}}}}
         }
       },
       "delete": {
@@ -370,7 +376,8 @@
           {"name": "id", "in": "path", "required": true, "schema": {"type": "integer"}}
         ],
         "responses": {
-          "200": {"description": "Category deleted", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/SuccessResponse"}}}}
+          "200": {"description": "Category deleted", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/SuccessResponse"}}}},
+          "default": {"description": "Refused or failed, see the status codes above", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/ErrorResponse"}}}}
         }
       }
     },
@@ -384,7 +391,8 @@
           {"name": "count", "in": "query", "schema": {"type": "integer", "default": 25}}
         ],
         "responses": {
-          "200": {"description": "Search results", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/SuccessResponse"}}}}
+          "200": {"description": "Search results", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/SuccessResponse"}}}},
+          "default": {"description": "Refused or failed, see the status codes above", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/ErrorResponse"}}}}
         }
       },
       "post": {
@@ -401,14 +409,15 @@
                 "properties": {
                   "name": {"type": "string"},
                   "description": {"type": "string"},
-                  "global": {"type": "boolean"}
+                  "global": {"type": "integer", "description": "Visible to every user (0/1)"}
                 }
               }
             }
           }
         },
         "responses": {
-          "201": {"description": "Client created", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/SuccessResponse"}}}}
+          "201": {"description": "Client created", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/SuccessResponse"}}}},
+          "default": {"description": "Refused or failed, see the status codes above", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/ErrorResponse"}}}}
         }
       }
     },
@@ -423,7 +432,8 @@
           {"name": "tokenPass", "in": "query", "schema": {"type": "string"}}
         ],
         "responses": {
-          "200": {"description": "Client details", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/SuccessResponse"}}}}
+          "200": {"description": "Client details", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/SuccessResponse"}}}},
+          "default": {"description": "Refused or failed, see the status codes above", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/ErrorResponse"}}}}
         }
       },
       "put": {
@@ -443,14 +453,15 @@
                 "properties": {
                   "name": {"type": "string"},
                   "description": {"type": "string"},
-                  "global": {"type": "boolean"}
+                  "global": {"type": "integer", "description": "Visible to every user (0/1)"}
                 }
               }
             }
           }
         },
         "responses": {
-          "200": {"description": "Client updated", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/SuccessResponse"}}}}
+          "200": {"description": "Client updated", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/SuccessResponse"}}}},
+          "default": {"description": "Refused or failed, see the status codes above", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/ErrorResponse"}}}}
         }
       },
       "delete": {
@@ -461,7 +472,8 @@
           {"name": "id", "in": "path", "required": true, "schema": {"type": "integer"}}
         ],
         "responses": {
-          "200": {"description": "Client deleted", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/SuccessResponse"}}}}
+          "200": {"description": "Client deleted", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/SuccessResponse"}}}},
+          "default": {"description": "Refused or failed, see the status codes above", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/ErrorResponse"}}}}
         }
       }
     },
@@ -475,7 +487,8 @@
           {"name": "count", "in": "query", "schema": {"type": "integer", "default": 25}}
         ],
         "responses": {
-          "200": {"description": "Search results", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/SuccessResponse"}}}}
+          "200": {"description": "Search results", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/SuccessResponse"}}}},
+          "default": {"description": "Refused or failed, see the status codes above", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/ErrorResponse"}}}}
         }
       },
       "post": {
@@ -497,7 +510,8 @@
           }
         },
         "responses": {
-          "201": {"description": "Tag created", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/SuccessResponse"}}}}
+          "201": {"description": "Tag created", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/SuccessResponse"}}}},
+          "default": {"description": "Refused or failed, see the status codes above", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/ErrorResponse"}}}}
         }
       }
     },
@@ -510,7 +524,8 @@
           {"name": "id", "in": "path", "required": true, "schema": {"type": "integer"}}
         ],
         "responses": {
-          "200": {"description": "Tag details", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/SuccessResponse"}}}}
+          "200": {"description": "Tag details", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/SuccessResponse"}}}},
+          "default": {"description": "Refused or failed, see the status codes above", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/ErrorResponse"}}}}
         }
       },
       "put": {
@@ -535,7 +550,8 @@
           }
         },
         "responses": {
-          "200": {"description": "Tag updated", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/SuccessResponse"}}}}
+          "200": {"description": "Tag updated", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/SuccessResponse"}}}},
+          "default": {"description": "Refused or failed, see the status codes above", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/ErrorResponse"}}}}
         }
       },
       "delete": {
@@ -546,7 +562,8 @@
           {"name": "id", "in": "path", "required": true, "schema": {"type": "integer"}}
         ],
         "responses": {
-          "200": {"description": "Tag deleted", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/SuccessResponse"}}}}
+          "200": {"description": "Tag deleted", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/SuccessResponse"}}}},
+          "default": {"description": "Refused or failed, see the status codes above", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/ErrorResponse"}}}}
         }
       }
     },
@@ -560,7 +577,8 @@
           {"name": "count", "in": "query", "schema": {"type": "integer", "default": 25}}
         ],
         "responses": {
-          "200": {"description": "Search results", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/SuccessResponse"}}}}
+          "200": {"description": "Search results", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/SuccessResponse"}}}},
+          "default": {"description": "Refused or failed, see the status codes above", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/ErrorResponse"}}}}
         }
       },
       "post": {
@@ -584,7 +602,8 @@
           }
         },
         "responses": {
-          "201": {"description": "User group created", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/SuccessResponse"}}}}
+          "201": {"description": "User group created", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/SuccessResponse"}}}},
+          "default": {"description": "Refused or failed, see the status codes above", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/ErrorResponse"}}}}
         }
       }
     },
@@ -597,7 +616,8 @@
           {"name": "id", "in": "path", "required": true, "schema": {"type": "integer"}}
         ],
         "responses": {
-          "200": {"description": "User group details", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/SuccessResponse"}}}}
+          "200": {"description": "User group details", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/SuccessResponse"}}}},
+          "default": {"description": "Refused or failed, see the status codes above", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/ErrorResponse"}}}}
         }
       },
       "put": {
@@ -624,7 +644,8 @@
           }
         },
         "responses": {
-          "200": {"description": "User group updated", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/SuccessResponse"}}}}
+          "200": {"description": "User group updated", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/SuccessResponse"}}}},
+          "default": {"description": "Refused or failed, see the status codes above", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/ErrorResponse"}}}}
         }
       },
       "delete": {
@@ -635,7 +656,8 @@
           {"name": "id", "in": "path", "required": true, "schema": {"type": "integer"}}
         ],
         "responses": {
-          "200": {"description": "User group deleted", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/SuccessResponse"}}}}
+          "200": {"description": "User group deleted", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/SuccessResponse"}}}},
+          "default": {"description": "Refused or failed, see the status codes above", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/ErrorResponse"}}}}
         }
       }
     },
@@ -649,7 +671,8 @@
           {"name": "count", "in": "query", "schema": {"type": "integer", "default": 25}, "description": "Number of results"}
         ],
         "responses": {
-          "200": {"description": "Search results", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/SuccessResponse"}}}}
+          "200": {"description": "Search results", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/SuccessResponse"}}}},
+          "default": {"description": "Refused or failed, see the status codes above", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/ErrorResponse"}}}}
         }
       },
       "post": {
@@ -662,10 +685,11 @@
             "application/json": {
               "schema": {
                 "type": "object",
-                "required": ["name", "login", "userGroupId", "userProfileId"],
+                "required": ["name", "login", "pass", "email", "userGroupId", "userProfileId"],
                 "properties": {
                   "name": {"type": "string"},
                   "login": {"type": "string"},
+                  "pass": {"type": "string", "description": "Sign-in password"},
                   "email": {"type": "string"},
                   "notes": {"type": "string"},
                   "userGroupId": {"type": "integer"},
@@ -681,7 +705,8 @@
           }
         },
         "responses": {
-          "201": {"description": "User created", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/SuccessResponse"}}}}
+          "201": {"description": "User created", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/SuccessResponse"}}}},
+          "default": {"description": "Refused or failed, see the status codes above", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/ErrorResponse"}}}}
         }
       }
     },
@@ -694,7 +719,8 @@
           {"name": "id", "in": "path", "required": true, "schema": {"type": "integer"}}
         ],
         "responses": {
-          "200": {"description": "User details", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/SuccessResponse"}}}}
+          "200": {"description": "User details", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/SuccessResponse"}}}},
+          "default": {"description": "Refused or failed, see the status codes above", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/ErrorResponse"}}}}
         }
       },
       "put": {
@@ -729,7 +755,8 @@
           }
         },
         "responses": {
-          "200": {"description": "User updated", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/SuccessResponse"}}}}
+          "200": {"description": "User updated", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/SuccessResponse"}}}},
+          "default": {"description": "Refused or failed, see the status codes above", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/ErrorResponse"}}}}
         }
       },
       "delete": {
@@ -740,7 +767,8 @@
           {"name": "id", "in": "path", "required": true, "schema": {"type": "integer"}}
         ],
         "responses": {
-          "200": {"description": "User deleted", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/SuccessResponse"}}}}
+          "200": {"description": "User deleted", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/SuccessResponse"}}}},
+          "default": {"description": "Refused or failed, see the status codes above", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/ErrorResponse"}}}}
         }
       }
     },
@@ -754,7 +782,8 @@
           {"name": "count", "in": "query", "schema": {"type": "integer", "default": 25}, "description": "Number of results"}
         ],
         "responses": {
-          "200": {"description": "Search results", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/SuccessResponse"}}}}
+          "200": {"description": "Search results", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/SuccessResponse"}}}},
+          "default": {"description": "Refused or failed, see the status codes above", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/ErrorResponse"}}}}
         }
       },
       "post": {
@@ -767,7 +796,7 @@
             "application/json": {
               "schema": {
                 "type": "object",
-                "required": ["name"],
+                "required": ["name", "profile"],
                 "properties": {
                   "name": {"type": "string"},
                   "profile": {"type": "string", "description": "JSON-encoded profile data"}
@@ -777,7 +806,8 @@
           }
         },
         "responses": {
-          "201": {"description": "Profile created", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/SuccessResponse"}}}}
+          "201": {"description": "Profile created", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/SuccessResponse"}}}},
+          "default": {"description": "Refused or failed, see the status codes above", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/ErrorResponse"}}}}
         }
       }
     },
@@ -790,7 +820,8 @@
           {"name": "id", "in": "path", "required": true, "schema": {"type": "integer"}}
         ],
         "responses": {
-          "200": {"description": "Profile details", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/SuccessResponse"}}}}
+          "200": {"description": "Profile details", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/SuccessResponse"}}}},
+          "default": {"description": "Refused or failed, see the status codes above", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/ErrorResponse"}}}}
         }
       },
       "put": {
@@ -806,17 +837,18 @@
             "application/json": {
               "schema": {
                 "type": "object",
-                "required": ["name"],
+                "required": ["name", "profile"],
                 "properties": {
                   "name": {"type": "string"},
-                  "profile": {"type": "string"}
+                  "profile": {"type": "string", "description": "JSON-encoded profile data"}
                 }
               }
             }
           }
         },
         "responses": {
-          "200": {"description": "Profile updated", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/SuccessResponse"}}}}
+          "200": {"description": "Profile updated", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/SuccessResponse"}}}},
+          "default": {"description": "Refused or failed, see the status codes above", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/ErrorResponse"}}}}
         }
       },
       "delete": {
@@ -827,7 +859,8 @@
           {"name": "id", "in": "path", "required": true, "schema": {"type": "integer"}}
         ],
         "responses": {
-          "200": {"description": "Profile deleted", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/SuccessResponse"}}}}
+          "200": {"description": "Profile deleted", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/SuccessResponse"}}}},
+          "default": {"description": "Refused or failed, see the status codes above", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/ErrorResponse"}}}}
         }
       }
     },
@@ -841,7 +874,8 @@
           {"name": "count", "in": "query", "schema": {"type": "integer", "default": 25}, "description": "Number of results"}
         ],
         "responses": {
-          "200": {"description": "Search results", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/SuccessResponse"}}}}
+          "200": {"description": "Search results", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/SuccessResponse"}}}},
+          "default": {"description": "Refused or failed, see the status codes above", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/ErrorResponse"}}}}
         }
       },
       "post": {
@@ -858,14 +892,16 @@
                 "properties": {
                   "userId": {"type": "integer", "description": "User ID for the token"},
                   "actionId": {"type": "integer", "description": "Action ID the token authorizes"},
-                  "password": {"type": "string", "description": "Token password (for secured actions)"}
+                  "password": {"type": "string", "description": "Token password, required for the actions that use the master password"},
+                  "tokenPass": {"type": "string", "description": "Password of the token making the call, required for the same actions"}
                 }
               }
             }
           }
         },
         "responses": {
-          "201": {"description": "Auth token created", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/SuccessResponse"}}}}
+          "201": {"description": "Auth token created", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/SuccessResponse"}}}},
+          "default": {"description": "Refused or failed, see the status codes above", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/ErrorResponse"}}}}
         }
       }
     },
@@ -878,7 +914,8 @@
           {"name": "id", "in": "path", "required": true, "schema": {"type": "integer"}}
         ],
         "responses": {
-          "200": {"description": "Auth token details", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/SuccessResponse"}}}}
+          "200": {"description": "Auth token details", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/SuccessResponse"}}}},
+          "default": {"description": "Refused or failed, see the status codes above", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/ErrorResponse"}}}}
         }
       },
       "put": {
@@ -898,14 +935,16 @@
                 "properties": {
                   "userId": {"type": "integer"},
                   "actionId": {"type": "integer"},
-                  "password": {"type": "string"}
+                  "password": {"type": "string", "description": "Token password, required for the actions that use the master password"},
+                  "tokenPass": {"type": "string", "description": "Password of the token making the call, required for the same actions"}
                 }
               }
             }
           }
         },
         "responses": {
-          "200": {"description": "Auth token updated", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/SuccessResponse"}}}}
+          "200": {"description": "Auth token updated", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/SuccessResponse"}}}},
+          "default": {"description": "Refused or failed, see the status codes above", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/ErrorResponse"}}}}
         }
       },
       "delete": {
@@ -916,7 +955,8 @@
           {"name": "id", "in": "path", "required": true, "schema": {"type": "integer"}}
         ],
         "responses": {
-          "200": {"description": "Auth token deleted", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/SuccessResponse"}}}}
+          "200": {"description": "Auth token deleted", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/SuccessResponse"}}}},
+          "default": {"description": "Refused or failed, see the status codes above", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/ErrorResponse"}}}}
         }
       }
     },
@@ -930,32 +970,34 @@
           {"name": "count", "in": "query", "schema": {"type": "integer", "default": 25}, "description": "Number of results"}
         ],
         "responses": {
-          "200": {"description": "Search results", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/SuccessResponse"}}}}
+          "200": {"description": "Search results", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/SuccessResponse"}}}},
+          "default": {"description": "Refused or failed, see the status codes above", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/ErrorResponse"}}}}
         }
       },
       "post": {
         "tags": ["PublicLink"],
         "summary": "Create public link",
         "operationId": "createPublicLink",
+        "description": "The expiry and the number of views come from the public link settings.",
         "requestBody": {
           "required": true,
           "content": {
             "application/json": {
               "schema": {
                 "type": "object",
-                "required": ["itemId"],
+                "required": ["itemId", "tokenPass"],
                 "properties": {
                   "itemId": {"type": "integer", "description": "Account ID to link"},
                   "notify": {"type": "integer", "description": "Send notifications on access (0/1)"},
-                  "dateExpire": {"type": "integer", "description": "Expiry timestamp"},
-                  "maxCountViews": {"type": "integer", "description": "Maximum number of views"}
+                  "tokenPass": {"type": "string", "description": "Token password for master key access"}
                 }
               }
             }
           }
         },
         "responses": {
-          "201": {"description": "Public link created", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/SuccessResponse"}}}}
+          "201": {"description": "Public link created", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/SuccessResponse"}}}},
+          "default": {"description": "Refused or failed, see the status codes above", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/ErrorResponse"}}}}
         }
       }
     },
@@ -968,7 +1010,8 @@
           {"name": "id", "in": "path", "required": true, "schema": {"type": "integer"}}
         ],
         "responses": {
-          "200": {"description": "Public link details", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/SuccessResponse"}}}}
+          "200": {"description": "Public link details", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/SuccessResponse"}}}},
+          "default": {"description": "Refused or failed, see the status codes above", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/ErrorResponse"}}}}
         }
       },
       "delete": {
@@ -979,7 +1022,8 @@
           {"name": "id", "in": "path", "required": true, "schema": {"type": "integer"}}
         ],
         "responses": {
-          "200": {"description": "Public link deleted", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/SuccessResponse"}}}}
+          "200": {"description": "Public link deleted", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/SuccessResponse"}}}},
+          "default": {"description": "Refused or failed, see the status codes above", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/ErrorResponse"}}}}
         }
       }
     },
@@ -992,8 +1036,23 @@
         "parameters": [
           {"name": "id", "in": "path", "required": true, "schema": {"type": "integer"}}
         ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["tokenPass"],
+                "properties": {
+                  "tokenPass": {"type": "string", "description": "Token password for master key access"}
+                }
+              }
+            }
+          }
+        },
         "responses": {
-          "200": {"description": "Public link refreshed", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/SuccessResponse"}}}}
+          "200": {"description": "Public link refreshed", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/SuccessResponse"}}}},
+          "default": {"description": "Refused or failed, see the status codes above", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/ErrorResponse"}}}}
         }
       }
     },
@@ -1007,7 +1066,8 @@
           {"name": "count", "in": "query", "schema": {"type": "integer", "default": 25}, "description": "Number of results"}
         ],
         "responses": {
-          "200": {"description": "Search results", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/SuccessResponse"}}}}
+          "200": {"description": "Search results", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/SuccessResponse"}}}},
+          "default": {"description": "Refused or failed, see the status codes above", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/ErrorResponse"}}}}
         }
       },
       "post": {
@@ -1034,7 +1094,8 @@
           }
         },
         "responses": {
-          "201": {"description": "Notification created", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/SuccessResponse"}}}}
+          "201": {"description": "Notification created", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/SuccessResponse"}}}},
+          "default": {"description": "Refused or failed, see the status codes above", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/ErrorResponse"}}}}
         }
       }
     },
@@ -1047,7 +1108,8 @@
           {"name": "id", "in": "path", "required": true, "schema": {"type": "integer"}}
         ],
         "responses": {
-          "200": {"description": "Notification details", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/SuccessResponse"}}}}
+          "200": {"description": "Notification details", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/SuccessResponse"}}}},
+          "default": {"description": "Refused or failed, see the status codes above", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/ErrorResponse"}}}}
         }
       },
       "put": {
@@ -1077,7 +1139,8 @@
           }
         },
         "responses": {
-          "200": {"description": "Notification updated", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/SuccessResponse"}}}}
+          "200": {"description": "Notification updated", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/SuccessResponse"}}}},
+          "default": {"description": "Refused or failed, see the status codes above", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/ErrorResponse"}}}}
         }
       },
       "delete": {
@@ -1088,7 +1151,8 @@
           {"name": "id", "in": "path", "required": true, "schema": {"type": "integer"}}
         ],
         "responses": {
-          "200": {"description": "Notification deleted", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/SuccessResponse"}}}}
+          "200": {"description": "Notification deleted", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/SuccessResponse"}}}},
+          "default": {"description": "Refused or failed, see the status codes above", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/ErrorResponse"}}}}
         }
       }
     },
@@ -1101,7 +1165,8 @@
           {"name": "id", "in": "path", "required": true, "schema": {"type": "integer"}}
         ],
         "responses": {
-          "200": {"description": "Notification marked as read", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/SuccessResponse"}}}}
+          "200": {"description": "Notification marked as read", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/SuccessResponse"}}}},
+          "default": {"description": "Refused or failed, see the status codes above", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/ErrorResponse"}}}}
         }
       }
     },
@@ -1115,7 +1180,8 @@
           {"name": "count", "in": "query", "schema": {"type": "integer", "default": 25}, "description": "Number of results"}
         ],
         "responses": {
-          "200": {"description": "Search results", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/SuccessResponse"}}}}
+          "200": {"description": "Search results", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/SuccessResponse"}}}},
+          "default": {"description": "Refused or failed, see the status codes above", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/ErrorResponse"}}}}
         }
       },
       "delete": {
@@ -1123,7 +1189,8 @@
         "summary": "Clear event log",
         "operationId": "clearEventLog",
         "responses": {
-          "200": {"description": "Event log cleared", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/SuccessResponse"}}}}
+          "200": {"description": "Event log cleared", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/SuccessResponse"}}}},
+          "default": {"description": "Refused or failed, see the status codes above", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/ErrorResponse"}}}}
         }
       }
     },
@@ -1137,7 +1204,8 @@
           {"name": "count", "in": "query", "schema": {"type": "integer", "default": 25}, "description": "Number of results"}
         ],
         "responses": {
-          "200": {"description": "Search results", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/SuccessResponse"}}}}
+          "200": {"description": "Search results", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/SuccessResponse"}}}},
+          "default": {"description": "Refused or failed, see the status codes above", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/ErrorResponse"}}}}
         }
       },
       "post": {
@@ -1165,7 +1233,8 @@
           }
         },
         "responses": {
-          "201": {"description": "Custom field created", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/SuccessResponse"}}}}
+          "201": {"description": "Custom field created", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/SuccessResponse"}}}},
+          "default": {"description": "Refused or failed, see the status codes above", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/ErrorResponse"}}}}
         }
       }
     },
@@ -1178,7 +1247,8 @@
           {"name": "id", "in": "path", "required": true, "schema": {"type": "integer"}}
         ],
         "responses": {
-          "200": {"description": "Custom field details", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/SuccessResponse"}}}}
+          "200": {"description": "Custom field details", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/SuccessResponse"}}}},
+          "default": {"description": "Refused or failed, see the status codes above", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/ErrorResponse"}}}}
         }
       },
       "put": {
@@ -1209,7 +1279,8 @@
           }
         },
         "responses": {
-          "200": {"description": "Custom field updated", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/SuccessResponse"}}}}
+          "200": {"description": "Custom field updated", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/SuccessResponse"}}}},
+          "default": {"description": "Refused or failed, see the status codes above", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/ErrorResponse"}}}}
         }
       },
       "delete": {
@@ -1220,7 +1291,8 @@
           {"name": "id", "in": "path", "required": true, "schema": {"type": "integer"}}
         ],
         "responses": {
-          "200": {"description": "Custom field deleted", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/SuccessResponse"}}}}
+          "200": {"description": "Custom field deleted", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/SuccessResponse"}}}},
+          "default": {"description": "Refused or failed, see the status codes above", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/ErrorResponse"}}}}
         }
       }
     },
@@ -1242,7 +1314,8 @@
           }
         },
         "responses": {
-          "200": {"description": "Backup created", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/SuccessResponse"}}}}
+          "200": {"description": "Backup created", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/SuccessResponse"}}}},
+          "default": {"description": "Refused or failed, see the status codes above", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/ErrorResponse"}}}}
         }
       }
     },
@@ -1258,14 +1331,15 @@
                 "type": "object",
                 "properties": {
                   "path": {"type": "string", "description": "Export destination path"},
-                  "password": {"type": "string", "description": "Encryption password for the export"}
+                  "password": {"type": "string", "description": "Encryption password for the export, which is not encrypted without one"}
                 }
               }
             }
           }
         },
         "responses": {
-          "200": {"description": "Export completed", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/SuccessResponse"}}}}
+          "200": {"description": "Export completed", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/SuccessResponse"}}}},
+          "default": {"description": "Refused or failed, see the status codes above", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/ErrorResponse"}}}}
         }
       }
     }
