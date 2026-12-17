@@ -68,6 +68,13 @@ final readonly class PhpMailerService implements MailerInterface
         return $this;
     }
 
+    public function clearAddresses(): MailerInterface
+    {
+        $this->mailer->clearAddresses();
+
+        return $this;
+    }
+
     public function subject(string $subject): MailerInterface
     {
         $this->mailer->set('Subject', $subject);

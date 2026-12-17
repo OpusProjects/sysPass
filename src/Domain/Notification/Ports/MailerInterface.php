@@ -36,6 +36,8 @@ interface MailerInterface
 
     public function addAddress(string $address): MailerInterface;
 
+    public function clearAddresses(): MailerInterface;
+
     public function subject(string $subject): MailerInterface;
 
     public function body(string $body): MailerInterface;
