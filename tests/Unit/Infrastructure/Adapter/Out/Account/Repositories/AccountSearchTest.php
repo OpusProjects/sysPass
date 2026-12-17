@@ -25,6 +25,7 @@ declare(strict_types=1);
 
 namespace SP\Tests\Unit\Infrastructure\Adapter\Out\Account\Repositories;
 
+use Aura\SqlQuery\QueryInterface;
 use SP\Infrastructure\Database\MysqlQueryFactory;
 use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -56,7 +57,8 @@ class AccountSearchTest extends UnitaryTestCase
 
     public function testWithFilterForOwner()
     {
-        $out = $this->accountSearch->withFilterForOwner('test_owner');
+        $this->accountSearch->withFilterForOwner('test_owner');
+        $out = $this->searchedQuery();
 
         $bind = [
             'userLogin' => '%test\\_owner%',
@@ -70,17 +72,38 @@ class AccountSearchTest extends UnitaryTestCase
         $this->checkQueryRegex($out->getStatement(), $query);
     }
 
+    /**
+     * The query that a search with the filters given so far runs
+     */
+    private function searchedQuery(?AccountSearchFilterDto $filter = null): QueryInterface
+    {
+        $query = null;
+
+        $this->database
+            ->method('runQuery')
+            ->willReturnCallback(static function (QueryData $queryData) use (&$query): QueryResult {
+                $query = $queryData->getQuery();
+
+                return new QueryResult();
+            });
+
+        $this->accountSearch->getByFilter($filter ?? AccountSearchFilterDto::build(''));
+
+        return $query;
+    }
+
     private function checkQueryRegex(string $statement, string $query): void
     {
         $output = preg_replace('/([\n\s\\n]+)/', ' ', $statement);
-        $expected = sprintf('/^SELECT.*%s$/m', preg_quote($query));
+        $expected = sprintf('/^SELECT.* WHERE \(%s\) ORDER BY/m', preg_quote($query));
 
         $this->assertMatchesRegularExpression($expected, $output);
     }
 
     public function testWithFilterForAccountNameRegex()
     {
-        $out = $this->accountSearch->withFilterForAccountNameRegex('test_account');
+        $this->accountSearch->withFilterForAccountNameRegex('test_account');
+        $out = $this->searchedQuery();
 
         $bind = ['nameRegex' => 'test_account'];
         $query = '`Account`.`name` REGEXP :nameRegex';
@@ -91,7 +114,8 @@ class AccountSearchTest extends UnitaryTestCase
 
     public function testWithFilterForIsPrivate()
     {
-        $out = $this->accountSearch->withFilterForIsPrivate(123, 456);
+        $this->accountSearch->withFilterForIsPrivate(123, 456);
+        $out = $this->searchedQuery();
 
         $bind = ['userId' => 123, 'userGroupId' => 456];
         $query = '((`Account`.`isPrivate` = 1 AND `Account`.`userId` = :userId) OR (`Account`.`isPrivateGroup` = 1 AND `Account`.`userGroupId` = :userGroupId))';
@@ -102,7 +126,8 @@ class AccountSearchTest extends UnitaryTestCase
 
     public function testWithFilterForIsNotExpired()
     {
-        $out = $this->accountSearch->withFilterForIsNotExpired();
+        $this->accountSearch->withFilterForIsNotExpired();
+        $out = $this->searchedQuery();
 
         $query = '(`Account`.`passDateChange` = 0 OR `Account`.`passDateChange` IS NULL OR UNIX_TIMESTAMP() < `Account`.`passDateChange`)';
 
@@ -111,7 +136,8 @@ class AccountSearchTest extends UnitaryTestCase
 
     public function testWithFilterForGroup()
     {
-        $out = $this->accountSearch->withFilterForGroup(123);
+        $this->accountSearch->withFilterForGroup(123);
+        $out = $this->searchedQuery();
 
         $bind = ['searchGroupId' => 123];
         $query = '(`Account`.`userGroupId` = :searchGroupId OR `Account`.`id` IN (SELECT `AccountToUserGroup`.`accountId` FROM AccountToUserGroup WHERE `AccountToUserGroup`.`accountId` = id AND `AccountToUserGroup`.`userGroupId` = :searchGroupId))';
@@ -122,7 +148,8 @@ class AccountSearchTest extends UnitaryTestCase
 
     public function testWithFilterForFile()
     {
-        $out = $this->accountSearch->withFilterForFile('test_file');
+        $this->accountSearch->withFilterForFile('test_file');
+        $out = $this->searchedQuery();
 
         $bind = ['fileName' => '%test\\_file%'];
         $query = '(`Account`.`id` IN (SELECT `AccountFile`.`accountId` FROM AccountFile WHERE `AccountFile`.`name` LIKE :fileName))';
@@ -133,7 +160,8 @@ class AccountSearchTest extends UnitaryTestCase
 
     public function testWithFilterForMainGroup()
     {
-        $out = $this->accountSearch->withFilterForMainGroup('test_group');
+        $this->accountSearch->withFilterForMainGroup('test_group');
+        $out = $this->searchedQuery();
 
         $bind = ['userGroupName' => '%test\\_group%'];
         $query = '`Account`.`userGroupName` LIKE :userGroupName';
@@ -144,7 +172,8 @@ class AccountSearchTest extends UnitaryTestCase
 
     public function testWithFilterForCategory()
     {
-        $out = $this->accountSearch->withFilterForCategory('test_category');
+        $this->accountSearch->withFilterForCategory('test_category');
+        $out = $this->searchedQuery();
 
         $bind = ['categoryName' => '%test\\_category%'];
         $query = '`Account`.`categoryName` LIKE :categoryName';
@@ -155,7 +184,8 @@ class AccountSearchTest extends UnitaryTestCase
 
     public function testWithFilterForUser()
     {
-        $out = $this->accountSearch->withFilterForUser(123, 456);
+        $this->accountSearch->withFilterForUser(123, 456);
+        $out = $this->searchedQuery();
 
         $bind = ['searchUserId' => 123, 'searchUserGroupId' => 456];
         $query = '(`Account`.`userId` = :searchUserId or `Account`.`userGroupId` = :searchUserGroupId or `Account`.`id` IN (SELECT `AccountToUser`.`accountId` FROM AccountToUser WHERE `AccountToUser`.`accountId` = `Account`.`id` AND `AccountToUser`.`userId` = :searchUserId UNION SELECT `AccountToUserGroup`.`accountId` FROM AccountToUserGroup WHERE `AccountToUserGroup`.`accountId` = `Account`.`id` AND `AccountToUserGroup`.`userGroupId` = :searchUserGroupId))';
@@ -166,7 +196,8 @@ class AccountSearchTest extends UnitaryTestCase
 
     public function testWithFilterForClient()
     {
-        $out = $this->accountSearch->withFilterForClient('test_client');
+        $this->accountSearch->withFilterForClient('test_client');
+        $out = $this->searchedQuery();
 
         $bind = ['clientName' => '%test\\_client%'];
         $query = '`Account`.`clientName` LIKE :clientName';
@@ -348,7 +379,8 @@ class AccountSearchTest extends UnitaryTestCase
 
     public function testWithFilterForAccountId()
     {
-        $out = $this->accountSearch->withFilterForAccountId(123);
+        $this->accountSearch->withFilterForAccountId(123);
+        $out = $this->searchedQuery();
 
         $bind = ['accountId' => 123];
         $query = '`Account`.`id` = :accountId';
@@ -359,16 +391,18 @@ class AccountSearchTest extends UnitaryTestCase
 
     public function testWithFilterForIsNotPrivate()
     {
-        $out = $this->accountSearch->withFilterForIsNotPrivate();
+        $this->accountSearch->withFilterForIsNotPrivate();
+        $out = $this->searchedQuery();
 
-        $query = '(`Account`.`isPrivate` = 0 OR `Account`.`isPrivate` IS NULL) AND (`Account`.`isPrivateGroup` = 0 OR `Account`.`isPrivateGroup` IS NULL)';
+        $query = '((`Account`.`isPrivate` = 0 OR `Account`.`isPrivate` IS NULL) AND (`Account`.`isPrivateGroup` = 0 OR `Account`.`isPrivateGroup` IS NULL))';
 
         $this->checkQueryRegex($out->getStatement(), $query);
     }
 
     public function testWithFilterForIsExpired()
     {
-        $out = $this->accountSearch->withFilterForIsExpired();
+        $this->accountSearch->withFilterForIsExpired();
+        $out = $this->searchedQuery();
 
         $query = '(`Account`.`passDateChange` > 0 AND UNIX_TIMESTAMP() > `Account`.`passDateChange`)';
 
@@ -511,6 +545,27 @@ class AccountSearchTest extends UnitaryTestCase
             $this->application->getEventDispatcher(),
             $queryFactory,
             $this->accountFilterUser
+        );
+    }
+
+    /**
+     * `op:or` asks for the accounts that match any of the filters. It did nothing between the ones
+     * written in the search box, so `owner:alice category:web op:or` found what matched both.
+     */
+    public function testTheOperatorChainsTheSpecialFilters(): void
+    {
+        $filter = AccountSearchFilterDto::build('');
+        $filter->setCategoryId(5);
+        $filter->setFilterOperator(AccountSearchConstants::FILTER_CHAIN_OR);
+
+        $this->accountSearch->withFilterForAccountNameRegex('a');
+        $this->accountSearch->withFilterForIsNotPrivate();
+
+        self::assertStringContainsString(
+            'WHERE (`Account`.`name` REGEXP :nameRegex or ((`Account`.`isPrivate` = 0 OR `Account`.`isPrivate` IS NULL)'
+            . ' AND (`Account`.`isPrivateGroup` = 0 OR `Account`.`isPrivateGroup` IS NULL))'
+            . ' or `Account`.`categoryId` = :categoryId) ORDER BY',
+            (string)preg_replace('/\s+/', ' ', $this->searchedQuery($filter)->getStatement())
         );
     }
 }

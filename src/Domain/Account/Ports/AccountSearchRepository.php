@@ -26,7 +26,6 @@ declare(strict_types=1);
 
 namespace SP\Domain\Account\Ports;
 
-use Aura\SqlQuery\Common\SelectInterface;
 use SP\Domain\Account\Dtos\AccountSearchFilterDto;
 use SP\Domain\Account\Models\AccountSearchView as AccountSearchViewModel;
 use SP\Domain\Common\Ports\Repository;
@@ -49,78 +48,58 @@ interface AccountSearchRepository extends Repository
     /**
      * @param int $userId
      * @param int $userGroupId
-     *
-     * @return SelectInterface
      */
-    public function withFilterForUser(int $userId, int $userGroupId): SelectInterface;
+    public function withFilterForUser(int $userId, int $userGroupId): void;
 
     /**
      * @param int $userGroupId
-     *
-     * @return SelectInterface
      */
-    public function withFilterForGroup(int $userGroupId): SelectInterface;
+    public function withFilterForGroup(int $userGroupId): void;
 
     /**
      * @param string $userGroupName
-     *
-     * @return SelectInterface
      */
-    public function withFilterForMainGroup(string $userGroupName): SelectInterface;
+    public function withFilterForMainGroup(string $userGroupName): void;
 
     /**
      * @param string $owner
-     *
-     * @return SelectInterface
      */
-    public function withFilterForOwner(string $owner): SelectInterface;
+    public function withFilterForOwner(string $owner): void;
 
     /**
      * @param string $fileName
-     *
-     * @return SelectInterface
      */
-    public function withFilterForFile(string $fileName): SelectInterface;
+    public function withFilterForFile(string $fileName): void;
 
     /**
      * @param int $accountId
-     *
-     * @return SelectInterface
      */
-    public function withFilterForAccountId(int $accountId): SelectInterface;
+    public function withFilterForAccountId(int $accountId): void;
 
     /**
      * @param string $clientName
-     *
-     * @return SelectInterface
      */
-    public function withFilterForClient(string $clientName): SelectInterface;
+    public function withFilterForClient(string $clientName): void;
 
     /**
      * @param string $categoryName
-     *
-     * @return SelectInterface
      */
-    public function withFilterForCategory(string $categoryName): SelectInterface;
+    public function withFilterForCategory(string $categoryName): void;
 
     /**
      * @param string $accountName
-     *
-     * @return SelectInterface
      */
-    public function withFilterForAccountNameRegex(string $accountName): SelectInterface;
+    public function withFilterForAccountNameRegex(string $accountName): void;
 
-    public function withFilterForIsExpired(): SelectInterface;
+    public function withFilterForIsExpired(): void;
 
-    public function withFilterForIsNotExpired(): SelectInterface;
+    public function withFilterForIsNotExpired(): void;
 
     /**
      * @param int $userId
      * @param int $userGroupId
-     *
-     * @return SelectInterface
      */
-    public function withFilterForIsPrivate(int $userId, int $userGroupId): SelectInterface;
+    public function withFilterForIsPrivate(int $userId, int $userGroupId): void;
 
-    public function withFilterForIsNotPrivate(): SelectInterface;
+    public function withFilterForIsNotPrivate(): void;
 }
