@@ -120,6 +120,22 @@ final class Html
     }
 
     /**
+     * The text of an HTML fragment, with its lines kept and its entities decoded
+     */
+    public static function toText(string $html): string
+    {
+        $text = preg_replace(
+            ['#<br\s*/?>|</(?:div|p|h\d|li|footer)>#i', '#</span>#i', '/<[^>]*>/'],
+            [PHP_EOL, ' ', ''],
+            $html
+        ) ?? '';
+
+        return trim(
+            preg_replace('/[^\S\n]*\n\s*/', PHP_EOL, html_entity_decode($text, ENT_QUOTES | ENT_HTML5, 'UTF-8')) ?? ''
+        );
+    }
+
+    /**
      * Strips out HTML tags preserving some spaces
      */
     public static function stripTags(string $text): string
