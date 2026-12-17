@@ -200,7 +200,26 @@ final class LdapActions implements LdapActionsService
      */
     public function getAttributes(string $filter): AttributeCollection
     {
-        $searchResults = $this->getResults($filter)->current();
+        $searchResults = null;
+
+        foreach ($this->getResults($filter) as $entry) {
+            // The name of one person can be the login of another, as both are looked up. Taking the
+            // first entry let one of them into the account of the other.
+            if ($searchResults !== null) {
+                $this->eventDispatcher->notify(new Event(
+                    'ldap.getAttributes',
+                    $this,
+                    EventMessage::build(__u('Error while searching the user on LDAP'))
+                                ->addDetail('LDAP DN', $searchResults['dn'] ?? '')
+                                ->addDetail('LDAP DN', $entry['dn'] ?? '')
+                                ->addDetail('LDAP FILTER', $filter)
+                ));
+
+                return new AttributeCollection();
+            }
+
+            $searchResults = $entry;
+        }
 
         if ($searchResults === null) {
             return new AttributeCollection();

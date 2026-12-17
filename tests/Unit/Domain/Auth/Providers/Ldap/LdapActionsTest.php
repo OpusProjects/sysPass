@@ -473,4 +473,22 @@ class LdapActionsTest extends UnitaryTestCase
         self::assertSame($groups, $out->get('group'));
         self::assertSame('John', $out->get('name'));
     }
+
+    /**
+     * Both the login and the name are looked up, so one person's name can be another one's login.
+     * Nobody can tell which of them is signing in.
+     */
+    public function testGetAttributesRefusesALoginThatTwoEntriesHave(): void
+    {
+        $this->ldap->method('search')->willReturn(
+            new ArrayIterator([
+                ['dn' => 'cn=admin,ou=interns,dc=org', 'uid' => ['mallory']],
+                ['dn' => 'cn=Alice,ou=staff,dc=org', 'uid' => ['admin']]
+            ])
+        );
+
+        $this->eventDispatcher->expects(self::once())->method('notify');
+
+        self::assertCount(0, $this->ldapActions->getAttributes('(|(cn=admin)(uid=admin))'));
+    }
 }

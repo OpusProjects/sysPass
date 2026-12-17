@@ -95,7 +95,7 @@ class LdapImportTest extends UnitaryTestCase
             ],
             [
                 LdapTypeEnum::ADS,
-                '(&(!(UserAccountControl:1.2.840.113556.1.4.804:=32))(|(objectCategory=person)(objectClass=user)))'
+                '(&(!(UserAccountControl:1.2.840.113556.1.4.804:=32))(objectCategory=person)(objectClass=user))'
             ],
         ];
     }
