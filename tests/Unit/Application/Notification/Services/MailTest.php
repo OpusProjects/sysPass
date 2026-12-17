@@ -25,6 +25,8 @@ declare(strict_types=1);
 
 namespace SP\Tests\Unit\Application\Notification\Services;
 
+use SP\Domain\Notification\Services\PhpMailerService;
+use PHPMailer\PHPMailer\PHPMailer;
 use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\MockObject\Exception;
@@ -330,5 +332,35 @@ class MailTest extends UnitaryTestCase
         $this->mailer = $this->createMock(MailerInterface::class);
         $uriContext = $this->createStub(UriContextInterface::class);
         $this->mail = new Mail($this->application, $this->mailer, $uriContext);
+    }
+
+    /**
+     * One request may send several messages, each to its own recipients only.
+     *
+     * @throws ServiceException
+     */
+    public function testEachMessageGoesToItsOwnRecipients(): void
+    {
+        $recipients = [];
+
+        $phpMailer = $this->getStubBuilder(PHPMailer::class)->onlyMethods(['send'])->getStub();
+        $phpMailer->method('send')->willReturnCallback(
+            static function () use (&$recipients, &$phpMailer) {
+                $recipients[] = array_column($phpMailer->getToAddresses(), 0);
+
+                return true;
+            }
+        );
+
+        $mail = new Mail(
+            $this->application,
+            new PhpMailerService($phpMailer),
+            $this->createStub(UriContextInterface::class)
+        );
+
+        $mail->send('an event', 'events@example.com', new MailMessage());
+        $mail->send('a secret', ['a@example.com', 'b@example.com'], new MailMessage());
+
+        self::assertSame([['events@example.com'], ['a@example.com', 'b@example.com']], $recipients);
     }
 }

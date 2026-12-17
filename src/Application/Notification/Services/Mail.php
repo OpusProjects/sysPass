@@ -128,6 +128,11 @@ final class Mail extends Service implements MailService
             $to = [$to];
         }
 
+        // The mailer is shared by the whole request and keeps its recipients, so a second message
+        // also went to everybody the first one had gone to: a temporary master password or a reset
+        // link reached the addresses configured for event mails.
+        $this->mailer->clearAddresses();
+
         foreach ($to as $addr) {
             $this->mailer->addAddress($addr);
         }
