@@ -50,6 +50,12 @@ interface LogInterface
         'run.',
         'send.mail',
         'unlock.track',
+        'download.',
+        'upload.',
+        'refresh.',
+        'restore.',
+        'request.',
+        'userSettings.',
     ];
 
     public const EVENTS_FIXED = [
