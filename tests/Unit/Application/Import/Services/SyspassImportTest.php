@@ -705,7 +705,7 @@ class SyspassImportTest extends UnitaryTestCase
             ->method('create');
 
         $this->crypt
-            ->expects(self::exactly(4))
+            ->expects(self::once())
             ->method('decrypt')
             ->with(self::anything(), self::anything(), 'test_encrypt')
             ->willThrowException(CryptException::error('test'));
@@ -714,11 +714,13 @@ class SyspassImportTest extends UnitaryTestCase
             ->expects(self::never())
             ->method('create');
 
+        // An import of nothing is not a finished import.
+        $this->expectException(ImportException::class);
+        $this->expectExceptionMessage('Wrong encryption password');
+
         $sysPassImport = new SyspassImport($this->application, $importHelper, $this->crypt, $document);
 
-        $out = $sysPassImport->doImport($importParamsDto);
-
-        $this->assertEquals(0, $out->getCounter());
+        $sysPassImport->doImport($importParamsDto);
     }
 
     /**
@@ -1242,4 +1244,43 @@ class SyspassImportTest extends UnitaryTestCase
         $this->sysPassImport = new SyspassImport($this->application, $importHelper, $this->crypt, $document);
     }
 
+    /**
+     * An export of sysPass 3.2 has its encrypted data in base64, and a part that cannot be
+     * decrypted stops the import.
+     *
+     * @throws Exception
+     */
+    public function testDoImportReadsTheExportsOfSysPass32AndStopsAtAWrongPassword()
+    {
+        $importHelper = new ImportHelper(
+            $this->accountService,
+            $this->categoryService,
+            $this->clientService,
+            $this->tagService,
+            $this->configService,
+            $this->accountPresetService
+        );
+
+        $document = new DOMDocument();
+        $document->loadXML(
+            sprintf(
+                '<Root><Meta><Version>320.21062901</Version></Meta><Encrypted><Data key="a">%s</Data></Encrypted></Root>',
+                base64_encode('def50200ab12')
+            )
+        );
+
+        $importParamsDto = $this->createStub(ImportParamsDto::class);
+        $importParamsDto->method('getPassword')->willReturn('a_password');
+
+        $this->crypt
+            ->expects(self::once())
+            ->method('decrypt')
+            ->with('def50200ab12', 'a', 'a_password')
+            ->willThrowException(CryptException::error('test'));
+
+        $this->expectException(ImportException::class);
+        $this->expectExceptionMessage('Wrong encryption password');
+
+        (new SyspassImport($this->application, $importHelper, $this->crypt, $document))->doImport($importParamsDto);
+    }
 }

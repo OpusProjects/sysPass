@@ -131,16 +131,12 @@ final class SyspassImport extends XmlImportBase implements ItemsImportService
         /** @var DOMElement $node */
         foreach ($this->document->getElementsByTagName('Data') as $node) {
             try {
-                if ($this->version >= 2100 && $this->version <= 3100) {
-                    $encryptedNodeValue = base64_decode($node->nodeValue);
-                } elseif ($this->version >= 3200) {
-                    $encryptedNodeValue = $node->nodeValue;
-                } else {
+                if ($this->version < 2100) {
                     throw ImportException::error(__u('The file was exported with an old sysPass version (<= 2.10).'));
                 }
 
                 $xmlDecrypted = $this->crypt->decrypt(
-                    $encryptedNodeValue,
+                    XmlVerify::ciphertextFrom($node->nodeValue ?? ''),
                     $node->getAttribute('key'),
                     $importParams->getPassword()
                 );
@@ -149,7 +145,8 @@ final class SyspassImport extends XmlImportBase implements ItemsImportService
 
                 $this->eventDispatcher->notify(new Event('exception', $e));
 
-                continue;
+                // Going on without this part ended in an import of nothing that said it was done.
+                throw ImportException::error(__u('Wrong encryption password'), null, $e->getCode(), $e);
             }
 
             $document = new DOMDocument();
