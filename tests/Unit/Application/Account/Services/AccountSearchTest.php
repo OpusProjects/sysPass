@@ -148,6 +148,26 @@ class AccountSearchTest extends UnitaryTestCase
         $this->accountSearch->getByFilter($accountSearchFilter);
     }
 
+    /**
+     * The operator can come as a parameter, and a text that names none leaves it alone.
+     */
+    public function testGetByFilterKeepsTheOperatorItWasGiven(): void
+    {
+        $accountSearchFilter = AccountSearchFilterDto::build('some text');
+        $accountSearchFilter->setFilterOperator(AccountSearchConstants::FILTER_CHAIN_OR);
+
+        $this->accountSearch->getByFilter($accountSearchFilter);
+
+        self::assertSame(AccountSearchConstants::FILTER_CHAIN_OR, $accountSearchFilter->getFilterOperator());
+
+        $accountSearchFilter = AccountSearchFilterDto::build('some text op:and');
+        $accountSearchFilter->setFilterOperator(AccountSearchConstants::FILTER_CHAIN_OR);
+
+        $this->accountSearch->getByFilter($accountSearchFilter);
+
+        self::assertSame(AccountSearchConstants::FILTER_CHAIN_AND, $accountSearchFilter->getFilterOperator());
+    }
+
     private function buildExpectationForFilter(string $filter): InvocationStubber
     {
         switch ($filter) {
