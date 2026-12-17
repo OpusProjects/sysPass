@@ -97,10 +97,10 @@ class ControllerTraitTest extends UnitaryTestCase
         $request = $this->buildRequest('account/view/1', 'a-hash');
         $request->method('verifySignature')->willThrowException(SPException::error('Invalid signature'));
 
-        self::assertNull(
-            $this->whenLoggingOut($request),
-            'the redirect never happens, so the route cannot be laundered through the login page'
-        );
+        $redirectedTo = $this->whenLoggingOut($request);
+
+        self::assertStringContainsString('r=login', (string)$redirectedTo, 'a blank page is no answer');
+        self::assertStringNotContainsString('from=', (string)$redirectedTo, 'the route is not trusted');
     }
 
     /**

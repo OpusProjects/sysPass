@@ -65,17 +65,17 @@ trait ControllerTrait
 
             JsonResponse::factory($this->router->response())->send($jsonResponse);
         } elseif ($request->isAjax()) {
-            self::logout();
+            $this->router->response()->body('<script>sysPassApp.actions.main.logout();</script>')->send(true);
         } else {
+            $uri = new Uri($this->uriContext->getWebRoot() . $this->uriContext->getSubUri());
+            $uri->addParam('_r', 'login');
+
             try {
                 // Analyzes if there is any direct route within the URL
                 // then it computes the route HMAC to build a signed URI
                 // which would be used during logging in
                 $route = $request->analyzeString('r');
                 $hash = $request->analyzeString('h');
-
-                $uri = new Uri($this->uriContext->getWebRoot() . $this->uriContext->getSubUri());
-                $uri->addParam('_r', 'login');
 
                 if ($route && $hash) {
                     $key = $configData->getPasswordSalt() ?? '';
@@ -89,15 +89,10 @@ trait ControllerTrait
                 }
             } catch (SPException $e) {
                 processException($e);
+
+                // Without the route: nothing was answered, and the page came out blank.
+                $onRedirect->call($this, $uri->getUri());
             }
         }
-    }
-
-    /**
-     * Performs the logout process.
-     */
-    private static function logout(): never
-    {
-        exit('<script>sysPassApp.actions.main.logout();</script>');
     }
 }

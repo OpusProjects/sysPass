@@ -113,6 +113,17 @@ abstract class ContextBase implements Context
     }
 
     /**
+     * Let go of the data, for another one to be set
+     *
+     * By reference, because that is how it is held: assigning null would write it in the session.
+     */
+    final protected function releaseContext(): void
+    {
+        $none = null;
+        $this->context =& $none;
+    }
+
+    /**
      * @throws ContextException
      */
     final protected function setContext(ContextCollection $contextCollection): void

@@ -183,6 +183,9 @@ abstract class ControllerBase
     {
         if ($this->session->isLoggedIn() === false || $this->session->getAuthCompleted() !== $requireAuthCompleted
         ) {
+            // Says it to the browser, which goes to the sign-in page. It was left with a blank one.
+            $this->handleSessionTimeout();
+
             throw new SessionTimeout();
         }
 

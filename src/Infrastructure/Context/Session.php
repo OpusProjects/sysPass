@@ -411,6 +411,26 @@ class Session extends ContextBase implements SessionContext
     }
 
     /**
+     * End the session and start another one, with nothing in it
+     *
+     * Restarting PHP's alone left this object with everything the old one held, so the request that
+     * found the session expired was still served to whoever had been signed in.
+     *
+     * @throws ContextException
+     */
+    public function restart(): void
+    {
+        try {
+            SessionLifecycleHandler::restart();
+        } catch (Exception $e) {
+            throw ContextException::from($e);
+        }
+
+        $this->releaseContext();
+        $this->start();
+    }
+
+    /**
      * @throws ContextException
      * @throws SPException
      */
@@ -422,6 +442,16 @@ class Session extends ContextBase implements SessionContext
             throw ContextException::from($e);
         }
 
+        $this->start();
+    }
+
+    /**
+     * Keep the data in the session that PHP has open
+     *
+     * @throws ContextException
+     */
+    private function start(): void
+    {
         $this->setContextReference($_SESSION);
 
         if ($this->getSidStartTime() === 0) {

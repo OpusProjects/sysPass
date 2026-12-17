@@ -26,6 +26,7 @@ declare(strict_types=1);
 
 namespace SP\Domain\Core\Context;
 
+use SP\Domain\Core\Exceptions\ContextException;
 use SP\Domain\Account\Dtos\AccountSearchFilterDto;
 use SP\Domain\Core\Crypt\VaultInterface;
 
@@ -192,4 +193,11 @@ interface SessionContext extends Context
      * @return int
      */
     public function setStartActivity(int $time): int;
+
+    /**
+     * End the session and start another one, with nothing in it
+     *
+     * @throws ContextException
+     */
+    public function restart(): void;
 }

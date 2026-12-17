@@ -305,11 +305,11 @@ final class Init extends HttpModuleBase
                     if ($user?->isDisabled() === true) {
                         logger('User disabled; ending session', 'INFO');
 
-                        SessionLifecycleHandler::restart();
+                        $this->requireSessionContext()->restart();
                     } elseif ($this->isMasterPasswordOutdated()) {
                         logger('Master password changed; ending session', 'INFO');
 
-                        SessionLifecycleHandler::restart();
+                        $this->requireSessionContext()->restart();
                     } elseif ($user !== null) {
                         $this->refreshSignedInUser($user);
                     }
@@ -447,7 +447,7 @@ final class Init extends HttpModuleBase
             && !$inMaintenance
             && time() > $lastActivity + $this->getSessionLifeTime()
         ) {
-            SessionLifecycleHandler::restart();
+            $sessionContext->restart();
         } else {
             $sidStartTime = $sessionContext->getSidStartTime();
 
@@ -468,7 +468,7 @@ final class Init extends HttpModuleBase
                 } catch (CryptException $e) {
                     logger($e->getMessage());
 
-                    SessionLifecycleHandler::restart();
+                    $sessionContext->restart();
 
                     return;
                 }
