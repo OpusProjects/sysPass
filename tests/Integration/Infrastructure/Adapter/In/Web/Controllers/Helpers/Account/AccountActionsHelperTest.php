@@ -713,4 +713,13 @@ class AccountActionsHelperTest extends IntegrationTestCase
             );
         }
     }
+
+    /**
+     * The button opens the request form; there is no form around it to submit.
+     */
+    #[Test]
+    public function theRequestActionIsAButton(): void
+    {
+        self::assertSame('button', $this->helper()->getRequestAction()->getAttributes()['type']);
+    }
 }
