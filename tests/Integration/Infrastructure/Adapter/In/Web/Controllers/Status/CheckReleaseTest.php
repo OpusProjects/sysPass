@@ -316,4 +316,26 @@ class CheckReleaseTest extends IntegrationTestCase
         self::assertEquals('ERROR', $json->status);
         self::assertSame('Version unavailable', $json->description);
     }
+
+    /**
+     * Releases are tagged with three numbers. Asking for a fourth, the build, left every one of
+     * them unread and the update was never announced.
+     *
+     * @throws ContainerExceptionInterface
+     * @throws Exception
+     * @throws NotFoundExceptionInterface
+     */
+    #[Test]
+    #[BodyChecker('outputCheckerThreeNumbers')]
+    public function aReleaseTaggedWithThreeNumbersIsOffered()
+    {
+        $this->answer = $this->releaseAnswer('v99.0.0');
+
+        $this->whenCheckingForARelease();
+    }
+
+    private function outputCheckerThreeNumbers(string $output): void
+    {
+        self::assertSame('v99.0.0', json_decode($output, true)['data']['version']);
+    }
 }
