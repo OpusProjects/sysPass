@@ -41,8 +41,7 @@ use function SP\__u;
 /**
  * Class UserProfile
  *
- * @template T of UserProfileModel
- * @implements UserProfileRepository<T>
+ * @implements UserProfileRepository<UserProfileModel>
  */
 final class UserProfile extends BaseRepository implements UserProfileRepository
 {
@@ -73,7 +72,7 @@ final class UserProfile extends BaseRepository implements UserProfileRepository
      *
      * @param int $id
      *
-     * @return QueryResult<T>
+     * @return QueryResult<UserProfileModel>
      * @throws ConstraintException
      * @throws QueryException
      */
@@ -92,7 +91,7 @@ final class UserProfile extends BaseRepository implements UserProfileRepository
     /**
      * Returns all the items
      *
-     * @return QueryResult<T>
+     * @return QueryResult<UserProfileModel>
      * @throws ConstraintException
      * @throws QueryException
      */
@@ -119,7 +118,7 @@ final class UserProfile extends BaseRepository implements UserProfileRepository
     public function deleteByIdBatch(array $ids): QueryResult
     {
         if (empty($ids)) {
-            return new QueryResult();
+            return new QueryResult([]);
         }
 
         $query = $this->queryFactory
@@ -135,7 +134,7 @@ final class UserProfile extends BaseRepository implements UserProfileRepository
      *
      * @param ItemSearchDto $itemSearchData
      *
-     * @return QueryResult<T>
+     * @return QueryResult<UserProfileModel>
      * @throws ConstraintException
      * @throws QueryException
      */

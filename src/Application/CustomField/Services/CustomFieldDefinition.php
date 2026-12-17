@@ -25,6 +25,7 @@ declare(strict_types=1);
 
 namespace SP\Application\CustomField\Services;
 
+use SP\Domain\CustomField\Models\CustomFieldDefinitionList as CustomFieldDefinitionListModel;
 use SP\Domain\Http\Code;
 use SP\Domain\Core\Exceptions\ValidationException;
 use SP\Application\Application;
@@ -60,7 +61,7 @@ final class CustomFieldDefinition extends Service implements CustomFieldDefiniti
     }
 
     /**
-     * @return QueryResult<CustomFieldDefinitionModel>
+     * @return QueryResult<CustomFieldDefinitionListModel>
      * @throws ConstraintException
      * @throws QueryException
      */

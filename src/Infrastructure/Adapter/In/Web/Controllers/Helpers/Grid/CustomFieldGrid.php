@@ -24,9 +24,9 @@
 
 namespace SP\Infrastructure\Adapter\In\Web\Controllers\Helpers\Grid;
 
+use SP\Domain\CustomField\Models\CustomFieldDefinitionList as CustomFieldDefinitionListModel;
 use SP\Infrastructure\Adapter\In\Web\Controllers\Helpers\CustomFields;
 use SP\Domain\Core\Acl\AclActionsInterface;
-use SP\Domain\CustomField\Models\CustomFieldDefinition;
 use SP\Infrastructure\Adapter\In\Web\DataGrid\Action\DataGridAction;
 use SP\Infrastructure\Adapter\In\Web\DataGrid\Action\DataGridActionSearch;
 use SP\Infrastructure\Adapter\In\Web\DataGrid\Action\DataGridActionType;
@@ -43,17 +43,17 @@ use function SP\getElapsedTime;
  *
  * @package SP\Infrastructure\Adapter\In\Web\Controllers\Helpers\Grid
  *
- * @extends GridBase<CustomFieldDefinition>
+ * @extends GridBase<CustomFieldDefinitionListModel>
  */
 final class CustomFieldGrid extends GridBase
 {
     /**
-     * @var QueryResult<CustomFieldDefinition>|null
+     * @var QueryResult<CustomFieldDefinitionListModel>|null
      */
     private ?QueryResult $queryResult = null;
 
     /**
-     * @param QueryResult<CustomFieldDefinition> $queryResult
+     * @param QueryResult<CustomFieldDefinitionListModel> $queryResult
      *
      * @return DataGridTab
      */

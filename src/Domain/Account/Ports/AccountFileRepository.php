@@ -25,6 +25,7 @@ declare(strict_types=1);
 
 namespace SP\Domain\Account\Ports;
 
+use SP\Domain\Account\Models\FileList as FileListModel;
 use SP\Domain\Account\Models\File as FileModel;
 use SP\Domain\Common\Ports\Repository;
 use SP\Domain\Core\Dtos\ItemSearchDto;
@@ -77,7 +78,7 @@ interface AccountFileRepository extends Repository
      *
      * @param int $id
      *
-     * @return QueryResult<T>
+     * @return QueryResult<FileListModel>
      */
     public function getById(int $id): QueryResult;
 
@@ -97,7 +98,7 @@ interface AccountFileRepository extends Repository
      *
      * @param ItemSearchDto $itemSearchData
      *
-     * @return QueryResult<T>
+     * @return QueryResult<FileListModel>
      */
     public function search(ItemSearchDto $itemSearchData): QueryResult;
 }

@@ -45,8 +45,7 @@ use function SP\__u;
 /**
  * Class Category
  *
- * @template T of CategoryModel
- * @implements CategoryService<T>
+ * @implements CategoryService<CategoryModel>
  */
 final class Category extends Service implements CategoryService
 {
@@ -62,7 +61,7 @@ final class Category extends Service implements CategoryService
 
     /**
      * @param ItemSearchDto $itemSearchData
-     * @return QueryResult<T>
+     * @return QueryResult<CategoryModel>
      * @throws Exception
      */
     public function search(ItemSearchDto $itemSearchData): QueryResult
@@ -107,7 +106,7 @@ final class Category extends Service implements CategoryService
     }
 
     /**
-     * @return CategoryService<T>
+     * @return CategoryService<CategoryModel>
      * @throws ConstraintException
      * @throws QueryException
      * @throws NoSuchItemException
@@ -170,7 +169,7 @@ final class Category extends Service implements CategoryService
     /**
      * Get all items from the service's repository
      *
-     * @return array<T>
+     * @return array<CategoryModel>
      * @throws ConstraintException
      * @throws QueryException
      * @throws SPException

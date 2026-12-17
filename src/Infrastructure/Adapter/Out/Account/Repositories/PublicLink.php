@@ -44,8 +44,7 @@ use function SP\__u;
 /**
  * Class PublicLink
  *
- * @template T of PublicLinkModel
- * @implements PublicLinkRepository<T>
+ * @implements PublicLinkRepository<PublicLinkModel>
  */
 final class PublicLink extends BaseRepository implements PublicLinkRepository
 {
@@ -56,7 +55,7 @@ final class PublicLink extends BaseRepository implements PublicLinkRepository
      *
      * @param int $id
      *
-     * @return QueryResult<PublicLinkModel>
+     * @return QueryResult<Simple>
      * @throws ConstraintException
      * @throws QueryException
      */
@@ -76,7 +75,7 @@ final class PublicLink extends BaseRepository implements PublicLinkRepository
     /**
      * Returns all the items
      *
-     * @return QueryResult<T>
+     * @return QueryResult<PublicLinkModel>
      * @throws ConstraintException
      * @throws QueryException
      */
@@ -156,7 +155,7 @@ final class PublicLink extends BaseRepository implements PublicLinkRepository
      *
      * @param ItemSearchDto $itemSearchData
      *
-     * @return QueryResult<T>
+     * @return QueryResult<PublicLinkModel>
      * @throws ConstraintException
      * @throws QueryException
      */
@@ -369,7 +368,7 @@ final class PublicLink extends BaseRepository implements PublicLinkRepository
      *
      * @param int $id
      *
-     * @return QueryResult<T>
+     * @return QueryResult<PublicLinkModel>
      * @throws ConstraintException
      * @throws QueryException
      */
@@ -412,7 +411,7 @@ final class PublicLink extends BaseRepository implements PublicLinkRepository
     /**
      * @param $hash string
      *
-     * @return QueryResult<T>
+     * @return QueryResult<PublicLinkModel>
      * @throws ConstraintException
      * @throws QueryException
      */

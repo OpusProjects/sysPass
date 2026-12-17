@@ -40,8 +40,7 @@ use function SP\__u;
 /**
  * Class UserToUserGroup
  *
- * @template T of UserToUserGroupModel
- * @implements UserToUserGroupRepository<T>
+ * @implements UserToUserGroupRepository<UserToUserGroupModel>
  */
 final class UserToUserGroup extends BaseRepository implements UserToUserGroupRepository
 {
@@ -73,7 +72,7 @@ final class UserToUserGroup extends BaseRepository implements UserToUserGroupRep
      *
      * @param int $userId
      *
-     * @return QueryResult<T>
+     * @return QueryResult<UserToUserGroupModel>
      * @throws ConstraintException
      * @throws QueryException
      */
@@ -100,7 +99,7 @@ final class UserToUserGroup extends BaseRepository implements UserToUserGroupRep
     public function update(int $id, array $users): QueryResult
     {
         if (empty($users)) {
-            return new QueryResult();
+            return new QueryResult([]);
         }
 
         return $this->transactionAware(function () use ($id, $users) {
@@ -144,7 +143,7 @@ final class UserToUserGroup extends BaseRepository implements UserToUserGroupRep
     public function add(int $groupId, array $users): QueryResult
     {
         if (empty($users)) {
-            return new QueryResult();
+            return new QueryResult([]);
         }
 
         $rows = array_map(static fn(int $userId) => ['userGroupId' => $groupId, 'userId' => $userId], $users);
@@ -164,7 +163,7 @@ final class UserToUserGroup extends BaseRepository implements UserToUserGroupRep
      *
      * @param $id int
      *
-     * @return QueryResult<T>
+     * @return QueryResult<UserToUserGroupModel>
      * @throws ConstraintException
      * @throws QueryException
      */

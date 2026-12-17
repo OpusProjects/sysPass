@@ -54,8 +54,7 @@ use function SP\__u;
 /**
  * Class User
  *
- * @template T of UserModel
- * @implements UserRepository<T>
+ * @implements UserRepository<UserModel>
  */
 final class User extends BaseRepository implements UserRepository
 {
@@ -195,7 +194,7 @@ final class User extends BaseRepository implements UserRepository
      *
      * @param int $id
      *
-     * @return QueryResult<T>
+     * @return QueryResult<UserModel>
      * @throws QueryException
      * @throws ConstraintException
      * @throws Exception
@@ -229,7 +228,7 @@ final class User extends BaseRepository implements UserRepository
     public function deleteByIdBatch(array $ids): QueryResult
     {
         if (empty($ids)) {
-            return new QueryResult();
+            return new QueryResult([]);
         }
 
         $query = $this->queryFactory
@@ -356,7 +355,7 @@ final class User extends BaseRepository implements UserRepository
     /**
      * @param $login string
      *
-     * @return QueryResult<T>
+     * @return QueryResult<UserModel>
      * @throws ConstraintException
      * @throws QueryException
      * @throws Exception
@@ -382,7 +381,7 @@ final class User extends BaseRepository implements UserRepository
     /**
      * Returns items' basic information
      *
-     * @return QueryResult<T>
+     * @return QueryResult<UserModel>
      * @throws ConstraintException
      * @throws QueryException
      */
@@ -523,7 +522,7 @@ final class User extends BaseRepository implements UserRepository
      *
      * @param int $groupId
      *
-     * @return QueryResult<T>
+     * @return QueryResult<UserModel>
      * @throws ConstraintException
      * @throws QueryException
      * @throws Exception
@@ -566,7 +565,7 @@ final class User extends BaseRepository implements UserRepository
     /**
      * Returns the email addresses of the users
      *
-     * @return QueryResult<T>
+     * @return QueryResult<UserModel>
      * @throws ConstraintException
      * @throws QueryException
      */
@@ -634,14 +633,14 @@ final class User extends BaseRepository implements UserRepository
      *
      * @param array<int> $ids
      *
-     * @return QueryResult<T>
+     * @return QueryResult<UserModel>
      * @throws ConstraintException
      * @throws QueryException
      */
     public function getUserEmailById(array $ids): QueryResult
     {
         if (empty($ids)) {
-            return new QueryResult();
+            return new QueryResult([]);
         }
 
         $query = $this->queryFactory

@@ -40,8 +40,7 @@ use function SP\__u;
 /**
  * Class Track
  *
- * @template T of TrackModel
- * @implements TrackRepository<T>
+ * @implements TrackRepository<TrackModel>
  */
 final class Track extends BaseRepository implements TrackRepository
 {
@@ -132,7 +131,7 @@ final class Track extends BaseRepository implements TrackRepository
      *
      * @param TrackModel $track
      *
-     * @return QueryResult<T>
+     * @return QueryResult<TrackModel>
      * @throws ConstraintException
      * @throws QueryException
      */
@@ -160,7 +159,7 @@ final class Track extends BaseRepository implements TrackRepository
      *
      * @param ItemSearchDto $itemSearchData
      * @param int $time
-     * @return QueryResult<T>
+     * @return QueryResult<TrackModel>
      * @throws ConstraintException
      * @throws QueryException
      */

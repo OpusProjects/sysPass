@@ -46,7 +46,6 @@ use function SP\__u;
 /**
  * Class Client
  *
- * @template T of ClientModel
  */
 final class Client extends Service implements ClientService
 {
@@ -64,7 +63,7 @@ final class Client extends Service implements ClientService
     /**
      * @param ItemSearchDto $itemSearchData
      *
-     * @return QueryResult<T>
+     * @return QueryResult<ClientModel>
      */
     public function search(ItemSearchDto $itemSearchData): QueryResult
     {
@@ -183,7 +182,7 @@ final class Client extends Service implements ClientService
     /**
      * Get all items from the service's repository
      *
-     * @return array<T>
+     * @return array<ClientModel>
      */
     public function getAll(): array
     {

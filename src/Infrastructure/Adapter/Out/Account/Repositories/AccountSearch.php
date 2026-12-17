@@ -105,8 +105,7 @@ final class AccountSearch extends BaseRepository implements AccountSearchReposit
      *
      * @param AccountSearchFilterDto $accountSearchFilter
      *
-     * @template T of AccountSearchViewModel
-     * @return QueryResult<T>
+     * @return QueryResult<AccountSearchViewModel>
      * @throws ConstraintException
      * @throws QueryException
      */

@@ -42,8 +42,7 @@ use function SP\__u;
 /**
  * Class Notification
  *
- * @template T of NotificationModel
- * @implements NotificationRepository<T>
+ * @implements NotificationRepository<NotificationModel>
  */
 final class Notification extends BaseRepository implements NotificationRepository
 {
@@ -150,7 +149,7 @@ final class Notification extends BaseRepository implements NotificationRepositor
     public function deleteAdminBatch(array $notificationsId): QueryResult
     {
         if (empty($notificationsId)) {
-            return new QueryResult();
+            return new QueryResult([]);
         }
 
         $query = $this->queryFactory
@@ -168,7 +167,7 @@ final class Notification extends BaseRepository implements NotificationRepositor
      *
      * @param int $notificationId
      *
-     * @return QueryResult<T>
+     * @return QueryResult<NotificationModel>
      * @throws ConstraintException
      * @throws QueryException
      */
@@ -190,7 +189,7 @@ final class Notification extends BaseRepository implements NotificationRepositor
     /**
      * Returns all the items
      *
-     * @return QueryResult<T>
+     * @return QueryResult<NotificationModel>
      * @throws ConstraintException
      * @throws QueryException
      */
@@ -210,14 +209,14 @@ final class Notification extends BaseRepository implements NotificationRepositor
      *
      * @param int[] $notificationsId
      *
-     * @return QueryResult<T>
+     * @return QueryResult<NotificationModel>
      * @throws ConstraintException
      * @throws QueryException
      */
     public function getByIdBatch(array $notificationsId): QueryResult
     {
         if (empty($notificationsId)) {
-            return new QueryResult();
+            return new QueryResult([]);
         }
 
         $query = $this->queryFactory
@@ -242,7 +241,7 @@ final class Notification extends BaseRepository implements NotificationRepositor
     public function deleteByIdBatch(array $notificationsId): QueryResult
     {
         if (empty($notificationsId)) {
-            return new QueryResult();
+            return new QueryResult([]);
         }
 
         $query = $this->queryFactory
@@ -261,7 +260,7 @@ final class Notification extends BaseRepository implements NotificationRepositor
      * @param ItemSearchDto $itemSearchData
      * @param int $userId
      *
-     * @return QueryResult<T>
+     * @return QueryResult<NotificationModel>
      * @throws ConstraintException
      * @throws QueryException
      */
@@ -311,7 +310,7 @@ final class Notification extends BaseRepository implements NotificationRepositor
      * @param ItemSearchDto $itemSearchData
      * @param int $userId
      *
-     * @return QueryResult<T>
+     * @return QueryResult<NotificationModel>
      * @throws ConstraintException
      * @throws QueryException
      */
@@ -354,7 +353,7 @@ final class Notification extends BaseRepository implements NotificationRepositor
      * @param string $component
      * @param int $userId
      *
-     * @return QueryResult<T>
+     * @return QueryResult<NotificationModel>
      * @throws ConstraintException
      * @throws QueryException
      */
@@ -379,7 +378,7 @@ final class Notification extends BaseRepository implements NotificationRepositor
     /**
      * @param int $userId
      *
-     * @return QueryResult<T>
+     * @return QueryResult<NotificationModel>
      * @throws ConstraintException
      * @throws QueryException
      */
@@ -401,7 +400,7 @@ final class Notification extends BaseRepository implements NotificationRepositor
 
     /**
      * @param int $userId
-     * @return QueryResult<T>
+     * @return QueryResult<NotificationModel>
      * @throws ConstraintException
      * @throws QueryException
      */
@@ -424,7 +423,7 @@ final class Notification extends BaseRepository implements NotificationRepositor
     /**
      * @param int $userId
      *
-     * @return QueryResult<T>
+     * @return QueryResult<NotificationModel>
      * @throws ConstraintException
      * @throws QueryException
      */

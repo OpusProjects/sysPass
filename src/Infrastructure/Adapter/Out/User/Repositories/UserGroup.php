@@ -47,8 +47,7 @@ use function SP\__u;
 /**
  * Class UserGroup
  *
- * @template T of UserGroupModel
- * @implements UserGroupRepository<T>
+ * @implements UserGroupRepository<UserGroupModel>
  */
 final class UserGroup extends BaseRepository implements UserGroupRepository
 {
@@ -167,7 +166,7 @@ final class UserGroup extends BaseRepository implements UserGroupRepository
      *
      * @param int $id
      *
-     * @return QueryResult<T>
+     * @return QueryResult<UserGroupModel>
      * @throws ConstraintException
      * @throws QueryException
      */
@@ -188,7 +187,7 @@ final class UserGroup extends BaseRepository implements UserGroupRepository
      *
      * @param string $name
      *
-     * @return QueryResult<T>
+     * @return QueryResult<UserGroupModel>
      * @throws ConstraintException
      * @throws QueryException
      */
@@ -235,7 +234,7 @@ final class UserGroup extends BaseRepository implements UserGroupRepository
     /**
      * Returns all the items
      *
-     * @return QueryResult<T>
+     * @return QueryResult<UserGroupModel>
      * @throws ConstraintException
      * @throws QueryException
      */
@@ -262,7 +261,7 @@ final class UserGroup extends BaseRepository implements UserGroupRepository
     public function deleteByIdBatch(array $ids): QueryResult
     {
         if (empty($ids)) {
-            return new QueryResult();
+            return new QueryResult([]);
         }
 
         $query = $this->queryFactory
@@ -278,7 +277,7 @@ final class UserGroup extends BaseRepository implements UserGroupRepository
      *
      * @param ItemSearchDto $itemSearchData
      *
-     * @return QueryResult<T>
+     * @return QueryResult<UserGroupModel>
      * @throws ConstraintException
      * @throws QueryException
      */

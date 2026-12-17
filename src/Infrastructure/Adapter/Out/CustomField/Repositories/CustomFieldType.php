@@ -37,8 +37,7 @@ use SP\Domain\Common\Dtos\QueryResult;
 /**
  * Class CustomFieldType
  *
- * @template T of CustomFieldTypeModel
- * @implements CustomFieldTypeRepository<T>
+ * @implements CustomFieldTypeRepository<CustomFieldTypeModel>
  */
 final class CustomFieldType extends BaseRepository implements CustomFieldTypeRepository
 {
@@ -47,7 +46,7 @@ final class CustomFieldType extends BaseRepository implements CustomFieldTypeRep
     /**
      * Returns all the items
      *
-     * @return QueryResult<T>
+     * @return QueryResult<CustomFieldTypeModel>
      * @throws ConstraintException
      * @throws QueryException
      */

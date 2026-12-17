@@ -40,8 +40,7 @@ use function SP\__u;
 /**
  * Class PluginData
  *
- * @template T of PluginDataModel
- * @implements PluginDataRepository<T>
+ * @implements PluginDataRepository<PluginDataModel>
  */
 final class PluginData extends BaseRepository implements PluginDataRepository
 {
@@ -54,7 +53,7 @@ final class PluginData extends BaseRepository implements PluginDataRepository
      *
      * @param PluginDataModel $pluginData
      *
-     * @return QueryResult<T>
+     * @return QueryResult<Simple>
      * @throws ConstraintException
      * @throws QueryException
      */
@@ -144,7 +143,7 @@ final class PluginData extends BaseRepository implements PluginDataRepository
      * Returns the item for given name
      *
      * @param string $name
-     * @return QueryResult<T>
+     * @return QueryResult<PluginDataModel>
      * @throws ConstraintException
      * @throws QueryException
      */
@@ -165,7 +164,7 @@ final class PluginData extends BaseRepository implements PluginDataRepository
     /**
      * Returns all the items
      *
-     * @return QueryResult<T>
+     * @return QueryResult<PluginDataModel>
      * @throws ConstraintException
      * @throws QueryException
      */
@@ -185,14 +184,14 @@ final class PluginData extends BaseRepository implements PluginDataRepository
      *
      * @param string[] $names
      *
-     * @return QueryResult<T>
+     * @return QueryResult<PluginDataModel>
      * @throws ConstraintException
      * @throws QueryException
      */
     public function getByNameBatch(array $names): QueryResult
     {
         if (empty($names)) {
-            return new QueryResult();
+            return new QueryResult([]);
         }
 
         $query = $this->queryFactory
@@ -219,7 +218,7 @@ final class PluginData extends BaseRepository implements PluginDataRepository
     public function deleteByNameBatch(array $names): QueryResult
     {
         if (empty($names)) {
-            return new QueryResult();
+            return new QueryResult([]);
         }
 
         $query = $this->queryFactory
@@ -238,7 +237,7 @@ final class PluginData extends BaseRepository implements PluginDataRepository
      * @param string $name
      * @param int $itemId
      *
-     * @return QueryResult<T>
+     * @return QueryResult<PluginDataModel>
      * @throws ConstraintException
      * @throws QueryException
      */

@@ -39,8 +39,7 @@ use function SP\__u;
 /**
  * Class Config
  *
- * @template T of ConfigModel
- * @implements ConfigRepository<T>
+ * @implements ConfigRepository<ConfigModel>
  */
 final class Config extends BaseRepository implements ConfigRepository
 {
@@ -136,7 +135,7 @@ final class Config extends BaseRepository implements ConfigRepository
     /**
      * @param string $param
      *
-     * @return QueryResult<T>
+     * @return QueryResult<ConfigModel>
      * @throws ConstraintException
      * @throws QueryException
      */

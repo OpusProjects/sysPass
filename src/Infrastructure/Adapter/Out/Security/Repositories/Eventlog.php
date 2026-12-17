@@ -40,8 +40,7 @@ use function SP\__u;
 /**
  * Class Eventlog
  *
- * @template T of EventlogModel
- * @implements EventlogRepository<T>
+ * @implements EventlogRepository<EventlogModel>
  */
 final class Eventlog extends BaseRepository implements EventlogRepository
 {
@@ -70,7 +69,7 @@ final class Eventlog extends BaseRepository implements EventlogRepository
      *
      * @param ItemSearchDto $itemSearchData
      *
-     * @return QueryResult<T>
+     * @return QueryResult<EventlogModel>
      * @throws ConstraintException
      * @throws QueryException
      */

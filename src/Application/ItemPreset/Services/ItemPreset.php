@@ -43,8 +43,7 @@ use function SP\__u;
 /**
  * Class ItemPreset
  *
- * @template T of ItemPresetModel
- * @implements ItemPresetService<T>
+ * @implements ItemPresetService<ItemPresetModel>
  */
 final class ItemPreset extends Service implements ItemPresetService
 {
@@ -88,7 +87,7 @@ final class ItemPreset extends Service implements ItemPresetService
     /**
      * Deletes an item
      *
-     * @return ItemPresetService<T>
+     * @return ItemPresetService<ItemPresetModel>
      * @throws ConstraintException
      * @throws QueryException
      * @throws NoSuchItemException
@@ -123,7 +122,7 @@ final class ItemPreset extends Service implements ItemPresetService
     /**
      * Returns all the items
      *
-     * @return array<T>
+     * @return array<ItemPresetModel>
      */
     public function getAll(): array
     {
@@ -133,7 +132,7 @@ final class ItemPreset extends Service implements ItemPresetService
     /**
      * Searches for items by a given filter
      *
-     * @return QueryResult<T>
+     * @return QueryResult<ItemPresetModel>
      * @throws ConstraintException
      * @throws QueryException
      */

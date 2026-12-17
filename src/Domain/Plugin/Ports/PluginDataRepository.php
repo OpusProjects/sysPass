@@ -43,7 +43,7 @@ interface PluginDataRepository
      *
      * @param PluginDataModel $pluginData
      *
-     * @return QueryResult<T>
+     * @return QueryResult<Simple>
      * @throws ConstraintException
      * @throws QueryException
      */

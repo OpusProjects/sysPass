@@ -53,9 +53,7 @@ final class CustomFieldType extends Service implements CustomFieldTypeService
     /**
      * Returns all the items
      *
-     * @template T of CustomFieldTypeModel
-     *
-     * @return T[]
+     * @return CustomFieldTypeModel[]
      * @throws ConstraintException
      * @throws QueryException
      * @throws SPException

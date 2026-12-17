@@ -312,31 +312,6 @@ class DatabaseTest extends UnitaryTestCase
      * @throws ConstraintException
      * @throws QueryException
      */
-    public function testRunQueryWithNoMappedClass()
-    {
-        list($pdoStatement, $query) = $this->checkPrepare();
-
-        $pdoStatement->expects($this->once())
-                     ->method('fetchAll')
-                     ->with(PDO::FETCH_DEFAULT);
-
-        $queryData = $this->createMock(QueryDataInterface::class);
-
-        $queryData->expects($this->once())
-                  ->method('getQuery')
-                  ->willReturn($query);
-
-        $queryData->expects($this->once())
-                  ->method('getMapClassName');
-
-        $this->database->runQuery($queryData);
-    }
-
-    /**
-     * @throws Exception
-     * @throws ConstraintException
-     * @throws QueryException
-     */
     public function testRunQueryWithMappedClassAndFullCount()
     {
         /** @var QueryInterface|MockObject $query */

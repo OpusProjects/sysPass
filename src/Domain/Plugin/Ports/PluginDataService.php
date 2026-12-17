@@ -25,6 +25,7 @@ declare(strict_types=1);
 
 namespace SP\Domain\Plugin\Ports;
 
+use SP\Domain\Common\Models\Simple;
 use Defuse\Crypto\Exception\CryptoException;
 use SP\Domain\Common\Services\ServiceException;
 use SP\Domain\Core\Exceptions\ConstraintException;
@@ -44,7 +45,7 @@ interface PluginDataService
     /**
      * Creates an item
      *
-     * @return QueryResult<T>
+     * @return QueryResult<Simple>
      * @throws CryptoException
      * @throws ConstraintException
      * @throws NoSuchPropertyException

@@ -45,8 +45,7 @@ use function SP\__u;
 /**
  * Class UserGroup
  *
- * @template T of UserGroupModel
- * @implements UserGroupService<T>
+ * @implements UserGroupService<UserGroupModel>
  */
 final class UserGroup extends Service implements UserGroupService
 {
@@ -63,7 +62,7 @@ final class UserGroup extends Service implements UserGroupService
 
     /**
      * @param ItemSearchDto $itemSearchData
-     * @return QueryResult<T>
+     * @return QueryResult<UserGroupModel>
      */
     public function search(ItemSearchDto $itemSearchData): QueryResult
     {
@@ -253,7 +252,7 @@ final class UserGroup extends Service implements UserGroupService
     /**
      * Get all items from the service's repository
      *
-     * @return array<T>
+     * @return array<UserGroupModel>
      */
     public function getAll(): array
     {
