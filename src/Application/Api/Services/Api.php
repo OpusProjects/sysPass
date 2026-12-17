@@ -318,7 +318,7 @@ final class Api extends Service implements ApiService
         $this->requireInitialized();
 
         try {
-            $tokenPass = $this->getParam('tokenPass', true);
+            $tokenPass = $this->getParamRaw('tokenPass', true) ?? '';
 
             Hash::checkHashKey($tokenPass, $this->authToken->getHash() ?? '') || $this->accessDenied();
 
