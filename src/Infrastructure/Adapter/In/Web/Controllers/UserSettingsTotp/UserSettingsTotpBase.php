@@ -25,6 +25,9 @@ declare(strict_types=1);
 
 namespace SP\Infrastructure\Adapter\In\Web\Controllers\UserSettingsTotp;
 
+use Exception;
+use SP\Domain\Security\Dtos\TrackRequest;
+use SP\Application\Security\Ports\TrackService;
 use SP\Application\Application;
 use SP\Application\User\Ports\UserTotpService;
 use SP\Domain\Common\Services\ServiceException;
@@ -44,10 +47,14 @@ use function SP\__u;
  */
 abstract class UserSettingsTotpBase extends SimpleControllerBase
 {
+    /** The bucket wrong codes are counted in, apart from the one of the sign-in. */
+    private const TRACK_SOURCE = 'userSettingsTotp';
+
     public function __construct(
         Application                         $application,
         SimpleControllerHelper              $simpleControllerHelper,
-        protected readonly UserTotpService $userTotpService
+        protected readonly UserTotpService $userTotpService,
+        private readonly TrackService       $trackService
     ) {
         parent::__construct($application, $simpleControllerHelper);
 
@@ -66,6 +73,27 @@ abstract class UserSettingsTotpBase extends SimpleControllerBase
      */
     protected function requireCode(): void
     {
+        $trackRequest = $this->trackService->buildTrackRequest(self::TRACK_SOURCE);
+
+        try {
+            if ($this->trackService->checkTracking($trackRequest)) {
+                throw ServiceException::error(__u('Attempts exceeded'));
+            }
+
+            $this->checkCode($trackRequest);
+        } finally {
+            // The attempt is decided either way: a wrong code has recorded itself by now.
+            $this->trackService->release();
+        }
+    }
+
+    /**
+     * Checks and spends the code, and counts a wrong one against the limit
+     *
+     * @throws Exception
+     */
+    private function checkCode(TrackRequest $trackRequest): void
+    {
         $typed = (string)$this->request->analyzeString('code', '');
         $proof = $typed === '' ? null : $this->userTotpService->check($this->getUserId(), $typed);
 
@@ -73,6 +101,8 @@ abstract class UserSettingsTotpBase extends SimpleControllerBase
             $this->eventDispatcher->notify(
                 new Event('userSettings.totp', $this, EventMessage::build()->addDescription(__u('Wrong two-factor code')))
             );
+
+            $this->trackService->add($trackRequest);
 
             throw ServiceException::error(__u('Wrong two-factor code'));
         }
