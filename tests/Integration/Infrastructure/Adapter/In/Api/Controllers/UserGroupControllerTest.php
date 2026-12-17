@@ -182,7 +182,7 @@ class UserGroupControllerTest extends ApiTestCase
         $r = $this->callApi(AclActionsInterface::GROUP_EDIT, ['id' => 10, 'name' => 'API test edit']);
 
         $this->assertInstanceOf(stdClass::class, $r->body->error);
-        $this->assertSame('Error while updating the group', $r->body->error->message);
+        $this->assertSame('Group not found', $r->body->error->message);
     }
 
     #[DataProvider('searchProvider')]

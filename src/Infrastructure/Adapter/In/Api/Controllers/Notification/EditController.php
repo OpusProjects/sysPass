@@ -17,14 +17,19 @@ final class EditController extends NotificationBase
     {
         $this->setupApi(AclActionsInterface::NOTIFICATION_EDIT);
 
-        $notification = new Notification([
-            'id'          => $this->apiService->getParamInt('id', true),
+        // What the caller does not send keeps its stored value, as editing a user does. It used to
+        // be written as empty, so changing a text sent it to everybody. Sent empty, it is cleared.
+        $stored = $this->notificationService->getById((int)$this->apiService->getParamInt('id', true));
+
+        $notification = $stored->mutate([
             'type'        => $this->apiService->getParamString('type', true),
             'component'   => $this->apiService->getParamString('component', true),
             'description' => $this->apiService->getParamString('description', true),
-            'userId'      => $this->apiService->getParamInt('userId'),
-            'sticky'      => $this->mayBroadcast() && (bool) $this->apiService->getParamInt('sticky'),
-            'onlyAdmin'   => $this->mayBroadcast() && (bool) $this->apiService->getParamInt('onlyAdmin'),
+            'userId'      => $this->apiService->getParamInt('userId') ?? $stored->getUserId(),
+            'sticky'      => $this->mayBroadcast()
+                             && (bool)($this->apiService->getParamInt('sticky') ?? $stored->isSticky()),
+            'onlyAdmin'   => $this->mayBroadcast()
+                             && (bool)($this->apiService->getParamInt('onlyAdmin') ?? $stored->isOnlyAdmin()),
         ]);
 
         $this->notificationService->update($notification);

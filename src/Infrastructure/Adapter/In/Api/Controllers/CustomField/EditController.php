@@ -17,15 +17,18 @@ final class EditController extends CustomFieldBase
     {
         $this->setupApi(AclActionsInterface::CUSTOMFIELD_EDIT);
 
-        $fieldData = new CustomFieldDefinition([
-            'id'          => $this->apiService->getParamInt('id', true),
+        // What the caller does not send keeps its stored value, as editing a user does. It used to
+        // be written as empty, so changing a name erased the rest. Sent empty, it is cleared.
+        $stored = $this->customFieldService->getById((int)$this->apiService->getParamInt('id', true));
+
+        $fieldData = $stored->mutate([
             'name'        => $this->apiService->getParamString('name', true),
             'typeId'      => $this->apiService->getParamInt('typeId', true),
             'moduleId'    => $this->apiService->getParamInt('moduleId', true),
-            'required'    => (int) $this->apiService->getParamInt('required'),
-            'help'        => $this->apiService->getParamString('help'),
-            'showInList'  => (int) $this->apiService->getParamInt('showInList'),
-            'isEncrypted' => (int) $this->apiService->getParamInt('isEncrypted'),
+            'required'    => $this->apiService->getParamInt('required') ?? (int)$stored->getRequired(),
+            'help'        => $this->apiService->getParamString('help') ?? $stored->getHelp(),
+            'showInList'  => $this->apiService->getParamInt('showInList') ?? (int)$stored->getShowInList(),
+            'isEncrypted' => $this->apiService->getParamInt('isEncrypted') ?? (int)$stored->getIsEncrypted(),
         ]);
 
         $this->customFieldService->update($fieldData);
