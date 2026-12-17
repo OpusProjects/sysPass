@@ -38,8 +38,6 @@ use function SP\processException;
 
 /**
  * Class LdapBase
- *
- * @implements LdapService<LdapAuthData>
  */
 final readonly class LdapAuth implements LdapAuthService
 {

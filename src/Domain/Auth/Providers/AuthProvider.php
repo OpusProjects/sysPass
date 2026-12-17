@@ -25,6 +25,9 @@ declare(strict_types=1);
 
 namespace SP\Domain\Auth\Providers;
 
+use SP\Domain\Auth\Providers\Browser\BrowserAuthData;
+use SP\Domain\Auth\Providers\Database\DatabaseAuthData;
+use SP\Domain\Auth\Providers\Ldap\LdapAuthData;
 use SP\Application\Application;
 use SP\Domain\Auth\Dtos\UserLoginDto;
 use SP\Domain\Auth\Services\AuthException;
@@ -44,7 +47,7 @@ defined('APP_ROOT') || die();
 final class AuthProvider extends Provider implements AuthProviderService
 {
     /**
-     * @var SplObjectStorage<AuthService<covariant AuthDataBase>, AuthType>
+     * @var SplObjectStorage<AuthService<LdapAuthData|DatabaseAuthData|BrowserAuthData>, AuthType>
      */
     protected readonly SplObjectStorage $auths;
 
@@ -58,7 +61,7 @@ final class AuthProvider extends Provider implements AuthProviderService
     /**
      * Register authentication methods
      *
-     * @param AuthService<covariant AuthDataBase> $auth
+     * @param AuthService<LdapAuthData|DatabaseAuthData|BrowserAuthData> $auth
      * @param AuthType $authTypeEnum
      * @throws AuthException
      */

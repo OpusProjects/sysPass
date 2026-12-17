@@ -30,7 +30,7 @@ use SP\Domain\Auth\Dtos\UserLoginDto;
 /**
  * Interface AuthInterface
  *
- * @template T
+ * @template-covariant T of AuthDataBase
  */
 interface AuthService
 {
