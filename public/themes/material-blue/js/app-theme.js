@@ -545,7 +545,8 @@ sysPass.Theme = function (log) {
             items.forEach(function (value) {
                 const $spanClone = $span.clone();
                 $spanClone.append(i);
-                $spanClone.append(value);
+                // As text: the values are names read from a directory, not markup.
+                $spanClone.append(document.createTextNode(value));
 
                 const $item = $li.clone().append($spanClone);
                 $ul.append($item);
