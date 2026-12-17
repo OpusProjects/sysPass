@@ -65,7 +65,10 @@ final readonly class LdapCheck implements LdapCheckService
      */
     private function getLdapService(LdapParams $ldapParams): LdapService
     {
-        return LdapBase::factory($this->eventDispatcher, $this->ldapConnection, $this->ldapActions, $ldapParams);
+        $ldap = LdapBase::factory($this->eventDispatcher, $this->ldapConnection, $this->ldapActions, $ldapParams);
+        $ldap->connect();
+
+        return $ldap;
     }
 
     /**

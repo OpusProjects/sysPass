@@ -26,6 +26,7 @@ declare(strict_types=1);
 
 namespace SP\Tests\Unit\Domain\Auth\Providers\Ldap;
 
+use SP\Domain\Auth\Ports\LdapService;
 use ArrayIterator;
 use EmptyIterator;
 use SP\Domain\Core\Events\Event;
@@ -394,5 +395,25 @@ class LdapStdTest extends UnitaryTestCase
             $this->ldapParams,
             $this->eventDispatcher
         );
+    }
+
+    /**
+     * Building the service does not talk to the directory. It is built for every login page when
+     * LDAP is enabled, so a directory that is down would leave nobody able to sign in, database
+     * users included.
+     */
+    public function testTheFactoryDoesNotConnect(): void
+    {
+        $ldapConnection = $this->createMock(LdapConnectionHandler::class);
+        $ldapConnection->expects(self::never())->method('connect');
+
+        $out = LdapStd::factory(
+            $this->createStub(EventDispatcherInterface::class),
+            $ldapConnection,
+            $this->createStub(LdapActionsService::class),
+            $this->ldapParams
+        );
+
+        self::assertInstanceOf(LdapService::class, $out);
     }
 }

@@ -143,12 +143,15 @@ final class LdapImport extends Service implements LdapImportService
      */
     private function getLdap(LdapParams $ldapParams): LdapService
     {
-        return LdapBase::factory(
+        $ldap = LdapBase::factory(
             $this->eventDispatcher,
             $this->ldapConnection,
             $this->ldapActionsService,
             $ldapParams,
         );
+        $ldap->connect();
+
+        return $ldap;
     }
 
     /**

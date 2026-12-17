@@ -65,8 +65,6 @@ abstract class LdapBase implements LdapService
         LdapActionsService    $ldapActions,
         LdapParams            $ldapParams
     ): LdapService {
-        $ldapConnection->connect($ldapParams);
-
         return match ($ldapParams->getType()) {
             LdapTypeEnum::STD => new LdapStd($ldapConnection, $ldapActions, $ldapParams, $eventDispatcher),
             LdapTypeEnum::ADS => new LdapMsAds($ldapConnection, $ldapActions, $ldapParams, $eventDispatcher),
