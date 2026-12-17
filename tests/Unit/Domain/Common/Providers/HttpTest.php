@@ -57,31 +57,29 @@ class HttpTest extends TestCase
 
         $configData->expects($this->once())->method('isHttpsEnabled')->willReturn(true);
         $request->expects($this->once())->method('isHttps')->willReturn(false);
-        $request->expects($this->once())->method('getServerPort')->willReturn(8080);
-        $request->expects($this->once())->method('getHttpHost')->willReturn('http://localhost');
+        $request->expects($this->once())->method('getHttpHost')->willReturn('http://localhost:8080');
 
         $_SERVER['REQUEST_URI'] = '/index.php?r=account/index';
 
         self::assertSame(
-            'https://localhost:8080/index.php?r=account/index',
+            'https://localhost/index.php?r=account/index',
             Http::httpsUrlFor($configData, $request)
         );
     }
 
     /**
-     * The standard port is not written out.
+     * The port of the plain connection is not carried over: nothing answers HTTPS there.
      *
      * @throws Exception
      */
-    public function testHttpsUrlForOmitsThePortWhenItIsTheDefault()
+    public function testHttpsUrlForDoesNotCarryThePlainPort()
     {
         $configData = $this->createStub(ConfigDataInterface::class);
         $request = $this->createStub(RequestService::class);
 
         $configData->method('isHttpsEnabled')->willReturn(true);
         $request->method('isHttps')->willReturn(false);
-        $request->method('getServerPort')->willReturn(443);
-        $request->method('getHttpHost')->willReturn('http://vault.example');
+        $request->method('getHttpHost')->willReturn('http://vault.example:80');
 
         $_SERVER['REQUEST_URI'] = '/';
 
@@ -104,7 +102,6 @@ class HttpTest extends TestCase
 
         $configData->method('isHttpsEnabled')->willReturn(true);
         $request->method('isHttps')->willReturn(false);
-        $request->method('getServerPort')->willReturn(443);
         $request->method('getHttpHost')->willReturn('http://httpbin.example');
 
         $_SERVER['REQUEST_URI'] = '/';
@@ -123,7 +120,6 @@ class HttpTest extends TestCase
         $request = $this->createMock(RequestService::class);
 
         $configData->expects($this->once())->method('isHttpsEnabled')->willReturn(false);
-        $request->expects($this->never())->method('getServerPort');
         $request->expects($this->never())->method('getHttpHost');
 
         self::assertNull(Http::httpsUrlFor($configData, $request));
@@ -141,9 +137,28 @@ class HttpTest extends TestCase
 
         $configData->expects($this->once())->method('isHttpsEnabled')->willReturn(true);
         $request->expects($this->once())->method('isHttps')->willReturn(true);
-        $request->expects($this->never())->method('getServerPort');
         $request->expects($this->never())->method('getHttpHost');
 
         self::assertNull(Http::httpsUrlFor($configData, $request));
+    }
+
+    /**
+     * An installation that says where it answers is sent there, port included.
+     *
+     * @throws Exception
+     */
+    public function testHttpsUrlForUsesTheApplicationUrl()
+    {
+        $configData = $this->createStub(ConfigDataInterface::class);
+        $request = $this->createStub(RequestService::class);
+
+        $configData->method('isHttpsEnabled')->willReturn(true);
+        $configData->method('getApplicationUrl')->willReturn('https://vault.example:8443/syspass');
+        $request->method('isHttps')->willReturn(false);
+        $request->method('getHttpHost')->willReturn('http://10.0.0.5:8080');
+
+        $_SERVER['REQUEST_URI'] = '/syspass/index.php';
+
+        self::assertSame('https://vault.example:8443/syspass/index.php', Http::httpsUrlFor($configData, $request));
     }
 }
