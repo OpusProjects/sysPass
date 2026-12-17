@@ -150,10 +150,11 @@ class Request implements RequestService
                 $matches
             )
         ) {
-            return array_filter(
-                $matches[1],
-                static fn($value) => !empty($value)
-            );
+            $addresses = self::onlyAddresses($matches[1]);
+
+            if ($addresses !== []) {
+                return $addresses;
+            }
         }
 
         // eg: X-Forwarded-For: 192.0.2.43, 2001:db8:cafe::17
@@ -167,14 +168,37 @@ class Request implements RequestService
                 PREG_SPLIT_NO_EMPTY
             );
 
-            $filtered = preg_grep('/^[\w.:]+$/', $matches ?: []);
+            $addresses = self::onlyAddresses($matches ?: []);
 
-            if (!empty($filtered)) {
-                return array_values($filtered);
+            if ($addresses !== []) {
+                return $addresses;
             }
         }
 
         return null;
+    }
+
+    /**
+     * The values that are IP addresses, without the port some proxies add to them
+     *
+     * The header is whatever the client sent. Any other text used to be taken for an address too,
+     * and one longer than the column of the event log made the log skip the event.
+     *
+     * @param string[] $values
+     *
+     * @return string[]
+     */
+    private static function onlyAddresses(array $values): array
+    {
+        return array_values(
+            array_filter(
+                array_map(
+                    static fn(string $value) => preg_replace('/^(\d+(?:\.\d+){3}):\d+$/', '$1', trim($value)) ?? '',
+                    $values
+                ),
+                static fn(string $value) => filter_var($value, FILTER_VALIDATE_IP) !== false
+            )
+        );
     }
 
     /**
