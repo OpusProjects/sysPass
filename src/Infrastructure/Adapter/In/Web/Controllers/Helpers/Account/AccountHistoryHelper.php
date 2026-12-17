@@ -112,7 +112,9 @@ final class AccountHistoryHelper extends AccountHelperBase
         $this->view->assign('accountPassDate', date('Y-m-d H:i:s', $accountHistoryViewDto->passDate ?? 0));
         $this->view->assign(
             'accountPassDateChange',
-            date('Y-m-d', $accountHistoryViewDto->passDateChange ?: 0)
+            $accountHistoryViewDto->passDateChange > 0
+                ? date('Y-m-d', $accountHistoryViewDto->passDateChange)
+                : 0
         );
         $this->view->assign(
             'categories',
