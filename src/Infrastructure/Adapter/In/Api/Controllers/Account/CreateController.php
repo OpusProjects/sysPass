@@ -79,7 +79,7 @@ final class CreateController extends AccountBase
             categoryId: $this->apiService->getParamInt('categoryId', true),
             userId: $this->apiService->getParamInt('userId', false, $userData->id),
             userGroupId: $this->apiService->getParamInt('userGroupId', false, $userData->userGroupId),
-            parentId: $this->apiService->getParamInt('parentId'),
+            parentId: $this->getParentId($this->apiService->getParamInt('parentId')),
             passDateChange: $this->apiService->getParamInt('expireDate'),
             name: $this->apiService->getParamString('name', true),
             login: $this->apiService->getParamString('login'),

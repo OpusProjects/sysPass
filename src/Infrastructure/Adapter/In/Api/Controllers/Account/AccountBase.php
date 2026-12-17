@@ -24,6 +24,9 @@
 
 namespace SP\Infrastructure\Adapter\In\Api\Controllers\Account;
 
+use SP\Domain\Common\Services\ServiceException;
+use SP\Domain\Core\Exceptions\ValidationException;
+use SP\Domain\Core\Exceptions\NoSuchItemException;
 use SP\Infrastructure\Bootstrap\Router;
 use SP\Application\Application;
 use SP\Domain\Account\Dtos\AccountAclDto;
@@ -42,6 +45,8 @@ use SP\Application\CustomField\Ports\CustomFieldDataService;
 use SP\Domain\CustomField\Models\CustomFieldData as CustomFieldDataModel;
 use SP\Infrastructure\Adapter\In\Api\Controllers\ControllerBase;
 use SP\Infrastructure\Adapter\In\Api\Controllers\Help\AccountHelp;
+
+use function SP\__u;
 
 /**
  * Class AccountViewBase
@@ -105,5 +110,34 @@ abstract class AccountBase extends ControllerBase
         if ($accountPermission->checkAccountAccess($actionId) === false) {
             throw new AccountPermissionException();
         }
+    }
+
+    /**
+     * The account to link to, which the caller must be able to read: its password is the one that
+     * the linked account has.
+     *
+     * @throws ServiceException
+     * @throws ValidationException
+     */
+    final protected function getParentId(?int $parentId, ?int $storedId = null, ?int $accountId = null): ?int
+    {
+        if ($parentId === null || $parentId === $storedId) {
+            return $storedId;
+        }
+
+        if ($parentId > 0) {
+            try {
+                $parent = $this->accountService->getPasswordForId($parentId);
+            } catch (NoSuchItemException $e) {
+                throw ValidationException::error($e->getMessage(), 'parentId');
+            }
+
+            // Only one level is followed, so the password would be an old one of that account
+            if ($parent->getParentId() > 0 || $parentId === $accountId) {
+                throw ValidationException::error(__u('Wrong parameters'), 'parentId');
+            }
+        }
+
+        return $parentId;
     }
 }
