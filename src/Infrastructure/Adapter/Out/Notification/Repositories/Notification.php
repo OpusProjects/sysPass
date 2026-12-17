@@ -269,7 +269,7 @@ final class Notification extends BaseRepository implements NotificationRepositor
     {
         $query = $this->getBaseSearch($itemSearchData)
                       ->where(
-                          '(userId = :userId OR (userId IS NULL AND onlyAdmin = 0) OR sticky = 1)',
+                          '(userId = :userId OR ((userId IS NULL OR sticky = 1) AND onlyAdmin = 0))',
                           ['userId' => $userId]
                       );
 
