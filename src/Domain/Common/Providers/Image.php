@@ -111,7 +111,9 @@ final class Image implements ImageService
     public function convertText(string $text): false|string
     {
         try {
-            $width = strlen($text) * 10;
+            // At least one pixel: an account's login is optional, and an empty text asks for a canvas
+            // of no width, which imagecreatetruecolor() answers with a ValueError rather than false.
+            $width = max(1, strlen($text) * 10);
 
             if (($im = @imagecreatetruecolor($width, 30)) === false
                 || ($bgColor = imagecolorallocate($im, 245, 245, 245)) === false

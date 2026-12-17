@@ -180,4 +180,15 @@ class ImageTest extends TestCase
             sys_get_temp_dir()
         );
     }
+
+    /**
+     * An account's login is optional, and viewing a password as an image converts the login too.
+     */
+    public function testConvertTextOfAnEmptyTextIsStillAnImage(): void
+    {
+        $out = $this->imageUtil->convertText('');
+
+        $this->assertIsString($out);
+        $this->assertInstanceOf(GdImage::class, imagecreatefromstring(base64_decode($out)));
+    }
 }
