@@ -694,4 +694,28 @@ class ConfigFileTest extends UnitaryTestCase
         self::assertSame('an-export', $configData->getExportHash());
     }
 
+    /**
+     * The configuration of sysPass 3 names its last backup and export differently.
+     *
+     * @throws ConfigException
+     * @throws Exception
+     */
+    #[Test]
+    public function theLastBackupOfSysPass3IsStillKnown(): void
+    {
+        $this->fileCacheService->method('exists')->willReturn(false);
+        $this->fileStorageService->method('getFileTime')->willReturn(time());
+        $this->fileStorageService
+            ->method('load')
+            ->willReturn(['backup_hash' => 'a-backup', 'export_hash' => 'an-export']);
+
+        $configData = (new ConfigFile(
+            $this->fileStorageService,
+            $this->fileCacheService,
+            $this->context
+        ))->getConfigData();
+
+        self::assertSame('a-backup', $configData->getBackupHash());
+        self::assertSame('an-export', $configData->getExportHash());
+    }
 }
