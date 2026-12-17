@@ -69,10 +69,15 @@ final class EditController extends UserGroupBase
      */
     private function buildUserGroupData(): UserGroup
     {
+        // What the caller does not send keeps its stored value, as editing a user does. It used to
+        // be written as empty, so changing a name erased the rest. Sent empty, it is cleared.
+        $stored = $this->userGroupService->getById((int)$this->apiService->getParamInt('id', true));
+
         return new UserGroup([
-            'id' => $this->apiService->getParamInt('id', true),
+            'id' => $stored->getId(),
             'name' => $this->apiService->getParamString('name', true),
-            'description' => $this->apiService->getParamString('description'),
+            'description' => $this->apiService->getParamString('description') ?? $stored->getDescription(),
+            // Null leaves the members alone.
             'users' => $this->apiService->getParamArray('usersId'),
         ]);
     }

@@ -41,6 +41,7 @@ class EditControllerTest extends UnitaryTestCase
             ['component', true, null, 'Test'],
             ['description', true, null, 'Updated description'],
         ]);
+        $this->notificationService->method('getById')->willReturn(new NotificationModel(['id' => 3]));
         $this->notificationService->expects($this->once())
             ->method('update')
             ->with($this->isInstanceOf(NotificationModel::class))

@@ -208,7 +208,7 @@ class ClientControllerTest extends ApiTestCase
         $r = $this->callApi(AclActionsInterface::CLIENT_EDIT, $params);
 
         $this->assertInstanceOf(stdClass::class, $r->body->error);
-        $this->assertSame('Error while updating the client', $r->body->error->message);
+        $this->assertSame('Client not found', $r->body->error->message);
     }
 
     #[DataProvider('searchProvider')]
@@ -257,5 +257,28 @@ class ClientControllerTest extends ApiTestCase
             [['text' => 'Inc'], 3],
             [['text' => 'Spotify'], 0],
         ];
+    }
+
+    /**
+     * What an edit does not send stays as it was; what it sends empty is cleared.
+     */
+    public function testEditActionKeepsWhatItIsNotSent(): void
+    {
+        $id = $this->createClient(['name' => 'Keeps', 'description' => 'A description', 'global' => 1])->body->itemId;
+
+        $this->assertSame(
+            200,
+            $this->callApi(AclActionsInterface::CLIENT_EDIT, ['id' => $id, 'name' => 'Renamed'])->status
+        );
+
+        $item = $this->callApi(AclActionsInterface::CLIENT_VIEW, ['id' => $id])->body->data->data;
+        $this->assertSame('Renamed', $item->name);
+        $this->assertSame('A description', $item->description);
+        $this->assertSame(1, (int)$item->isGlobal);
+
+        $this->callApi(AclActionsInterface::CLIENT_EDIT, ['id' => $id, 'name' => 'Renamed', 'description' => '']);
+
+        $item = $this->callApi(AclActionsInterface::CLIENT_VIEW, ['id' => $id])->body->data->data;
+        $this->assertSame('', (string)$item->description);
     }
 }

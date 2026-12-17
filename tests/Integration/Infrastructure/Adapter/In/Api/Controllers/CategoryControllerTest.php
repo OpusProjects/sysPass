@@ -247,7 +247,7 @@ class CategoryControllerTest extends ApiTestCase
         $r = $this->callApi(AclActionsInterface::CATEGORY_EDIT, $params);
 
         $this->assertInstanceOf(stdClass::class, $r->body->error);
-        $this->assertSame('Error while updating the category', $r->body->error->message);
+        $this->assertSame('Category not found', $r->body->error->message);
     }
 
     #[DataProvider('searchProvider')]
@@ -296,5 +296,22 @@ class CategoryControllerTest extends ApiTestCase
             [['text' => 'Linux'], 1],
             [['text' => 'Windows'], 0],
         ];
+    }
+
+    /**
+     * What an edit does not send stays as it was.
+     */
+    public function testEditActionKeepsWhatItIsNotSent(): void
+    {
+        $id = $this->callApi(
+            AclActionsInterface::CATEGORY_CREATE,
+            ['name' => 'Keeps', 'description' => 'A description']
+        )->body->itemId;
+
+        $this->callApi(AclActionsInterface::CATEGORY_EDIT, ['id' => $id, 'name' => 'Renamed']);
+
+        $item = $this->callApi(AclActionsInterface::CATEGORY_VIEW, ['id' => $id])->body->data->data;
+        $this->assertSame('Renamed', $item->name);
+        $this->assertSame('A description', $item->description);
     }
 }

@@ -68,11 +68,14 @@ final class EditController extends ClientBase
      */
     private function buildClientData(): Client
     {
-        return new Client([
-            'id' => $this->apiService->getParamInt('id', true),
+        // What the caller does not send keeps its stored value, as editing a user does. It used to
+        // be written as empty, so changing a name erased the rest. Sent empty, it is cleared.
+        $stored = $this->clientService->getById((int)$this->apiService->getParamInt('id', true));
+
+        return $stored->mutate([
             'name' => $this->apiService->getParamString('name', true),
-            'description' => $this->apiService->getParamString('description'),
-            'isGlobal' => $this->apiService->getParamInt('global'),
+            'description' => $this->apiService->getParamString('description') ?? $stored->getDescription(),
+            'isGlobal' => $this->apiService->getParamInt('global') ?? $stored->getIsGlobal(),
         ]);
     }
 }

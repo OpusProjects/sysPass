@@ -436,4 +436,26 @@ class NotificationControllerTest extends ApiTestCase
         $this->assertSame(0, $r->body->count);
         $this->assertCount(0, $r->body->data);
     }
+
+    /**
+     * An edit that does not say who it is for leaves it addressed to the same user. Without one a
+     * notification is for everybody.
+     */
+    public function testEditActionKeepsTheUserItIsFor(): void
+    {
+        $id = $this->createNotification()->body->itemId;
+
+        $r = $this->callApi(AclActionsInterface::NOTIFICATION_EDIT, [
+            'id' => $id,
+            'type' => 'Edited',
+            'component' => 'Accounts',
+            'description' => 'Edited',
+        ]);
+
+        $this->assertSame(200, $r->status);
+        $this->assertSame(
+            self::PARAMS['userId'],
+            $this->callApi(AclActionsInterface::NOTIFICATION_VIEW, ['id' => $id])->body->data->userId
+        );
+    }
 }

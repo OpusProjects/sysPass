@@ -65,10 +65,13 @@ final class EditController extends CategoryBase
      */
     private function buildCategoryData(): Category
     {
-        return new Category([
-            'id' => $this->apiService->getParamInt('id', true),
+        // What the caller does not send keeps its stored value, as editing a user does. It used to
+        // be written as empty, so changing a name erased the rest. Sent empty, it is cleared.
+        $stored = $this->categoryService->getById((int)$this->apiService->getParamInt('id', true));
+
+        return $stored->mutate([
             'name' => $this->apiService->getParamString('name', true),
-            'description' => $this->apiService->getParamString('description'),
+            'description' => $this->apiService->getParamString('description') ?? $stored->getDescription(),
         ]);
     }
 }
