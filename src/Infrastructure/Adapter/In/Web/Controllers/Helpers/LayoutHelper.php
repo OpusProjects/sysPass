@@ -157,7 +157,7 @@ final class LayoutHelper extends HelperBase
         $this->view->append('jsLinks', $jsUriApp->getUriSigned($this->configData->getPasswordSalt() ?? ''));
 
         $jsUriVendor = new Uri($baseUrl);
-        $jsUriVendor->addParams(['_r' => 'resource/js', 'g' => 1]);
+        $jsUriVendor->addParams(['_r' => 'resource/js', '_v' => sha1($version), 'g' => 1]);
 
         $this->view->append('jsLinks', $jsUriVendor->getUriSigned($this->configData->getPasswordSalt() ?? ''));
 
@@ -168,6 +168,7 @@ final class LayoutHelper extends HelperBase
             $jsUriTheme->addParams(
                 [
                     '_r' => 'resource/js',
+                    '_v' => sha1($version),
                     'b' => FileSystem::buildPath($this->theme->getPath(), 'js'),
                     'f' => implode(',', $themeInfo['js'])
                 ]
@@ -205,6 +206,7 @@ final class LayoutHelper extends HelperBase
             $cssUriTheme->addParams(
                 [
                     '_r' => 'resource/css',
+                    '_v' => sha1($version),
                     'b' => FileSystem::buildPath($this->theme->getPath(), 'css'),
                     'f' => implode(',', $themeInfo['css'])
                 ]

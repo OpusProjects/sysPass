@@ -280,6 +280,23 @@ class LayoutHelperTest extends UnitaryTestCase
     }
 
     /**
+     * Every bundle's address carries the version, so a browser fetches the new files after an
+     * upgrade in place of the ones it keeps.
+     *
+     * @throws Exception
+     * @throws SPException
+     */
+    #[Test]
+    public function everyBundleIsLinkedWithTheVersion(): void
+    {
+        $this->buildHelper(loggedIn: false, themeInfo: ['js' => ['a.js'], 'css' => ['a.css']])->initBody();
+
+        foreach ([...$this->template->assigned['jsLinks'], ...$this->template->assigned['cssLinks']] as $link) {
+            self::assertStringContainsString('&v=', $link);
+        }
+    }
+
+    /**
      * The theme's own JS/CSS bundle is linked only when the active theme declares one; a theme with
      * neither gets only the application's own bundles.
      *
