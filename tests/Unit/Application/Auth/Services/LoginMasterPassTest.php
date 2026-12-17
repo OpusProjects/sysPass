@@ -195,11 +195,20 @@ class LoginMasterPassTest extends UnitaryTestCase
 
         $userMasterPassDto = new UserMasterPassDto(UserMasterPassStatus::Ok);
 
+        // What was typed is tried as the real master password first, and it is not.
         $this->userMasterPassService
-            ->expects($this->once())
+            ->expects($this->exactly(2))
             ->method('updateOnLogin')
-            ->with('a_master_pass', new UserLoginDto($userDto->login, 'a_password'), $userDto->id)
-            ->willReturn($userMasterPassDto);
+            ->willReturnCallback(
+                function (string $masterPass, UserLoginDto $login, int $id) use ($userDto, $userMasterPassDto) {
+                    $this->assertEquals(new UserLoginDto($userDto->login, 'a_password'), $login);
+                    $this->assertSame($userDto->id, $id);
+
+                    return $masterPass === 'a_master_pass'
+                        ? $userMasterPassDto
+                        : new UserMasterPassDto(UserMasterPassStatus::Invalid);
+                }
+            );
 
         $this->trackService
             ->expects($this->never())
@@ -229,6 +238,10 @@ class LoginMasterPassTest extends UnitaryTestCase
             ->method('checkKey')
             ->with('a_key')
             ->willReturn(false);
+
+        $this->userMasterPassService
+            ->method('updateOnLogin')
+            ->willReturn(new UserMasterPassDto(UserMasterPassStatus::Invalid));
 
         $this->trackService
             ->expects($this->once())
@@ -271,11 +284,20 @@ class LoginMasterPassTest extends UnitaryTestCase
 
         $userMasterPassDto = new UserMasterPassDto($userMasterPassStatus);
 
+        // What was typed is tried as the real master password first, and it is not.
         $this->userMasterPassService
-            ->expects($this->once())
+            ->expects($this->exactly(2))
             ->method('updateOnLogin')
-            ->with('a_master_pass', new UserLoginDto($userDto->login, 'a_password'), $userDto->id)
-            ->willReturn($userMasterPassDto);
+            ->willReturnCallback(
+                function (string $masterPass, UserLoginDto $login, int $id) use ($userDto, $userMasterPassDto) {
+                    $this->assertEquals(new UserLoginDto($userDto->login, 'a_password'), $login);
+                    $this->assertSame($userDto->id, $id);
+
+                    return $masterPass === 'a_master_pass'
+                        ? $userMasterPassDto
+                        : new UserMasterPassDto(UserMasterPassStatus::Invalid);
+                }
+            );
 
         $this->trackService
             ->expects($this->once())
@@ -316,8 +338,9 @@ class LoginMasterPassTest extends UnitaryTestCase
             ->willThrowException(CryptException::error('test'));
 
         $this->userMasterPassService
-            ->expects($this->never())
-            ->method('updateOnLogin');
+            ->expects($this->once())
+            ->method('updateOnLogin')
+            ->willReturn(new UserMasterPassDto(UserMasterPassStatus::Invalid));
 
         $this->trackService
             ->expects($this->never())
@@ -459,5 +482,33 @@ class LoginMasterPassTest extends UnitaryTestCase
             ->willReturn(new UserMasterPassDto(UserMasterPassStatus::Ok));
 
         $this->loginMasterPass->loadMasterPass($userLoginDto, $userDto);
+    }
+
+    /**
+     * After the master password is changed everybody is asked for the new one, so it has to be
+     * accepted. Only a temporary one was, and nobody could sign in. Nor does it spend the attempts
+     * of a temporary password that is out there.
+     *
+     * @throws AuthException
+     * @throws ServiceException
+     * @throws SPException
+     */
+    public function testLoadMasterPassWithTheRealOne(): void
+    {
+        $userDto = UserDto::fromModel(UserDataGenerator::factory()->buildUserData());
+
+        $this->request->method('analyzeEncrypted')
+            ->willReturnCallback(static fn(string $param) => $param === 'mpass' ? 'the_new_one' : '');
+
+        $this->temporaryMasterPassService->expects($this->never())->method('checkKey');
+        $this->trackService->expects($this->never())->method('add');
+
+        $this->userMasterPassService
+            ->expects($this->once())
+            ->method('updateOnLogin')
+            ->with('the_new_one', new UserLoginDto($userDto->login, 'a_password'), $userDto->id)
+            ->willReturn(new UserMasterPassDto(UserMasterPassStatus::Ok));
+
+        $this->loginMasterPass->loadMasterPass(new UserLoginDto('a_user', 'a_password'), $userDto);
     }
 }

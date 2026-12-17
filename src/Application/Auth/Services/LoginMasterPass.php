@@ -71,7 +71,7 @@ final class LoginMasterPass extends LoginBase implements LoginMasterPassService
         $oldPass = $this->request->analyzeEncrypted('oldpass');
 
         if ($masterPass) {
-            $this->loadTemporary($masterPass, $this->withStoredLogin($userLoginDto, $userDto), $userDto->id);
+            $this->loadTyped($masterPass, $this->withStoredLogin($userLoginDto, $userDto), $userDto->id);
         } elseif ($oldPass) {
             $this->loadUsingOld($oldPass, $userLoginDto, $userDto);
         } else {
@@ -80,29 +80,21 @@ final class LoginMasterPass extends LoginBase implements LoginMasterPassService
     }
 
     /**
+     * Loads the master password typed in the form, which is either the real one or a temporary one
+     *
+     * After a change everybody is asked for the master password and told that there is a new one, so
+     * the new one has to be accepted. It goes first: the attempts of a temporary password are
+     * limited, and the people typing the real one would have used them up.
+     *
      * @throws AuthException
      * @throws ServiceException
      */
-    private function loadTemporary(string $key, UserLoginDto $userLoginDto, int $userId): void
+    private function loadTyped(string $typed, UserLoginDto $userLoginDto, int $userId): void
     {
         try {
-            if (!$this->temporaryMasterPassService->checkKey($key)) {
-                $this->eventDispatcher->notify(new Event('login.masterPass', $this, EventMessage::build()->addDescription(__u('Wrong master password'))));
-
-                $this->addTracking();
-
-                throw AuthException::info(__u('Wrong master password'), null, LoginStatus::INVALID_MASTER_PASS->value);
-            }
-
-            $this->eventDispatcher->notify(new Event('login.masterPass.temporary', $this, EventMessage::build()->addDescription(__u('Using temporary password'))));
-
-            $userMasterPassDto = $this->userMasterPassService->updateOnLogin(
-                $this->temporaryMasterPassService->getUsingKey($key),
-                $userLoginDto,
-                $userId
-            );
-
-            if ($userMasterPassDto->getUserMasterPassStatus() !== UserMasterPassStatus::Ok) {
+            if (!$this->updateWith($typed, $userLoginDto, $userId)
+                && !$this->updateWithTemporary($typed, $userLoginDto, $userId)
+            ) {
                 $this->eventDispatcher->notify(new Event('login.masterPass', $this, EventMessage::build()->addDescription(__u('Wrong master password'))));
 
                 $this->addTracking();
@@ -119,6 +111,36 @@ final class LoginMasterPass extends LoginBase implements LoginMasterPassService
                 $e
             );
         }
+    }
+
+    /**
+     * Stores the user's copy of a master password, when it is the right one
+     *
+     * @throws ServiceException
+     */
+    private function updateWith(string $masterPass, UserLoginDto $userLoginDto, int $userId): bool
+    {
+        return $this->userMasterPassService
+                   ->updateOnLogin($masterPass, $userLoginDto, $userId)
+                   ->getUserMasterPassStatus() === UserMasterPassStatus::Ok;
+    }
+
+    /**
+     * The same, with the master password that a temporary one gives
+     *
+     * @throws CryptException
+     * @throws NoSuchItemException
+     * @throws ServiceException
+     */
+    private function updateWithTemporary(string $key, UserLoginDto $userLoginDto, int $userId): bool
+    {
+        if (!$this->temporaryMasterPassService->checkKey($key)) {
+            return false;
+        }
+
+        $this->eventDispatcher->notify(new Event('login.masterPass.temporary', $this, EventMessage::build()->addDescription(__u('Using temporary password'))));
+
+        return $this->updateWith($this->temporaryMasterPassService->getUsingKey($key), $userLoginDto, $userId);
     }
 
     /**
