@@ -159,7 +159,7 @@ final class NotificationGrid extends GridBase
             'description',
             false,
             function ($data) {
-                return Html::stripTags($data ?? '');
+                return Html::toText($data ?? '');
             }
         );
         $gridData->addDataRowSourceWithIcon(

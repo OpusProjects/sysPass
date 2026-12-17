@@ -25,6 +25,7 @@ declare(strict_types=1);
 
 namespace SP\Tests\Unit\Infrastructure\Html;
 
+use SP\Domain\Core\Events\EventMessage;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
 use SP\Domain\Core\Html\Html;
@@ -207,5 +208,21 @@ class HtmlTest extends UnitaryTestCase
         $text = 'Q&A <b>notes</b> "quoted" \'and\' more';
 
         $this->assertSame($text, html_entity_decode(Html::escape($text), ENT_QUOTES, 'UTF-8'));
+    }
+
+    /**
+     * What a notification is stored as, read back as the text somebody wrote.
+     */
+    public function testToText()
+    {
+        $html = (new EventMessage())
+            ->addDescription('Tom & Jerry')
+            ->addDetail('Account', "L'Oréal")
+            ->addDetail('Client', 'ACME')
+            ->composeHtml();
+
+        self::assertSame("Tom & Jerry\nAccount L'Oréal\nClient ACME", Html::toText($html));
+        self::assertSame("one\ntwo", Html::toText('<div>one<br>two</div>'));
+        self::assertSame('', Html::toText(''));
     }
 }

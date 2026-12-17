@@ -32,6 +32,7 @@
 
 use SP\Domain\Common\Adapters\Date;
 use SP\Domain\Config\Ports\ConfigDataInterface;
+use SP\Domain\Core\Html\Html;
 use SP\Domain\Core\UI\ThemeIconsInterface;
 use SP\Domain\Notification\Models\Notification;
 use SP\Infrastructure\Adapter\In\Web\View\Components\SelectItem;
@@ -123,20 +124,16 @@ $notification = $_getvar('notification');
                                     type="text" rows="3"
                                     id="notification_description"
                                     name="notification_description" <?php
-                            echo $_e($_getvar('readonly')); ?>>
-                                <?php
-                                echo $_e($notification->getDescription()); ?>
-                            </textarea>
+                            echo $_e($_getvar('readonly')); ?>><?php
+                                echo $_e(Html::toText($notification->getDescription() ?? '')); ?></textarea>
                             <label class="mdl-textfield__label"
                                    for="notification_description"><?php
                                 echo __('Description'); ?></label>
                         </div>
                     <?php
                     else: ?>
-                        <div class="notification-description">
-                            <?php
-                            echo $_e($notification->getDescription()); ?>
-                        </div>
+                        <div class="notification-description" style="white-space: pre-line"><?php
+                            echo $_e(Html::toText($notification->getDescription() ?? '')); ?></div>
                     <?php
                     endif; ?>
                 </td>
