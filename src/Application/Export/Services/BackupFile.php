@@ -185,7 +185,7 @@ final class BackupFile extends Service implements BackupFileService
                 '-- ',
                 sprintf('-- View %s', strtoupper($view)),
                 '-- ',
-                sprintf('DROP TABLE IF EXISTS `%s`;', $view),
+                sprintf('DROP VIEW IF EXISTS `%s`;', $view),
                 sprintf('%s;', $data->{'Create View'} ?? ''),
                 ''
             ];
