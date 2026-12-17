@@ -143,7 +143,7 @@ final class AccountSearchData
         $accountLinkEnabled = (null !== $userPreferencesData && $userPreferencesData->isAccountLink())
                               || $this->configData->isAccountLink();
         $userId = $this->context->getUserData()->id;
-        $favorites = $userId !== null ? $this->accountToFavoriteService->getForUserId($userId) : [];
+        $favorites = $userId !== null ? array_flip($this->accountToFavoriteService->getForUserId($userId)) : [];
 
         $tagsByAccount = $this->getTagsFor($queryResult);
 
