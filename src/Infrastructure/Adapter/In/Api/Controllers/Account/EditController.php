@@ -86,21 +86,28 @@ final class EditController extends AccountBase
      */
     private function buildAccountUpdateDto(): AccountUpdateDto
     {
+        $id = (int)$this->apiService->getParamInt('id', true);
+
+        // What the caller does not send keeps its stored value, as editing a user does. It used to
+        // be written as empty, so an edit of the name erased the login, the address and the notes
+        // and took the account from its parent. Sent empty, it is cleared.
+        $stored = $this->accountService->getByIdEnriched($id);
+
         return new AccountUpdateDto(
-            id: $this->apiService->getParamInt('id', true),
+            id: $id,
             clientId: $this->apiService->getParamInt('clientId', true),
             categoryId: $this->apiService->getParamInt('categoryId', true),
             userId: $this->apiService->getParamInt('userId', false),
             userGroupId: $this->apiService->getParamInt('userGroupId', false),
             userEditId: $this->context->getUserData()->id,
-            parentId: $this->apiService->getParamInt('parentId'),
+            parentId: $this->apiService->getParamInt('parentId') ?? $stored->getParentId(),
             passDateChange: $this->apiService->getParamInt('expireDate'),
             name: $this->apiService->getParamString('name', true),
-            login: $this->apiService->getParamString('login'),
-            url: $this->apiService->getParamString('url'),
-            notes: $this->apiService->getParamString('notes'),
-            isPrivate: (bool)$this->apiService->getParamInt('private'),
-            isPrivateGroup: (bool)$this->apiService->getParamInt('privateGroup'),
+            login: $this->apiService->getParamString('login') ?? $stored->getLogin(),
+            url: $this->apiService->getParamString('url') ?? $stored->getUrl(),
+            notes: $this->apiService->getParamString('notes') ?? $stored->getNotes(),
+            isPrivate: (bool)($this->apiService->getParamInt('private') ?? $stored->getIsPrivate()),
+            isPrivateGroup: (bool)($this->apiService->getParamInt('privateGroup') ?? $stored->getIsPrivateGroup()),
             // null rather than [], so that an edit which says nothing about tags leaves them
             // alone. An empty array now means "clear them", which is what it reads as.
             tags: ($tags = $this->apiService->getParamArray('tagsId', false)) === null

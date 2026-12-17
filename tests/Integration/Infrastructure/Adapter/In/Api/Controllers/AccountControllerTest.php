@@ -496,4 +496,37 @@ class AccountControllerTest extends ApiTestCase
             'editPass' => [AclActionsInterface::ACCOUNT_EDIT_PASS, ['pass' => 'hijacked_pass']],
         ];
     }
+
+    /**
+     * What an edit does not send stays as it was.
+     */
+    public function testEditActionKeepsWhatItIsNotSent(): void
+    {
+        $expiry = time() + 864000;
+        $id = $this->createAccount(
+            ['parentId' => 1, 'private' => 1, 'userId' => 1, 'userGroupId' => 1, 'expireDate' => $expiry] + self::PARAMS
+        )->body->itemId;
+
+        $r = $this->callApi(AclActionsInterface::ACCOUNT_EDIT, [
+            'id' => $id,
+            'name' => 'Renamed',
+            'categoryId' => self::PARAMS['categoryId'],
+            'clientId' => self::PARAMS['clientId'],
+        ]);
+
+        $this->assertSame(200, $r->status);
+        $this->assertSame(
+            200,
+            $this->callApi(AclActionsInterface::ACCOUNT_EDIT_PASS, ['id' => $id, 'pass' => 'another'])->status
+        );
+
+        $item = $this->callApi(AclActionsInterface::ACCOUNT_VIEW, ['id' => $id])->body->data->data;
+        $this->assertSame('Renamed', $item->name);
+        $this->assertSame(self::PARAMS['login'], $item->login);
+        $this->assertSame(self::PARAMS['url'], $item->url);
+        $this->assertSame(self::PARAMS['notes'], $item->notes);
+        $this->assertSame(1, $item->parentId);
+        $this->assertSame(1, (int)$item->isPrivate);
+        $this->assertSame($expiry, $item->passDateChange);
+    }
 }
