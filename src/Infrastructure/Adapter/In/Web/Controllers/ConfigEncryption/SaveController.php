@@ -24,6 +24,8 @@
 
 namespace SP\Infrastructure\Adapter\In\Web\Controllers\ConfigEncryption;
 
+use SP\Domain\Core\Exceptions\CryptException;
+use SP\Domain\Crypt\Ports\SessionKeyService;
 use Exception;
 use SP\Application\Application;
 use SP\Domain\Crypt\Hash;
@@ -48,6 +50,7 @@ use SP\Infrastructure\Adapter\In\Web\Controllers\SimpleControllerBase;
 use SP\Infrastructure\Adapter\In\Web\Controllers\Helpers\SimpleControllerHelper;
 
 use function SP\__u;
+use function SP\processException;
 
 /**
  * Class SaveController
@@ -59,7 +62,8 @@ final class SaveController extends SimpleControllerBase
         Application                        $application,
         SimpleControllerHelper             $simpleControllerHelper,
         private readonly MasterPassService $masterPassService,
-        private readonly ConfigService     $configService
+        private readonly ConfigService     $configService,
+        private readonly SessionKeyService $sessionKeyService
     ) {
         parent::__construct($application, $simpleControllerHelper);
     }
@@ -134,6 +138,7 @@ final class SaveController extends SimpleControllerBase
             $this->eventDispatcher->notify(new Event('update.masterPassword.start', $this));
 
             $this->masterPassService->changeMasterPassword($request);
+            $this->useInThisSession($newMasterPass);
 
             $this->eventDispatcher->notify(new Event('update.masterPassword.end', $this));
 
@@ -142,6 +147,7 @@ final class SaveController extends SimpleControllerBase
             $this->eventDispatcher->notify(new Event('update.masterPassword.hash', $this));
 
             $this->masterPassService->updateConfig(Hash::hashKey($newMasterPass));
+            $this->useInThisSession($newMasterPass);
 
             return ActionResponse::ok(
                 __u('Master password updated'),
@@ -160,5 +166,21 @@ final class SaveController extends SimpleControllerBase
     {
         $this->checks();
         $this->checkAccess(AclActionsInterface::CONFIG_CRYPT);
+    }
+
+    /**
+     * Give this session the new master password
+     *
+     * It is the one that goes on after the change, with the maintenance mode still on, and what it
+     * encrypts next has to be readable: accounts that are imported, or a temporary password.
+     */
+    private function useInThisSession(string $masterPass): void
+    {
+        try {
+            $this->sessionKeyService->saveSessionKey($masterPass, $this->session);
+        } catch (CryptException $e) {
+            // The change is done. The message asks for a new session, which gets the new one too.
+            processException($e);
+        }
     }
 }

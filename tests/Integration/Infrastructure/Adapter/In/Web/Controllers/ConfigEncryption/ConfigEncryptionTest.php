@@ -26,6 +26,7 @@ declare(strict_types=1);
 
 namespace SP\Tests\Integration\Infrastructure\Adapter\In\Web\Controllers\ConfigEncryption;
 
+use SP\Domain\Crypt\Ports\SessionKeyService;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\Attributes\TestWith;
@@ -101,9 +102,15 @@ class ConfigEncryptionTest extends IntegrationTestCase
             ->method('getConfigData')
             ->willReturn($configData);
 
+        // The session that made the change went on with the old master password: the temporary one it
+        // gave next did not let anybody in, and the accounts it imported could not be opened.
+        $sessionKeyService = $this->createMock(SessionKeyService::class);
+        $sessionKeyService->expects($this->once())->method('saveSessionKey')->with('a_new_password');
+
         $definitions = [
             ConfigFileService::class => $configFileService,
             AppLockHandler::class => $appLockHandler,
+            SessionKeyService::class => $sessionKeyService,
         ];
 
         $container = $this->buildContainer(
