@@ -555,11 +555,13 @@ final class Account extends BaseRepository implements AccountRepository
         $this->accountFilterUser->buildFilterPrivate($query, '');
 
         if (!empty($itemSearchData->getSearchString())) {
-            $query->where('name LIKE :name')
-                  ->orWhere('clientName LIKE :clientName')
-                  ->orWhere('categoryName LIKE :categoryName')
-                  ->orWhere('userName LIKE :userName')
-                  ->orWhere('userGroupName LIKE :userGroupName');
+            // One condition, in its own parentheses. Chained with orWhere() each of them stood on its
+            // own beside the private rule above, so any search listed the private accounts of others
+            // whose client, category, owner or group matched it.
+            $query->where(
+                '(name LIKE :name OR clientName LIKE :clientName OR categoryName LIKE :categoryName '
+                . 'OR userName LIKE :userName OR userGroupName LIKE :userGroupName)'
+            );
 
             $search = '%' . $itemSearchData->getSearchString() . '%';
 
