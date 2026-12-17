@@ -26,6 +26,7 @@ declare(strict_types=1);
 
 namespace SP\Application\Api\Services;
 
+use SP\Application\Crypt\Ports\MasterPassService;
 use SP\Infrastructure\Crypt\Crypt;
 use SP\Domain\Core\Acl\AclInterface;
 use SP\Domain\Api\Services\ApiStatuses;
@@ -83,7 +84,8 @@ final class Api extends Service implements ApiService
         private readonly AuthTokenService  $authTokenService,
         private readonly UserService       $userService,
         private readonly UserProfileService $userProfileService,
-        private readonly AclInterface      $acl
+        private readonly AclInterface      $acl,
+        private readonly MasterPassService $masterPassService
     ) {
         parent::__construct($application);
 
@@ -336,6 +338,17 @@ final class Api extends Service implements ApiService
             $key = $tokenPass . $this->getParam('authToken');
 
             if ($pass = Vault::fromSerialized($vaultData, new Crypt())->getData($key)) {
+                // The token keeps the master password it was made with. After a change that one is
+                // refused: whatever was encrypted with it could not be opened by anybody.
+                if (!$this->masterPassService->checkMasterPassword($pass)) {
+                    throw new ServiceException(
+                        __u('The Master Password either is not saved or is wrong'),
+                        SPException::ERROR,
+                        null,
+                        Code::UNAUTHORIZED->value
+                    );
+                }
+
                 return $pass;
             }
 
