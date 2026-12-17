@@ -308,7 +308,10 @@ final class CoreDefinitions
                 $handlers[] = new StreamHandler($pathsContext[Path::LOG_FILE]);
 
                 if ($configData->isInstalled()) {
-                    if ($configData->isSyslogRemoteEnabled()
+                    // Without the extension the handler throws, and with it every page, the one to turn
+                    // this off included.
+                    if (extension_loaded('sockets')
+                        && $configData->isSyslogRemoteEnabled()
                         && $configData->getSyslogServer()
                         && $configData->getSyslogPort()
                     ) {

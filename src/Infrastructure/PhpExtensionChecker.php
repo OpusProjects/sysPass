@@ -60,7 +60,8 @@ final class PhpExtensionChecker implements PhpExtensionCheckerService
         'gd' => false,
         'mbstring' => true,
         'pdo_mysql' => true,
-        'fileinfo' => true
+        'fileinfo' => true,
+        'sockets' => false
     ];
 
     public const MSG_NOT_AVAILABLE = 'Oops, it seems that some extensions are not available: \'%s\'';

@@ -27,7 +27,7 @@ declare(strict_types=1);
 namespace SP\Infrastructure\Adapter\In\Web\Controllers\Helpers;
 
 use SP\Infrastructure\Bootstrap\Router;
-use SP\Infrastructure\PhpExtensionChecker;
+use SP\Domain\Core\PhpExtensionCheckerService;
 use SP\Domain\Auth\Providers\Browser\BrowserAuthService;
 use SP\Domain\Core\Acl\AclInterface;
 use SP\Domain\Core\Bootstrap\RouteContextData;
@@ -69,7 +69,7 @@ final readonly class WebControllerHelper
         return $this->simpleControllerHelper->getRequest();
     }
 
-    public function getExtensionChecker(): PhpExtensionChecker
+    public function getExtensionChecker(): PhpExtensionCheckerService
     {
         return $this->simpleControllerHelper->getExtensionChecker();
     }
