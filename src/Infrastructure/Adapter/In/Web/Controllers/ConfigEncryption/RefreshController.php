@@ -74,7 +74,17 @@ final class RefreshController extends SimpleControllerBase
             return ActionResponse::warning(__u('Ey, this is a DEMO!!'));
         }
 
-        $this->masterPassService->updateConfig(Hash::hashKey($this->sessionKeyService->getSessionKey($this->session)));
+        $masterPass = $this->sessionKeyService->getSessionKey($this->session);
+
+        // A session from before a change holds the old one, and its hash would lock everybody out.
+        if (!$this->masterPassService->checkMasterPassword($masterPass)) {
+            return ActionResponse::error(
+                __u('The current master password does not match'),
+                __u('Please, restart the session to update it')
+            );
+        }
+
+        $this->masterPassService->updateHash(Hash::hashKey($masterPass));
 
         $this->eventDispatcher->notify(new Event('refresh.masterPassword.hash', $this, EventMessage::build()->addDescription(__u('Master password hash updated'))));
 

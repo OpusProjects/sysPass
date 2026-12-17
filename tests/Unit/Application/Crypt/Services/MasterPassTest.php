@@ -399,4 +399,17 @@ class MasterPassTest extends UnitaryTestCase
         $this->masterPass->changeMasterPassword(new UpdateMasterPassRequest('old', 'short', self::$faker->sha1()));
     }
 
+    /**
+     * Another hash of the same master password is not a change. Counting it as one asked every user
+     * for a temporary password at their next sign-in.
+     *
+     * @throws ConstraintException
+     * @throws QueryException
+     */
+    public function testUpdateHashIsNotAChange(): void
+    {
+        $this->configService->expects(self::once())->method('save')->with('masterPwd', 'a-hash');
+
+        $this->masterPass->updateHash('a-hash');
+    }
 }

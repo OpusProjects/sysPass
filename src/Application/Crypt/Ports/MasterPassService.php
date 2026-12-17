@@ -60,4 +60,14 @@ interface MasterPassService
      * @throws QueryException
      */
     public function updateConfig(string $hash): void;
+
+    /**
+     * Store another hash of the same master password
+     *
+     * It does not count as a change, after which everybody is asked for the new one.
+     *
+     * @throws ConstraintException
+     * @throws QueryException
+     */
+    public function updateHash(string $hash): void;
 }
