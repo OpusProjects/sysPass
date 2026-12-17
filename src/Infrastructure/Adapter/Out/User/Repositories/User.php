@@ -355,7 +355,7 @@ final class User extends BaseRepository implements UserRepository
     /**
      * @param $login string
      *
-     * @return QueryResult<UserModel>
+     * @return QueryResult<UserListModel>
      * @throws ConstraintException
      * @throws QueryException
      * @throws Exception
@@ -365,6 +365,8 @@ final class User extends BaseRepository implements UserRepository
         $query = $this->queryFactory
             ->newSelect()
             ->cols(UserModel::getColsWithPreffix(UserModel::TABLE))
+            // The session keeps it for the bar on top of every page
+            ->cols([sprintf('%s.name AS userGroupName', UserGroupModel::TABLE)])
             ->from(UserModel::TABLE)
             ->innerJoin(
                 UserGroupModel::TABLE,
@@ -375,7 +377,7 @@ final class User extends BaseRepository implements UserRepository
             ->bindValues(['login' => $login, 'ssoLogin' => $login])
             ->limit(1);
 
-        return $this->db->runQuery(QueryData::buildWithMapper($query, UserModel::class));
+        return $this->db->runQuery(QueryData::buildWithMapper($query, UserListModel::class));
     }
 
     /**

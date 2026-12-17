@@ -26,6 +26,7 @@ declare(strict_types=1);
 
 namespace SP\Tests\Integration\Infrastructure\Adapter\In\Web\Controllers\UserPassReset;
 
+use SP\Domain\User\Models\UserList;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\MockObject\Exception;
@@ -174,7 +175,7 @@ class SaveRequestRefusalsTest extends IntegrationTestCase
      */
     private function givenNoSuchUser(): void
     {
-        $this->addDatabaseMapperResolver(User::class, new QueryResult([]));
+        $this->addDatabaseMapperResolver(UserList::class, new QueryResult([]));
     }
 
     /**
@@ -183,8 +184,8 @@ class SaveRequestRefusalsTest extends IntegrationTestCase
     private function givenAUser(array $properties): void
     {
         $this->addDatabaseMapperResolver(
-            User::class,
-            new QueryResult([new User(array_merge(['id' => 5, 'login' => 'someone'], $properties))])
+            UserList::class,
+            new QueryResult([new UserList(array_merge(['id' => 5, 'login' => 'someone'], $properties))])
         );
     }
 

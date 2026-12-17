@@ -420,6 +420,12 @@ final class Init extends HttpModuleBase
     private function refreshSignedInUser(User $user): void
     {
         $userDto = UserDto::fromModel($user);
+        $previous = $this->context->getUserData();
+
+        // Read on signing in only, and still right while the group is the same
+        if ($userDto->userGroupId === $previous->userGroupId) {
+            $userDto = $userDto->mutate(['userGroupName' => $previous->userGroupName]);
+        }
 
         $this->context->setUserData($userDto);
 

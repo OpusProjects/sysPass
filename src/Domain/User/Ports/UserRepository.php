@@ -79,7 +79,7 @@ interface UserRepository extends Repository
     /**
      * @param $login string
      *
-     * @return QueryResult<T>
+     * @return QueryResult<UserListModel>
      * @throws ConstraintException
      * @throws QueryException
      * @throws Exception
