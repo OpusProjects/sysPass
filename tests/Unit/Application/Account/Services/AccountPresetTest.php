@@ -661,4 +661,50 @@ class AccountPresetTest extends UnitaryTestCase
 
         self::assertNull($out->passDateChange);
     }
+
+    /**
+     * A linked account has no password of its own to hold to the policy.
+     */
+    public function testCheckPasswordPresetLeavesOutALinkedAccount(): void
+    {
+        $itemPresetDataGenerator = ItemPresetDataGenerator::factory();
+
+        $this->itemPresetService
+            ->method('getForCurrentUser')
+            ->willReturn(
+                $itemPresetDataGenerator->buildItemPresetData($itemPresetDataGenerator->buildPassword())
+                                        ->mutate(['fixed' => 1])
+            );
+        $this->passwordValidator
+            ->method('validate')
+            ->willThrowException(new ValidationException('test'));
+
+        $accountDto = AccountDataGenerator::factory()
+                                          ->buildAccountCreateDto()
+                                          ->mutate(['parentId' => 10, 'pass' => '']);
+
+        self::assertSame($accountDto, $this->accountPreset->checkPasswordPreset($accountDto));
+    }
+
+    /**
+     * A password that is sent is checked all the same.
+     */
+    public function testCheckPasswordPresetChecksThePasswordSentForALinkedAccount(): void
+    {
+        $itemPresetDataGenerator = ItemPresetDataGenerator::factory();
+
+        $this->itemPresetService
+            ->method('getForCurrentUser')
+            ->willReturn(
+                $itemPresetDataGenerator->buildItemPresetData($itemPresetDataGenerator->buildPassword())
+                                        ->mutate(['fixed' => 1])
+            );
+        $this->passwordValidator
+            ->expects(self::once())
+            ->method('validate');
+
+        $this->accountPreset->checkPasswordPreset(
+            AccountDataGenerator::factory()->buildAccountCreateDto()->mutate(['parentId' => 10])
+        );
+    }
 }
