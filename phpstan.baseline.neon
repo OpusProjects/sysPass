@@ -229,30 +229,6 @@ parameters:
 			path: src/Domain/Auth/Models/AuthToken.php
 
 		-
-			message: '#^Parameter \#2 \$authData of class SP\\Domain\\Auth\\Providers\\AuthResult constructor expects SP\\Domain\\Auth\\Providers\\Browser\\BrowserAuthData\|SP\\Domain\\Auth\\Providers\\Database\\DatabaseAuthData\|SP\\Domain\\Auth\\Providers\\Ldap\\LdapAuthData, SP\\Domain\\Auth\\Providers\\AuthDataBase given\.$#'
-			identifier: argument.type
-			count: 1
-			path: src/Domain/Auth/Providers/AuthProvider.php
-
-		-
-			message: '#^PHPDoc tag @return with type T is not subtype of native type SP\\Domain\\Auth\\Providers\\AuthDataBase\.$#'
-			identifier: return.phpDocType
-			count: 1
-			path: src/Domain/Auth/Providers/AuthService.php
-
-		-
-			message: '#^The @implements tag of class SP\\Domain\\Auth\\Providers\\Browser\\BrowserAuth describes SP\\Domain\\Auth\\Providers\\AuthService but the class implements\: SP\\Domain\\Auth\\Providers\\Browser\\BrowserAuthService$#'
-			identifier: generics.wrongParent
-			count: 1
-			path: src/Domain/Auth/Providers/Browser/BrowserAuth.php
-
-		-
-			message: '#^The @implements tag of class SP\\Domain\\Auth\\Providers\\Ldap\\LdapAuth describes SP\\Domain\\Auth\\Ports\\LdapService but the class implements\: SP\\Domain\\Auth\\Ports\\LdapAuthService$#'
-			identifier: generics.wrongParent
-			count: 1
-			path: src/Domain/Auth/Providers/Ldap/LdapAuth.php
-
-		-
 			message: '#^Variable \$adServers in empty\(\) always exists and is not falsy\.$#'
 			identifier: empty.variable
 			count: 1

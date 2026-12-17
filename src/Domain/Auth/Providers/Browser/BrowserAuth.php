@@ -26,7 +26,6 @@ declare(strict_types=1);
 namespace SP\Domain\Auth\Providers\Browser;
 
 use SP\Domain\Auth\Dtos\UserLoginDto;
-use SP\Domain\Auth\Providers\AuthService;
 use SP\Domain\Config\Ports\ConfigDataInterface;
 use SP\Domain\Http\Ports\RequestService;
 
@@ -34,8 +33,6 @@ use SP\Domain\Http\Ports\RequestService;
  * Class Browser
  *
  * Authentication based on browser credentials
- *
- * @implements AuthService<BrowserAuthData>
  */
 final class BrowserAuth implements BrowserAuthService
 {
