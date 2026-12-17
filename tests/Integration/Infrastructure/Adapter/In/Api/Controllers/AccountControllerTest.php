@@ -546,4 +546,32 @@ class AccountControllerTest extends ApiTestCase
         $this->assertSame(200, $r->status);
         $this->assertSame(self::PARAMS['pass'], $r->body->data->password);
     }
+
+    /**
+     * Linked to an account that does not exist, or that the caller may not read, its password could
+     * not be read ever again.
+     */
+    public function testAnAccountIsOnlyLinkedToOneThatCanBeRead(): void
+    {
+        $r = $this->createAccount(['parentId' => 99999] + self::PARAMS);
+
+        $this->assertSame(400, $r->status);
+        $this->assertSame('Account not found', $r->body->error->message);
+
+        $id = $this->createAccount()->body->itemId;
+        $r = $this->callApi(
+            AclActionsInterface::ACCOUNT_EDIT,
+            ['id' => $id, 'name' => 'API edit', 'categoryId' => 2, 'clientId' => 2, 'parentId' => 99999]
+        );
+
+        $this->assertSame(400, $r->status);
+
+        $linked = $this->createAccount(['parentId' => $id, 'name' => 'linked'] + self::PARAMS);
+
+        $this->assertSame(201, $linked->status);
+        $this->assertSame(
+            400,
+            $this->createAccount(['parentId' => $linked->body->itemId, 'name' => 'nested'] + self::PARAMS)->status
+        );
+    }
 }

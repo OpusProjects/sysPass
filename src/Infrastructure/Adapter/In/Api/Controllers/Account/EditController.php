@@ -100,7 +100,11 @@ final class EditController extends AccountBase
             userId: $this->apiService->getParamInt('userId', false),
             userGroupId: $this->apiService->getParamInt('userGroupId', false),
             userEditId: $this->context->getUserData()->id,
-            parentId: $this->apiService->getParamInt('parentId') ?? $stored->getParentId(),
+            parentId: $this->getParentId(
+                $this->apiService->getParamInt('parentId'),
+                $stored->getParentId(),
+                $stored->getId()
+            ),
             passDateChange: $this->apiService->getParamInt('expireDate'),
             name: $this->apiService->getParamString('name', true),
             login: $this->apiService->getParamString('login') ?? $stored->getLogin(),
