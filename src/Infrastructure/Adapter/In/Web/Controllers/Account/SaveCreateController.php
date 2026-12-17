@@ -46,6 +46,8 @@ final class SaveCreateController extends AccountSaveBase
     #[Action(ResponseType::JSON)]
     public function saveCreateAction(): ActionResponse
     {
+        $this->accountAclEnforcer->checkProfileAccess(AclActionsInterface::ACCOUNT_CREATE);
+
         $this->accountForm->validateFor(AclActionsInterface::ACCOUNT_CREATE);
 
         $accountId = $this->accountService->create($this->accountForm->getItemData());

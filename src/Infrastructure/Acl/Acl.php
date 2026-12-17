@@ -113,6 +113,8 @@ final readonly class Acl implements AclActionsInterface, AclInterface
             case self::ACCOUNT_HISTORY_VIEW:
                 return $userDto->isAdminAcc || $userProfile->isAccViewHistory();
             case self::ACCOUNT_EDIT:
+            // Bringing back an earlier version is an edit, and the button is shown to who may edit.
+            case self::ACCOUNT_EDIT_RESTORE:
                 return $userDto->isAdminAcc || $userProfile->isAccEdit();
             case self::ACCOUNT_EDIT_PASS:
                 return $userDto->isAdminAcc || $userProfile->isAccEditPass();
