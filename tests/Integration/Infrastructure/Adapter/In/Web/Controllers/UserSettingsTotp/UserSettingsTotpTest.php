@@ -26,6 +26,8 @@ declare(strict_types=1);
 
 namespace SP\Tests\Integration\Infrastructure\Adapter\In\Web\Controllers\UserSettingsTotp;
 
+use SP\Domain\Security\Dtos\TrackRequest;
+use SP\Application\Security\Ports\TrackService;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\MockObject\Exception;
@@ -52,6 +54,7 @@ class UserSettingsTotpTest extends IntegrationTestCase
     private const VIEWER_LOGIN = 'ana';
 
     private UserTotpService|MockObject $userTotpService;
+    private TrackService|MockObject $trackService;
     private bool $required = false;
 
     protected function setUp(): void
@@ -59,6 +62,8 @@ class UserSettingsTotpTest extends IntegrationTestCase
         parent::setUp();
 
         $this->userTotpService = $this->createMock(UserTotpService::class);
+        $this->trackService = $this->createMock(TrackService::class);
+        $this->trackService->method('buildTrackRequest')->willReturn(new TrackRequest(0, 'a_source', '127.0.0.1'));
     }
 
     /**
@@ -275,7 +280,7 @@ class UserSettingsTotpTest extends IntegrationTestCase
     {
         $container = $this->buildContainer(
             IntegrationTestCase::buildRequest('post', 'index.php', ['r' => 'userSettingsTotp/' . $action], $post),
-            [UserTotpService::class => $this->userTotpService]
+            [UserTotpService::class => $this->userTotpService, TrackService::class => $this->trackService]
         );
 
         ob_start();
@@ -291,5 +296,39 @@ class UserSettingsTotpTest extends IntegrationTestCase
         self::assertIsObject($json, $output);
 
         return $json;
+    }
+
+    /**
+     * Six digits are few enough to try them all, so wrong codes are counted here as they are on
+     * signing in, and after too many not even the right one is looked at.
+     *
+     * @throws ContainerExceptionInterface
+     * @throws Exception
+     * @throws NotFoundExceptionInterface
+     */
+    #[Test]
+    public function wrongCodesAreCounted(): void
+    {
+        $this->userTotpService->method('check')->willReturn(null);
+        $this->trackService->method('checkTracking')->willReturn(false);
+        $this->trackService->expects($this->once())->method('add');
+        $this->trackService->expects($this->once())->method('release');
+
+        self::assertSame('Wrong two-factor code', $this->dispatch('disable', ['code' => '000000'])->description);
+    }
+
+    /**
+     * @throws ContainerExceptionInterface
+     * @throws Exception
+     * @throws NotFoundExceptionInterface
+     */
+    #[Test]
+    public function afterTooManyWrongCodesNoneIsChecked(): void
+    {
+        $this->trackService->method('checkTracking')->willReturn(true);
+        $this->userTotpService->expects($this->never())->method('check');
+        $this->userTotpService->expects($this->never())->method('disable');
+
+        self::assertSame('Attempts exceeded', $this->dispatch('disable', ['code' => '123456'])->description);
     }
 }
