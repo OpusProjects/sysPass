@@ -2248,4 +2248,49 @@ class AccountTest extends UnitaryTestCase
 
         $this->account->restoreModified($accountDataGenerator->buildAccountHistoryDto());
     }
+
+    /**
+     * Somebody who may not mark accounts private may not undo it either.
+     *
+     * @throws ServiceException
+     * @throws SPException
+     */
+    public function testUpdateKeepsThePrivacyTheCallerMayNotChange(): void
+    {
+        $id = self::$faker->randomNumber();
+        $accountDataGenerator = AccountDataGenerator::factory();
+        $userData = UserDto::fromModel(
+            UserDataGenerator::factory()->buildUserData()->mutate(['isAdminApp' => false, 'isAdminAcc' => false])
+        );
+
+        $this->context->setUserData($userData);
+        $this->context->setUserProfile(new ProfileData(['accPrivate' => false, 'accPrivateGroup' => false]));
+
+        $stored = $accountDataGenerator->buildAccount()->mutate(
+            [
+                'userId' => $userData->id,
+                'userGroupId' => $userData->userGroupId,
+                'isPrivate' => 1,
+                'isPrivateGroup' => 1,
+            ]
+        );
+
+        $this->configService->method('getByParam')->willReturn(self::$faker->password());
+        $this->itemPresetService->method('getForCurrentUser')->willReturn(null);
+        $this->accountRepository->method('getById')->willReturn(new QueryResult([$stored]));
+        $this->accountRepository->expects(self::once())->method('update')
+            ->with(
+                $id,
+                self::callback(
+                    static fn(AccountModel $account) => $account->getIsPrivate() === 1
+                                                         && $account->getIsPrivateGroup() === 1
+                )
+            )
+            ->willReturn(new QueryResult(null, 1));
+
+        $this->account->update(
+            $id,
+            $accountDataGenerator->buildAccountUpdateDto()->withPrivate(false)->withPrivateGroup(false)
+        );
+    }
 }
