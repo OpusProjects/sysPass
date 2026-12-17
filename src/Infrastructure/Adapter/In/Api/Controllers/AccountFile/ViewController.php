@@ -15,8 +15,9 @@ final class ViewController extends AccountFileBase
     {
         $this->setupApi(AclActionsInterface::ACCOUNT_FILE_DOWNLOAD);
 
-        $fileId = $this->apiService->getParamInt('fileId', true);
-        $fileData = $this->accountFileService->getById($fileId);
+        $accountId = (int)$this->apiService->getParamInt('id', true);
+        $fileId = (int)$this->apiService->getParamInt('fileId', true);
+        $fileData = $this->getRequestedFile($accountId, $fileId);
 
         $this->accountFileAcl->requireView($fileData->accountId ?? 0);
 

@@ -2,6 +2,8 @@
 
 namespace SP\Infrastructure\Adapter\In\Api\Controllers\AccountFile;
 
+use SP\Domain\Core\Exceptions\NoSuchItemException;
+use SP\Domain\Common\Services\ServiceException;
 use SP\Infrastructure\Bootstrap\Router;
 use SP\Application\Application;
 use SP\Application\Api\Ports\ApiService;
@@ -14,6 +16,8 @@ use SP\Domain\Core\Exceptions\InvalidClassException;
 use SP\Domain\Core\Exceptions\SPException;
 use SP\Infrastructure\Adapter\In\Api\Controllers\ControllerBase;
 use SP\Infrastructure\Adapter\In\Api\Controllers\Help\AccountFileHelp;
+
+use function SP\__u;
 
 abstract class AccountFileBase extends ControllerBase
 {
@@ -51,5 +55,23 @@ abstract class AccountFileBase extends ControllerBase
         $content = $file instanceof File ? $file->getContent() : $file->content;
 
         return $file->mutate(['content' => base64_encode((string)$content)]);
+    }
+
+    /**
+     * The file of the address, which names its account too. Only the file was looked at, so an
+     * address with another account deleted a file that is not in it.
+     *
+     * @throws NoSuchItemException
+     * @throws ServiceException
+     */
+    final protected function getRequestedFile(int $accountId, int $fileId): FileDto
+    {
+        $fileData = $this->accountFileService->getById($fileId);
+
+        if ($fileData->accountId !== $accountId) {
+            throw NoSuchItemException::info(__u('File not found'));
+        }
+
+        return $fileData;
     }
 }

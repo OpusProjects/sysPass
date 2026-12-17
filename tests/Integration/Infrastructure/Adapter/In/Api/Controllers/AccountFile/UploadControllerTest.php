@@ -316,4 +316,15 @@ class UploadControllerTest extends ApiTestCase
         $this->assertSame(400, $r->status);
         $this->assertSame('File type not allowed', $r->body->error->message);
     }
+
+    /**
+     * What was not base64 was skipped, and the few bytes that were left stored as the file.
+     */
+    public function testContentThatIsNotBase64IsRefused(): void
+    {
+        $r = $this->upload($this->createAccount(), ['name' => 'a.txt', 'content' => '!!!not base64***']);
+
+        $this->assertSame(400, $r->status);
+        $this->assertSame('Wrong parameters', $r->body->error->message);
+    }
 }

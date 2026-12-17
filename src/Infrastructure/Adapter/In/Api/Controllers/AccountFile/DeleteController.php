@@ -16,8 +16,9 @@ final class DeleteController extends AccountFileBase
     {
         $this->setupApi(AclActionsInterface::ACCOUNT_FILE_DELETE);
 
-        $fileId = $this->apiService->getParamInt('fileId', true);
-        $fileData = $this->accountFileService->getById($fileId);
+        $accountId = (int)$this->apiService->getParamInt('id', true);
+        $fileId = (int)$this->apiService->getParamInt('fileId', true);
+        $fileData = $this->getRequestedFile($accountId, $fileId);
 
         $this->accountFileAcl->requireEdit($fileData->accountId ?? 0);
 
