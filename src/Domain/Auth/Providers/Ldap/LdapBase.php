@@ -65,6 +65,8 @@ abstract class LdapBase implements LdapService
         LdapActionsService    $ldapActions,
         LdapParams            $ldapParams
     ): LdapService {
+        $ldapActions = $ldapActions->withParams($ldapParams);
+
         return match ($ldapParams->getType()) {
             LdapTypeEnum::STD => new LdapStd($ldapConnection, $ldapActions, $ldapParams, $eventDispatcher),
             LdapTypeEnum::ADS => new LdapMsAds($ldapConnection, $ldapActions, $ldapParams, $eventDispatcher),
@@ -88,6 +90,14 @@ abstract class LdapBase implements LdapService
     public function getServer(): string
     {
         return $this->server;
+    }
+
+    /**
+     * Whether the settings restrict users to a group. A blank one and `*` both mean any.
+     */
+    protected function isAnyGroup(): bool
+    {
+        return in_array($this->ldapParams->getGroup(), [null, '', '*'], true);
     }
 
     /**

@@ -260,7 +260,7 @@ class LdapActionsTest extends UnitaryTestCase
         $this->ldap->expects(self::once())
                    ->method('search')
                    ->with(
-                       '(&(cn=\2a)test)',
+                       '(&(cn=*)test)',
                        null,
                        Ldap::SEARCH_SCOPE_SUB,
                        ['dn'],
@@ -292,7 +292,7 @@ class LdapActionsTest extends UnitaryTestCase
         $this->ldap->expects(self::once())
                    ->method('search')
                    ->with(
-                       '(&(cn=\2a)test)',
+                       '(&(cn=*)test)',
                        null,
                        Ldap::SEARCH_SCOPE_SUB,
                        ['dn'],
@@ -375,7 +375,7 @@ class LdapActionsTest extends UnitaryTestCase
         $this->ldap->expects(self::once())
                    ->method('search')
                    ->with(
-                       '(&(cn=\2a)test)',
+                       '(&(cn=*)test)',
                        null,
                        Ldap::SEARCH_SCOPE_SUB,
                        ['dn'],
@@ -416,4 +416,41 @@ class LdapActionsTest extends UnitaryTestCase
         $this->ldapActions = new LdapActions($this->ldap, $this->eventDispatcher);
     }
 
+    /**
+     * The group and the base come from the settings, whichever they are: the stored ones at a
+     * login, the ones in the form at a check.
+     *
+     * @throws LdapException
+     */
+    public function testWithParamsSearchesForTheirGroupUnderTheirBase(): void
+    {
+        $ldapParams = (new LdapParams('ldap.example.com', LdapTypeEnum::STD, 'cn=admin', 'a_pass'))
+            ->setSearchBase('dc=example,dc=com')
+            ->setGroup('staff');
+
+        $this->ldap->expects(self::once())
+                   ->method('search')
+                   ->with('(&(cn=staff)(a=b))', 'dc=example,dc=com')
+                   ->willReturn(new ArrayIterator([['dn' => 'cn=staff,dc=example,dc=com']]));
+
+        self::assertSame(
+            ['cn=staff,dc=example,dc=com'],
+            $this->ldapActions->withParams($ldapParams)->searchGroupsDn('(a=b)')
+        );
+    }
+
+    /**
+     * Without a group, any will do.
+     *
+     * @throws LdapException
+     */
+    public function testSearchGroupsDnForAnyGroupUsesTheWildcard(): void
+    {
+        $this->ldap->expects(self::once())
+                   ->method('search')
+                   ->with('(&(cn=*)(a=b))')
+                   ->willReturn(new ArrayIterator([['dn' => 'cn=any']]));
+
+        self::assertSame(['cn=any'], $this->ldapActions->searchGroupsDn('(a=b)'));
+    }
 }

@@ -260,6 +260,7 @@ class LdapCheckTest extends UnitaryTestCase
 
         $this->ldapConnection = $this->createMock(LdapConnectionHandler::class);
         $this->ldapActionsService = $this->createMock(LdapActionsService::class);
+        $this->ldapActionsService->method('withParams')->willReturnSelf();
 
         $this->ldapCheck = new LdapCheck(
             $this->ldapConnection,

@@ -26,6 +26,7 @@ declare(strict_types=1);
 
 namespace SP\Domain\Auth\Ports;
 
+use SP\Domain\Auth\Providers\Ldap\LdapParams;
 use SP\Domain\Auth\Providers\Ldap\AttributeCollection;
 use SP\Domain\Auth\Providers\Ldap\LdapException;
 use SP\Domain\Auth\Providers\Ldap\LdapResults;
@@ -37,6 +38,11 @@ use SP\Domain\Auth\Providers\Ldap\LdapResults;
  */
 interface LdapActionsService
 {
+    /**
+     * The same actions, searching under the base and for the group of the given settings.
+     */
+    public function withParams(LdapParams $ldapParams): self;
+
     /**
      * Get the group's RDN.
      *

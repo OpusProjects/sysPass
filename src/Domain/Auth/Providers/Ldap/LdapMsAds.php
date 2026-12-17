@@ -55,7 +55,7 @@ final class LdapMsAds extends LdapBase
     {
         $filter = $this->getUserObjectFilter();
 
-        if (empty($this->ldapParams->getGroup())) {
+        if ($this->isAnyGroup()) {
             return $filter;
         }
 
@@ -119,8 +119,7 @@ final class LdapMsAds extends LdapBase
     {
         // Check whether the group filter is set or the group matches
         // the user's groups
-        if (empty($this->ldapParams->getGroup())
-            || $this->ldapParams->getGroup() === '*'
+        if ($this->isAnyGroup()
             || in_array($this->getGroupDn(), $groupsDn, true)
         ) {
             $this->eventDispatcher->notify(new Event(
@@ -182,6 +181,11 @@ final class LdapMsAds extends LdapBase
      */
     public function getGroupMembershipDirectFilter(?string $userDn = null): string
     {
+        // There is no group to look up the members of, so anybody is one.
+        if ($this->isAnyGroup()) {
+            return $this->getUserObjectFilter();
+        }
+
         if (empty($this->ldapParams->getFilterGroupAttributes())) {
             $attributes = self::DEFAULT_FILTER_GROUP_ATTRIBUTES;
         } else {

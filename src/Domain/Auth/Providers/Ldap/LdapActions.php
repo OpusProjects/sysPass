@@ -86,6 +86,19 @@ final class LdapActions implements LdapActionsService
     }
 
     /**
+     * The same actions, searching where the given settings say: under their base and for their group.
+     */
+    public function withParams(LdapParams $ldapParams): self
+    {
+        return new self(
+            $this->ldap,
+            $this->eventDispatcher,
+            $ldapParams->getSearchBase(),
+            $ldapParams->getGroup()
+        );
+    }
+
+    /**
      * Get the group's RDN.
      *
      * @param string $groupFilter
@@ -100,7 +113,8 @@ final class LdapActions implements LdapActionsService
         /** @noinspection PhpComposerExtensionStubsInspection */
         $filter = sprintf(
             '(&(cn=%s)%s)',
-            ldap_escape($group, '', LDAP_ESCAPE_FILTER),
+            // "Any group" is the wildcard; escaped, it would look for one whose name is an asterisk.
+            $group === '*' ? $group : ldap_escape($group, '', LDAP_ESCAPE_FILTER),
             $groupFilter
         );
 
@@ -141,7 +155,7 @@ final class LdapActions implements LdapActionsService
 
     private function getGroupFromParams(): string
     {
-        if ($this->group === null) {
+        if ($this->group === null || $this->group === '') {
             return '*';
         }
 
