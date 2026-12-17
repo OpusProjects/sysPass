@@ -760,4 +760,45 @@ class NotificationTest extends UnitaryTestCase
 
         $this->notification = new Notification($this->application, $this->notificationRepository);
     }
+
+    /**
+     * A notification for everybody is in every user's list, so anybody can open it, and only an
+     * administrator can change or remove it.
+     *
+     * @throws Exception
+     */
+    public function testANotificationForEverybodyCanBeReadAndNotDeleted()
+    {
+        $this->context->setUserData(
+            new UserDto(id: 5, login: 'ana', userGroupId: 1, isAdminApp: false, isAdminAcc: false)
+        );
+        $notification = new NotificationModel(['id' => 100, 'userId' => null, 'onlyAdmin' => false]);
+
+        $this->notificationRepository->method('getById')->willReturn(new QueryResult([$notification]));
+        $this->notificationRepository->expects($this->never())->method('delete');
+
+        $this->assertSame($notification, $this->notification->getById(100));
+
+        $this->expectException(NoSuchItemException::class);
+
+        $this->notification->delete(100);
+    }
+
+    /**
+     * @throws Exception
+     */
+    public function testANotificationForAdministratorsIsNotReadByAUser()
+    {
+        $this->context->setUserData(
+            new UserDto(id: 5, login: 'ana', userGroupId: 1, isAdminApp: false, isAdminAcc: false)
+        );
+
+        $this->notificationRepository
+            ->method('getById')
+            ->willReturn(new QueryResult([new NotificationModel(['id' => 100, 'onlyAdmin' => true])]));
+
+        $this->expectException(NoSuchItemException::class);
+
+        $this->notification->getById(100);
+    }
 }

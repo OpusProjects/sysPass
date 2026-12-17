@@ -83,7 +83,7 @@ final class Notification extends Service implements NotificationService
         // else's notification — or to reassign it. getById() applies the same rule the rest of
         // this service does: an administrator may touch any notification, anybody else only
         // their own, and an id that is not theirs is reported as not found.
-        $this->getById($notification->getId() ?? 0);
+        $this->checkUserAccess($this->getById($notification->getId() ?? 0));
 
         return $this->notificationRepository->update($notification);
     }
@@ -118,7 +118,7 @@ final class Notification extends Service implements NotificationService
         // called straight through to the repository, where the only condition is `sticky = 0`.
         // `NOTIFICATION_DELETE` is not an administrator's permission, so that left any signed-in
         // user able to delete any other user's notification by its id.
-        $this->getById($id);
+        $this->checkUserAccess($this->getById($id));
 
         if ($this->notificationRepository->delete($id)->getAffectedNumRows() === 0) {
             throw NoSuchItemException::info(__u('Notification not found'));
@@ -178,7 +178,7 @@ final class Notification extends Service implements NotificationService
         // Every one of them, before any of them: a selection is the same door as a single delete,
         // and checking after the fact would mean having already removed somebody else's.
         foreach ($ids as $id) {
-            $this->getById((int)$id);
+            $this->checkUserAccess($this->getById((int)$id));
         }
 
         $count = $this->notificationRepository->deleteByIdBatch($ids)->getAffectedNumRows();
@@ -206,7 +206,11 @@ final class Notification extends Service implements NotificationService
         }
 
         $notification = $result->getData(NotificationModel::class);
-        $this->checkUserAccess($notification);
+
+        // Anybody can read what is addressed to everybody: it is in their list.
+        if ($notification->getUserId() !== null || $notification->isOnlyAdmin()) {
+            $this->checkUserAccess($notification);
+        }
 
         return $notification;
     }
