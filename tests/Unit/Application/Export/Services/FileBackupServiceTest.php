@@ -315,4 +315,30 @@ class FileBackupServiceTest extends UnitaryTestCase
             $this->backupHandlersFactory
         );
     }
+
+    /**
+     * A view is dropped as a view. Dropped as a table it stays, and creating it again stops the
+     * restore of the backup half way.
+     */
+    public function testViewsAreDroppedAsViews()
+    {
+        $this->config->getConfigData()->setDbName('a_db');
+        $this->database->method('runQuery')->willReturn($this->buildCreateResult('view'));
+
+        $written = '';
+        $this->dbFileHandler->method('write')->willReturnCallback(
+            function (string $data) use (&$written) {
+                $written .= $data;
+
+                return $this->dbFileHandler;
+            }
+        );
+
+        $this->fileBackupService->doBackup(TMP_PATH, APP_ROOT);
+
+        foreach (DatabaseUtilService::VIEWS as $view) {
+            self::assertStringContainsString(sprintf('DROP VIEW IF EXISTS `%s`;', $view), $written);
+            self::assertStringNotContainsString(sprintf('DROP TABLE IF EXISTS `%s`;', $view), $written);
+        }
+    }
 }
