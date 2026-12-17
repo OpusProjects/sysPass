@@ -66,7 +66,9 @@ class Request implements RequestService
     public function __construct(private readonly SymfonyRequest $request, private readonly CryptPKIHandler $cryptPKI)
     {
         $this->headers = $this->request->headers;
-        $this->method = Method::from($this->request->getMethod());
+        // Any other method is for the router to refuse. Failing here ended the request before there
+        // was an answer to give, which reached the caller as an empty page.
+        $this->method = Method::tryFrom($this->request->getMethod()) ?? Method::GET;
         $this->params = $this->getParamsForMethod();
         $this->detectHttps();
     }
