@@ -26,6 +26,7 @@ declare(strict_types=1);
 
 namespace SP\Application\Account\Services;
 
+use SP\Domain\Http\Code;
 use SP\Application\Application;
 use SP\Domain\Account\Dtos\FileDto;
 use SP\Domain\Account\Models\File as FileModel;
@@ -74,6 +75,11 @@ final class AccountFile extends Service implements AccountFileService
      */
     public function create(FileModel $file): int
     {
+        // The web hides the upload then, which says nothing to the API nor to a request by hand.
+        if (!$this->config->getConfigData()->isFilesEnabled()) {
+            throw ServiceException::error(__u('Files management disabled'), null, Code::BAD_REQUEST->value);
+        }
+
         if (FileSystem::isImage($file->getType() ?? '')) {
             $file = $file->mutate(['thumb' => $this->imageUtil->createThumbnail($file->getContent() ?? '')]);
         } else {

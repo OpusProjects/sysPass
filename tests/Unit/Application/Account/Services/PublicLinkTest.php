@@ -26,6 +26,7 @@ declare(strict_types=1);
 
 namespace SP\Tests\Unit\Application\Account\Services;
 
+use PHPUnit\Framework\Attributes\TestWith;
 use Defuse\Crypto\Exception\CryptoException;
 use Defuse\Crypto\Exception\EnvironmentIsBrokenException;
 use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
@@ -833,6 +834,7 @@ class PublicLinkTest extends UnitaryTestCase
             });
 
         $this->context->setTrasientKey(Context::MASTER_PASSWORD_KEY, self::$faker->password());
+        $this->config->getConfigData()->setPublinksEnabled(true);
 
         $this->publicLink =
             new PublicLink(
@@ -843,5 +845,24 @@ class PublicLinkTest extends UnitaryTestCase
                 $this->crypt,
                 $acl
             );
+    }
+
+    /**
+     * With public links off there is no making one, nor renewing one.
+     *
+     * @throws Exception
+     */
+    #[TestWith(['create'])]
+    #[TestWith(['refresh'])]
+    public function testNothingIsIssuedWhenPublicLinksAreOff(string $method)
+    {
+        $this->config->getConfigData()->setPublinksEnabled(false);
+        $this->publicLinkRepository->expects(self::never())->method('create');
+        $this->publicLinkRepository->expects(self::never())->method('refresh');
+
+        $this->expectException(ServiceException::class);
+        $this->expectExceptionMessage('Public links disabled');
+
+        $this->publicLink->$method($method === 'create' ? new PublicLinkModel(['itemId' => 1]) : 1);
     }
 }

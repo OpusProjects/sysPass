@@ -70,7 +70,7 @@
   <proxyPort>8080</proxyPort>
   <proxyServer></proxyServer>
   <proxyUser></proxyUser>
-  <publinksEnabled></publinksEnabled>
+  <publinksEnabled>1</publinksEnabled>
   <publinksImageEnabled></publinksImageEnabled>
   <publinksMaxTime>600</publinksMaxTime>
   <publinksMaxViews>3</publinksMaxViews>

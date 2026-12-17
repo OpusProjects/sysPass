@@ -76,7 +76,8 @@ class ManagerViewsTest extends IntegrationTestCase
     #[BodyChecker('outputCheckerTabs')]
     public function itemManagerIndex()
     {
-        $this->expectedTabs = 7;
+        // One of them, the files, is there while they are enabled.
+        $this->expectedTabs = 8;
 
         $container = $this->buildContainer(
             IntegrationTestCase::buildRequest('get', 'index.php', ['r' => 'itemManager/index'])

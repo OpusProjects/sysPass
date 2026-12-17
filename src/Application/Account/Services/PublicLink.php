@@ -26,6 +26,7 @@ declare(strict_types=1);
 
 namespace SP\Application\Account\Services;
 
+use SP\Domain\Http\Code;
 use Defuse\Crypto\Exception\CryptoException;
 use Defuse\Crypto\Exception\EnvironmentIsBrokenException;
 use SP\Application\Application;
@@ -118,6 +119,7 @@ final class PublicLink extends Service implements PublicLinkService
      */
     public function refresh(int $id): bool
     {
+        $this->requireEnabled();
         // Refreshing re-seals the account's current password into the link under a new hash and
         // resets its views and expiry — it mints a working link exactly as create() does, so it
         // needs what create() needs. Without this, a profile allowed to manage links and not to
@@ -299,6 +301,7 @@ final class PublicLink extends Service implements PublicLinkService
      */
     public function create(PublicLinkModel $publicLink): int
     {
+        $this->requireEnabled();
         $this->requirePasswordPermission();
 
         return $this->publicLinkRepository->create($this->buildPublicLink($publicLink))->getLastId();
@@ -449,6 +452,20 @@ final class PublicLink extends Service implements PublicLinkService
         // eight of the other services already make.
         if (!$this->publicLinkRepository->update($publicLink)) {
             throw new NoSuchItemException(__u('Link not found'));
+        }
+    }
+
+    /**
+     * Refuses when the administrator has turned public links off
+     *
+     * The web hides its buttons then, which says nothing to the API nor to a request made by hand.
+     *
+     * @throws ServiceException
+     */
+    private function requireEnabled(): void
+    {
+        if (!$this->config->getConfigData()->isPublinksEnabled()) {
+            throw ServiceException::error(__u('Public links disabled'), null, Code::BAD_REQUEST->value);
         }
     }
 }
