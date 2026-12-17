@@ -26,6 +26,7 @@ declare(strict_types=1);
 
 namespace SP\Tests\Integration\Application\Account;
 
+use PHPUnit\Framework\Attributes\TestWith;
 use SP\Application\Account\Ports\AccountCacheService;
 use DI\ContainerBuilder;
 use PHPUnit\Framework\Attributes\Group;
@@ -1059,5 +1060,42 @@ final class AccountAccessTest extends TestCase
         self::assertSame([], $ids($cache->getCacheForAccount($byUser, 0)->getUserGroups()));
         self::assertSame([$viewerGroupId], $ids($cache->getCacheForAccount($byGroup, 0)->getUserGroups()));
         self::assertSame([], $ids($cache->getCacheForAccount($byGroup, 0)->getUsers()));
+    }
+
+    /**
+     * Searching for what another user can reach narrows the caller's own list, it does not replace
+     * the caller: their access and the search both name a user, in the same statement.
+     *
+     * @throws Exception
+     */
+    #[TestWith(['user'])]
+    #[TestWith(['group'])]
+    public function testSearchingForAnotherUserKeepsTheCallersOwnAccess(string $filter): void
+    {
+        $ownerGroupId = $this->createGroup('srch-owner');
+        $ownerId = $this->createUser('srch-owner', $ownerGroupId);
+        $callerGroupId = $this->createGroup('srch-caller');
+        $callerId = $this->createUser('srch-caller', $callerGroupId);
+
+        $shared = $this->createAccount('srch-shared', 'SrchPass!1', $ownerId, $ownerGroupId, usersView: [$callerId]);
+        $unshared = $this->createAccount('srch-unshared', 'SrchPass!1', $ownerId, $ownerGroupId);
+        $own = $this->createAccount('srch-own', 'SrchPass!1', $callerId, $callerGroupId);
+
+        $name = $filter === 'user'
+            ? $this->dic->get(UserService::class)->getById($ownerId)->getLogin()
+            : $this->dic->get(UserGroupService::class)->getById($ownerGroupId)->getName();
+
+        $this->setContextUser($callerId, $callerGroupId, 'srch-caller');
+
+        $found = array_map(
+            static fn($row) => $row->getId(),
+            $this->dic->get(AccountSearchService::class)
+                ->getByFilter(AccountSearchFilterDto::build(sprintf('%s:"%s"', $filter, $name)))
+                ->getDataAsArray()
+        );
+
+        self::assertContains($shared, $found);
+        self::assertNotContains($unshared, $found, 'the search listed an account the caller may not read');
+        self::assertNotContains($own, $found, 'the search listed an account the other user cannot reach');
     }
 }
