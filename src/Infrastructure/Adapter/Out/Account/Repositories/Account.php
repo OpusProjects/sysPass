@@ -294,6 +294,11 @@ final class Account extends BaseRepository implements AccountRepository
             ->where('id = :id')
             ->bindValues(['id' => $accountId]);
 
+        // The date goes with the password. One kept without it leaves the date there is.
+        if ($account->getPassDate() !== null) {
+            $query->col('passDate', $account->getPassDate());
+        }
+
         if ($changeUserGroup) {
             $query->col('userGroupId', $account->getUserGroupId());
         }
