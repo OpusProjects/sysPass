@@ -92,6 +92,14 @@ final class ViewPassController extends AccountBase
         );
 
         $accountPassData = $this->accountService->getPasswordForId($id);
+        $parentId = $accountPassData->getParentId() ?? 0;
+
+        // A linked account has the password of the one it is linked to, as the web shows it. Its own
+        // is the one it had before. Reading the other asks for access to it too.
+        if ($parentId > 0) {
+            $accountPassData = $this->accountService->getPasswordForId($parentId);
+        }
+
         $password = $this->crypt->decrypt(
             $accountPassData->getPass() ?? '',
             $accountPassData->getKey() ?? '',
