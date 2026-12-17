@@ -42,7 +42,7 @@ final class ResetController extends ControllerBase
     #[Action(ResponseType::PLAIN_TEXT)]
     public function resetAction(?string $hash = null): ActionResponse
     {
-        $this->layoutHelper->getCustomLayout('reset', strtolower($this->routeContextData->actionName));
+        $this->layoutHelper->getCustomLayout('reset', 'userpassreset');
 
         if ($hash !== null && $this->configData->isMailEnabled()) {
             $this->view->assign('hash', $hash);
