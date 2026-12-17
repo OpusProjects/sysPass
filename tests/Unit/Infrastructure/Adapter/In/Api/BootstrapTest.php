@@ -26,6 +26,8 @@ declare(strict_types=1);
 
 namespace SP\Tests\Unit\Infrastructure\Adapter\In\Api;
 
+use Psr\Container\ContainerExceptionInterface;
+use SP\Domain\Core\Bootstrap\BootstrapInterface;
 use Closure;
 use PDOException;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -116,49 +118,21 @@ class BootstrapTest extends TestCase
     }
 
     /**
-     * Bootstrap::run()'s own top-level catch is a last resort for a container failure during
-     * initializeModule()/handleRequest() itself — everything a REST call can throw is already
-     * caught inside handleRestRequest()'s own try/catch and mapped to a JSON error body. It answers
-     * with die($e->getMessage()), printed with no wrapper, so the exact text is what a broken
-     * deployment shows the caller; a real subprocess is required because die() would otherwise
-     * kill the test runner.
+     * A failure before there is a request to answer reaches the entry point, which is what answers
+     * with an error. It used to end here, printing the message under a 200.
      */
-    public function testRunDiesWithTheContainerExceptionMessageWhenModuleInitializationFails(): void
+    public function testRunLetsTheEntryPointAnswerAFailedStart(): void
     {
-        $script = <<<'PHP'
-            define('APP_ROOT', getenv('SP_APP_ROOT'));
-            require getenv('SP_AUTOLOAD');
-            define('APP_PATH', APP_ROOT);
-            require APP_ROOT . '/src/Infrastructure/Functions.php';
-
-            final class ApiRunTestContainerException extends \RuntimeException implements \Psr\Container\ContainerExceptionInterface {}
-
-            final class ApiRunTestThrowingBootstrap implements \SP\Domain\Core\Bootstrap\BootstrapInterface {
-                public function initializeModule(\SP\Domain\Core\Bootstrap\ModuleInterface $module): void {
-                    throw new ApiRunTestContainerException('api container wiring is broken');
-                }
-                public function handleRequest(): void {}
+        $bootstrap = $this->createStub(BootstrapInterface::class);
+        $bootstrap->method('initializeModule')->willThrowException(
+            new class ('it did not start') extends RuntimeException implements ContainerExceptionInterface {
             }
-
-            final class ApiRunTestFakeModule implements \SP\Domain\Core\Bootstrap\ModuleInterface {
-                public function initialize(string $controller): void {}
-                public function getName(): string { return 'api'; }
-            }
-
-            \SP\Infrastructure\Adapter\In\Api\Bootstrap::run(new ApiRunTestThrowingBootstrap(), new ApiRunTestFakeModule());
-            PHP;
-
-        $command = sprintf(
-            'SP_AUTOLOAD=%s SP_APP_ROOT=%s DEBUG=false %s -r %s 2>&1',
-            escapeshellarg(REAL_APP_ROOT . '/vendor/autoload.php'),
-            escapeshellarg(REAL_APP_ROOT),
-            escapeshellarg(PHP_BINARY),
-            escapeshellarg($script)
         );
 
-        $output = (string)shell_exec($command);
+        $this->expectException(RuntimeException::class);
+        $this->expectExceptionMessage('it did not start');
 
-        self::assertSame('api container wiring is broken', $output);
+        Bootstrap::run($bootstrap, $this->createStub(ModuleInterface::class));
     }
 
     /**

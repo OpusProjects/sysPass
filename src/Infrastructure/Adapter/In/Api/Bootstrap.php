@@ -25,8 +25,6 @@
 namespace SP\Infrastructure\Adapter\In\Api;
 
 use Closure;
-use Psr\Container\ContainerExceptionInterface;
-use Psr\Container\NotFoundExceptionInterface;
 use SP\Infrastructure\Bootstrap\BootstrapBase;
 use SP\Domain\Api\Dtos\ApiResponse;
 use SP\Domain\Common\Adapters\Serde;
@@ -145,14 +143,9 @@ final class Bootstrap extends BootstrapBase
         logger('------------');
         logger('Boostrap:api');
 
-        try {
-            $bootstrap->initializeModule($initModule);
-            $bootstrap->handleRequest();
-        } catch (NotFoundExceptionInterface|ContainerExceptionInterface $e) {
-            processException($e);
-
-            die($e->getMessage());
-        }
+        // Whatever is thrown here is for the entry point, which logs it and answers with an error.
+        $bootstrap->initializeModule($initModule);
+        $bootstrap->handleRequest();
     }
 
     protected function configureRouter(): void

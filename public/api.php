@@ -39,5 +39,13 @@ try {
     Bootstrap::run($dic->get(BootstrapInterface::class), $dic->get(ModuleInterface::class));
 } catch (Throwable $e) {
     processException($e);
+
+    // Without this the caller got an empty 200, as if the request had been served.
+    if (!headers_sent()) {
+        http_response_code(500);
+        header('Content-Type: application/json; charset=utf-8');
+    }
+
+    echo json_encode(['error' => ['message' => 'Internal error']]);
 }
 

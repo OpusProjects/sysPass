@@ -26,9 +26,7 @@ namespace SP\Infrastructure\Adapter\In\Web;
 
 use Closure;
 use Exception;
-use Psr\Container\ContainerExceptionInterface;
 use Throwable;
-use Psr\Container\NotFoundExceptionInterface;
 use ReflectionAttribute;
 use ReflectionException;
 use ReflectionMethod;
@@ -61,14 +59,9 @@ final class Bootstrap extends BootstrapBase
         logger('------------');
         logger('Boostrap:web');
 
-        try {
-            $bootstrap->initializeModule($initModule);
-            $bootstrap->handleRequest();
-        } catch (NotFoundExceptionInterface|ContainerExceptionInterface $e) {
-            processException($e);
-
-            die($e->getMessage());
-        }
+        // Whatever is thrown here is for the entry point, which logs it and answers with an error.
+        $bootstrap->initializeModule($initModule);
+        $bootstrap->handleRequest();
     }
 
     protected function configureRouter(): void

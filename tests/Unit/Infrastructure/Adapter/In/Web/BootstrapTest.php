@@ -26,6 +26,10 @@ declare(strict_types=1);
 
 namespace SP\Tests\Unit\Infrastructure\Adapter\In\Web;
 
+use Psr\Container\ContainerExceptionInterface;
+use RuntimeException;
+use SP\Domain\Core\Bootstrap\ModuleInterface;
+use SP\Domain\Core\Bootstrap\BootstrapInterface;
 use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\MockObject\Exception;
@@ -167,64 +171,21 @@ class BootstrapTest extends UnitaryTestCase
     }
 
     /**
-     * Bootstrap::run()'s own top-level catch is a last resort: everything manageWebRequest() can
-     * throw is already caught inside the request closure, and Router::dispatch()'s onError handler
-     * catches whatever a closure lets past. What is left for this catch is a container failure
-     * during initializeModule()/handleRequest() itself, before any request-level handling exists to
-     * catch it — a broken DI wiring, not a broken request. It answers with die($e->getMessage()),
-     * printed with no wrapper and no template, so the exact text is what a broken deployment shows
-     * a visitor; a real subprocess is required because die() would otherwise kill the test runner.
+     * A failure before there is a request to answer reaches the entry point, which is what answers
+     * with an error. It used to end here, printing the message under a 200.
      */
-    public function testRunDiesWithTheContainerExceptionMessageWhenModuleInitializationFails(): void
+    public function testRunLetsTheEntryPointAnswerAFailedStart(): void
     {
-        $output = $this->runBootstrapRunInASubprocess(
-            'SP\Infrastructure\Adapter\In\Web\Bootstrap',
-            'container wiring is broken'
+        $bootstrap = $this->createStub(BootstrapInterface::class);
+        $bootstrap->method('initializeModule')->willThrowException(
+            new class ('it did not start') extends RuntimeException implements ContainerExceptionInterface {
+            }
         );
 
-        self::assertSame('container wiring is broken', $output);
-    }
+        $this->expectException(RuntimeException::class);
+        $this->expectExceptionMessage('it did not start');
 
-    /**
-     * Runs Bootstrap::run($bootstrapClass) against a BootstrapInterface double whose
-     * initializeModule() throws a ContainerExceptionInterface, in a real subprocess so die()
-     * terminates that process rather than the test runner. Returns exactly what was printed to
-     * stdout.
-     */
-    private function runBootstrapRunInASubprocess(string $bootstrapClass, string $exceptionMessage): string
-    {
-        $script = <<<PHP
-            define('APP_ROOT', getenv('SP_APP_ROOT'));
-            require getenv('SP_AUTOLOAD');
-            define('APP_PATH', APP_ROOT);
-            require APP_ROOT . '/src/Infrastructure/Functions.php';
-
-            final class RunTestContainerException extends \\RuntimeException implements \\Psr\\Container\\ContainerExceptionInterface {}
-
-            final class RunTestThrowingBootstrap implements \\SP\\Domain\\Core\\Bootstrap\\BootstrapInterface {
-                public function initializeModule(\\SP\\Domain\\Core\\Bootstrap\\ModuleInterface \$module): void {
-                    throw new RunTestContainerException('{$exceptionMessage}');
-                }
-                public function handleRequest(): void {}
-            }
-
-            final class RunTestFakeModule implements \\SP\\Domain\\Core\\Bootstrap\\ModuleInterface {
-                public function initialize(string \$controller): void {}
-                public function getName(): string { return 'web'; }
-            }
-
-            {$bootstrapClass}::run(new RunTestThrowingBootstrap(), new RunTestFakeModule());
-            PHP;
-
-        $command = sprintf(
-            'SP_AUTOLOAD=%s SP_APP_ROOT=%s DEBUG=false %s -r %s 2>&1',
-            escapeshellarg(REAL_APP_ROOT . '/vendor/autoload.php'),
-            escapeshellarg(REAL_APP_ROOT),
-            escapeshellarg(PHP_BINARY),
-            escapeshellarg($script)
-        );
-
-        return (string)shell_exec($command);
+        Bootstrap::run($bootstrap, $this->createStub(ModuleInterface::class));
     }
 
     /**

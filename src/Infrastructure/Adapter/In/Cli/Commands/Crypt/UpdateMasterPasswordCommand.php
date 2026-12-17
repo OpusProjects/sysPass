@@ -122,7 +122,7 @@ final class UpdateMasterPasswordCommand extends CommandBase
         if (!$this->lock()) {
             $style->warning(__('The command is already running in another process'));
 
-            return self::SUCCESS;
+            return self::FAILURE;
         }
 
         try {
