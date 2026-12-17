@@ -22,7 +22,10 @@ final class SearchController extends PublicLinkBase
         $this->eventDispatcher->notify(new Event('search.publicLink', $this));
 
         return ApiResponse::makeSuccess(
-            $this->publicLinkService->search($itemSearchData)->getDataAsArray()
+            array_map(
+                self::withoutVault(...),
+                $this->publicLinkService->search($itemSearchData)->getDataAsArray()
+            )
         );
     }
 }

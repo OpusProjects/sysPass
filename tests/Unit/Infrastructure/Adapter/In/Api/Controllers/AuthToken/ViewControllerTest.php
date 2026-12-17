@@ -29,7 +29,9 @@ class ViewControllerTest extends UnitaryTestCase
 
     public function testViewAction(): void
     {
-        $token = new AuthToken(['id' => 1, 'userId' => 1, 'actionId' => 100]);
+        $token = new AuthToken(
+            ['id' => 1, 'userId' => 1, 'actionId' => 100, 'token' => 'a_token', 'hash' => 'a_hash', 'vault' => 'a_vault']
+        );
 
         $this->apiService->expects($this->once())->method('setup')->with(AclActionsInterface::AUTHTOKEN_VIEW);
         $this->apiService->expects($this->once())->method('getParamInt')->with('id', true)->willReturn(1);
@@ -37,7 +39,10 @@ class ViewControllerTest extends UnitaryTestCase
 
         $response = $this->controller->viewAction();
         $this->assertInstanceOf(ApiResponse::class, $response);
-        $this->assertSame($token, $response->getResponse()['result']);
+        $result = $response->getResponse()['result'];
+        $this->assertSame('a_token', $result['token']);
+        $this->assertArrayNotHasKey('hash', $result);
+        $this->assertArrayNotHasKey('vault', $result);
     }
 
     public function testViewActionNotFound(): void

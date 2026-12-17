@@ -213,4 +213,33 @@ class AuthTokenControllerTest extends ApiTestCase
         $this->assertCount(1, $r->body->data);
         $this->assertSame('admin', $r->body->data[0]->userLogin);
     }
+
+    /**
+     * The password of a token was answered as it was typed, and its hash and the sealed master
+     * password to whoever viewed it.
+     */
+    public function testNoAnswerHasThePasswordOfTheTokenNorItsVault(): void
+    {
+        $params = ['userId' => 3, 'actionId' => AclActionsInterface::ACCOUNT_VIEW_PASS, 'password' => 'token-pass-1'];
+        $created = $this->callApi(AclActionsInterface::AUTHTOKEN_CREATE, $params);
+
+        $this->assertSame(201, $created->status);
+        $this->assertNotEmpty($created->body->data->token);
+
+        // Each call starts with the token that makes it, which is the only one there is.
+        $edited = $this->callApi(
+            AclActionsInterface::AUTHTOKEN_EDIT,
+            ['id' => 1, 'userId' => 5, 'password' => 'token-pass-2'] + $params
+        );
+        $viewed = $this->callApi(AclActionsInterface::AUTHTOKEN_VIEW, ['id' => 1]);
+
+        $this->assertSame(200, $edited->status);
+        $this->assertNotEmpty($viewed->body->data->token);
+
+        foreach ([$created, $edited, $viewed] as $response) {
+            $this->assertObjectNotHasProperty('hash', $response->body->data);
+            $this->assertObjectNotHasProperty('vault', $response->body->data);
+            $this->assertStringNotContainsString('token-pass', json_encode($response->body));
+        }
+    }
 }

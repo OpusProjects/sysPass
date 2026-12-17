@@ -26,6 +26,6 @@ final class ViewController extends AuthTokenBase
                 ->addDetail('ID', $id)
         ));
 
-        return ApiResponse::makeSuccess($tokenData);
+        return ApiResponse::makeSuccess(self::withToken($tokenData));
     }
 }

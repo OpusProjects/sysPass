@@ -2,6 +2,7 @@
 
 namespace SP\Infrastructure\Adapter\In\Api\Controllers\PublicLink;
 
+use SP\Domain\Account\Models\PublicLink;
 use SP\Infrastructure\Bootstrap\Router;
 use SP\Application\Application;
 use SP\Application\Api\Ports\ApiService;
@@ -25,5 +26,18 @@ abstract class PublicLinkBase extends ControllerBase
         $this->publicLinkService = $publicLinkService;
 
         $this->apiService->setHelpClass(PublicLinkHelp::class);
+    }
+
+    /**
+     * A link without the sealed account in it, and with its uses as a list
+     *
+     * @return array<string, mixed>
+     */
+    protected static function withoutVault(PublicLink $publicLink): array
+    {
+        $useInfo = $publicLink->getUseInfo();
+        $uses = empty($useInfo) ? [] : @unserialize($useInfo, ['allowed_classes' => false]);
+
+        return ['useInfo' => is_array($uses) ? $uses : []] + $publicLink->toArray(null, ['data', 'useInfo'], true);
     }
 }

@@ -31,6 +31,9 @@ final class EditController extends AuthTokenBase
 
         $this->authTokenService->update($tokenData);
 
+        // As it was stored: what was sent has the password of the token as it was typed.
+        $tokenData = $this->authTokenService->getById((int)$tokenData->getId());
+
         $this->eventDispatcher->notify(new Event(
             'edit.authToken',
             $this,
@@ -39,6 +42,6 @@ final class EditController extends AuthTokenBase
                 ->addDetail('ID', $tokenData->getId())
         ));
 
-        return ApiResponse::makeSuccess($tokenData, __('Authorization updated'), $tokenData->getId());
+        return ApiResponse::makeSuccess(self::withoutSecrets($tokenData), __('Authorization updated'), $tokenData->getId());
     }
 }
