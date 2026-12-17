@@ -89,9 +89,10 @@ final class HtmlFormatter implements FormatterInterface
         return implode(
             '',
             array_map(
-                static function ($value) use ($translate) {
+                function ($value) use ($translate) {
+                    // A line that is an address is a link, as it is in a detail.
                     return '<div class="description-line">'
-                           . Html::escape($translate ? __($value) : $value)
+                           . ($this->buildLink($value) ?? Html::escape($translate ? __($value) : $value))
                            . '</div>';
                 },
                 $text

@@ -36,7 +36,6 @@ use SP\Domain\Common\Services\ServiceException;
 use SP\Domain\Core\Exceptions\ConstraintException;
 use SP\Domain\Core\Exceptions\QueryException;
 use SP\Domain\Core\Exceptions\SPException;
-use SP\Domain\Core\Html\Html;
 use SP\Domain\User\Models\UserPassRecover as UserPassRecoverModel;
 use SP\Domain\User\Ports\UserPassRecoverRepository;
 use SP\Application\User\Ports\UserPassRecoverService;
@@ -102,7 +101,7 @@ final class UserPassRecover extends Service implements UserPassRecoverService
         $mailMessage->addDescription(__('In order to complete the process, please go to this URL:'));
         $mailMessage->addDescriptionLine();
         $mailMessage->addDescription(
-            Html::anchorText(sprintf('%s/index.php?r=userPassReset/reset/%s', $baseUri, $hash))
+            sprintf('%s/index.php?r=userPassReset/reset/%s', $baseUri, $hash)
         );
         $mailMessage->addDescriptionLine();
         $mailMessage->addDescription(__('If you have not requested this action, please dismiss this message.'));
