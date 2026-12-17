@@ -24,6 +24,8 @@
 
 namespace SP\Infrastructure\Adapter\In\Api\Controllers\Config;
 
+use SP\Application\Config\Ports\ConfigFileService;
+use SP\Domain\Export\Dtos\BackupFile;
 use SP\Infrastructure\Bootstrap\Router;
 use SP\Application\Application;
 use SP\Domain\Core\Bootstrap\Path;
@@ -50,6 +52,8 @@ use function SP\__u;
  */
 final class BackupController extends ControllerBase
 {
+    private readonly ConfigFileService $config;
+
     /**
      * @throws InvalidClassException
      */
@@ -64,6 +68,7 @@ final class BackupController extends ControllerBase
     ) {
         parent::__construct($application, $router, $apiService, $acl);
 
+        $this->config = $application->getConfig();
         $this->apiService->setHelpClass(ConfigHelp::class);
     }
 
@@ -98,13 +103,26 @@ final class BackupController extends ControllerBase
      */
     private function buildBackupFiles(?string $path): array
     {
-        $backupFiles = $this->backupFiles->withPath($path);
+        // Named with the hash of the run that has just ended, and by what is on disk: the archive
+        // ends up compressed, under another extension.
+        $hash = $this->config->getConfigData()->getBackupHash() ?? '';
 
         return [
             'files' => [
-                'app' => (string)$backupFiles->getAppBackupFile(),
-                'db' => (string)$backupFiles->getDbBackupFile(),
+                'app' => self::archiveOf($this->backupFiles->withPath($path)->withHash($hash)->getAppBackupFile()),
+                'db' => self::archiveOf($this->backupFiles->withPath($path)->withHash($hash)->getDbBackupFile()),
             ],
         ];
+    }
+
+    /**
+     * The path of the archive a backup left for the given file
+     */
+    private static function archiveOf(BackupFile $backupFile): string
+    {
+        $name = (string)$backupFile;
+        $found = glob(substr($name, 0, (int)strrpos($name, '.')) . '.*') ?: [];
+
+        return $found[0] ?? $name;
     }
 }

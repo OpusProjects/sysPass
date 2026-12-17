@@ -87,6 +87,8 @@ class ConfigControllerTest extends ApiTestCase
         $this->assertSame('Backup process finished', $r->body->message);
         $this->assertNotEmpty($r->body->data->files->app);
         $this->assertNotEmpty($r->body->data->files->db);
+        $this->assertFileExists($r->body->data->files->app);
+        $this->assertFileExists($r->body->data->files->db);
         // The compressed archives land in the backup dir
         $appArchives = glob(self::backupPath() . '/sysPass_app-*');
         $dbArchives = glob(self::backupPath() . '/sysPass_db-*');
