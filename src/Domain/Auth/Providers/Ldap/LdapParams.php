@@ -146,14 +146,29 @@ final class LdapParams
      * @return LdapParams
      * @throws ValidationException
      */
-    public static function fromRequest(RequestService $request): LdapParams
+    public static function fromRequest(RequestService $request, ?ConfigDataInterface $stored = null): LdapParams
     {
+        $server = $request->analyzeString('ldap_server');
+        $bindUser = $request->analyzeString('ldap_binduser');
+        $bindPass = $request->analyzeEncrypted('ldap_bindpass');
+
+        // The form shows a mask instead of the stored password. It stands for that password only
+        // with the server and the user it was saved for, or it would be sent to whatever server
+        // the form names.
+        if ($bindPass === '***'
+            && $stored !== null
+            && $server === $stored->getLdapServer()
+            && $bindUser === $stored->getLdapBindUser()
+        ) {
+            $bindPass = $stored->getLdapBindPass();
+        }
+
         return self::fromArray(
             [
-                'server' => $request->analyzeString('ldap_server'),
+                'server' => $server,
                 'type' => $request->analyzeInt('ldap_server_type'),
-                'bindUser' => $request->analyzeString('ldap_binduser'),
-                'bindPass' => $request->analyzeEncrypted('ldap_bindpass'),
+                'bindUser' => $bindUser,
+                'bindPass' => $bindPass,
                 'searchBase' => $request->analyzeString('ldap_base'),
                 'group' => $request->analyzeString('ldap_group'),
                 'tlsEnabled' => $request->analyzeBool('ldap_tls_enabled', false),

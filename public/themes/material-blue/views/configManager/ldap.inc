@@ -674,7 +674,7 @@ endif; ?>
                         class="btn-action mdl-button mdl-js-button mdl-button--fab mdl-button--mini-fab mdl-button--colored <?php
                         echo $icons->check()->getClassButton(); ?>"
                         data-onclick="ldap/check"
-                        data-action-route="configLdap/check"
+                        data-action-route="configLdap/check/false"
                         data-src="#frmLdap"
                         title="<?php
                         echo $icons->check()->getTitle(); ?>">

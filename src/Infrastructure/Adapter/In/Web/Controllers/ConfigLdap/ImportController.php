@@ -74,7 +74,7 @@ final class ImportController extends SimpleControllerBase
 
         [$ldapImportParams, $checkImportGroups] = $this->getImportParams();
 
-        $ldapParams = LdapParams::fromRequest($this->request);
+        $ldapParams = LdapParams::fromRequest($this->request, $this->configData);
 
         $this->eventDispatcher->notify(new Event('import.ldap.start', $this, EventMessage::build(__u('LDAP Import'))));
 
