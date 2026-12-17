@@ -150,7 +150,7 @@ final class Mail extends Service implements MailService
      *
      * @return string
      */
-    private function getSubjectForAction($action): string
+    private function getSubjectForAction(string $action): string
     {
         return sprintf('%s - %s', AppInfoInterface::APP_NAME, $action);
     }

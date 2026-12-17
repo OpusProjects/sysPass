@@ -41,5 +41,8 @@ abstract class Adapter extends TransformerAbstract
     ) {
     }
 
-    abstract public function transform(mixed $data);
+    /**
+     * @return array<string, mixed>
+     */
+    abstract public function transform(mixed $data): array;
 }

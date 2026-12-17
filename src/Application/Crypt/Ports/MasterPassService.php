@@ -59,5 +59,5 @@ interface MasterPassService
      * @throws ConstraintException
      * @throws QueryException
      */
-    public function updateConfig($hash): void;
+    public function updateConfig(string $hash): void;
 }

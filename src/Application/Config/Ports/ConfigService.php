@@ -41,7 +41,7 @@ interface ConfigService
      * @throws NoSuchItemException
      * @throws ServiceException
      */
-    public function getByParam(string $param, $default = null): mixed;
+    public function getByParam(string $param, mixed $default = null): mixed;
 
     /**
      * @throws ConstraintException

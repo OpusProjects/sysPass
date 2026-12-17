@@ -37,5 +37,5 @@ interface ExtensibleTabControllerInterface extends ExtensibleControllerInterface
     /**
      * @param DataTab $tab
      */
-    public function addTab(DataTab $tab);
+    public function addTab(DataTab $tab): void;
 }

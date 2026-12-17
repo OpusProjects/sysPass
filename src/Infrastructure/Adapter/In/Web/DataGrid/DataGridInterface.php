@@ -36,15 +36,15 @@ use SP\Infrastructure\Adapter\In\Web\DataGrid\Layout\DataGridPagerInterface;
  */
 interface DataGridInterface
 {
-    public function setId(string $id);
+    public function setId(string $id): static;
 
     public function getId(): string;
 
-    public function setHeader(DataGridHeaderInterface $header);
+    public function setHeader(DataGridHeaderInterface $header): static;
 
     public function getHeader(): DataGridHeaderInterface;
 
-    public function setData(DataGridDataInterface $data);
+    public function setData(DataGridDataInterface $data): static;
 
     public function getData(): DataGridDataInterface;
 
@@ -57,16 +57,16 @@ interface DataGridInterface
 
     public function getGrid(): DataGridInterface;
 
-    public function setPager(DataGridPagerInterface $pager);
+    public function setPager(DataGridPagerInterface $pager): static;
 
     public function getPager(): ?DataGridPagerInterface;
 
-    public function setOnCloseAction(int $action);
+    public function setOnCloseAction(int $action): static;
 
     /**
      * Set the template used for the header
      */
-    public function setDataHeaderTemplate(string $template);
+    public function setDataHeaderTemplate(string $template): static;
 
     /**
      * Return the template used for the header
@@ -76,7 +76,7 @@ interface DataGridInterface
     /**
      * Set the template used for the actions
      */
-    public function setDataActionsTemplate(string $template);
+    public function setDataActionsTemplate(string $template): static;
 
     /**
      * Return the template used for the actions
@@ -86,7 +86,7 @@ interface DataGridInterface
     /**
      * Set the template used for the paginator
      */
-    public function setDataPagerTemplate(string $template);
+    public function setDataPagerTemplate(string $template): static;
 
     /**
      * Return the template used for the paginator
@@ -96,7 +96,7 @@ interface DataGridInterface
     /**
      * Set the template used for the query data
      */
-    public function setDataRowTemplate(string $template);
+    public function setDataRowTemplate(string $template): static;
 
     /**
      * Return the template used for the query data
@@ -111,7 +111,7 @@ interface DataGridInterface
     /**
      * Sets the total load time of the DataGrid
      */
-    public function setTime(int|float $time);
+    public function setTime(int|float $time): static;
 
     /**
      * Return the actions that are shown in a menu

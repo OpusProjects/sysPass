@@ -59,7 +59,7 @@ abstract class DataGridPagerBase implements DataGridPagerInterface
         return $this->sortOrder;
     }
 
-    public function setSortOrder(int $sortOrder): DataGridPagerBase
+    public function setSortOrder(int $sortOrder): static
     {
         $this->sortOrder = $sortOrder;
 
@@ -71,7 +71,7 @@ abstract class DataGridPagerBase implements DataGridPagerInterface
         return $this->iconPrev;
     }
 
-    public function setIconPrev(IconInterface $iconPrev): DataGridPagerBase
+    public function setIconPrev(IconInterface $iconPrev): static
     {
         $this->iconPrev = $iconPrev;
 
@@ -83,7 +83,7 @@ abstract class DataGridPagerBase implements DataGridPagerInterface
         return $this->iconNext;
     }
 
-    public function setIconNext(IconInterface $iconNext): DataGridPagerBase
+    public function setIconNext(IconInterface $iconNext): static
     {
         $this->iconNext = $iconNext;
 
@@ -95,7 +95,7 @@ abstract class DataGridPagerBase implements DataGridPagerInterface
         return $this->iconFirst;
     }
 
-    public function setIconFirst(IconInterface $iconFirst): DataGridPagerBase
+    public function setIconFirst(IconInterface $iconFirst): static
     {
         $this->iconFirst = $iconFirst;
 
@@ -107,7 +107,7 @@ abstract class DataGridPagerBase implements DataGridPagerInterface
         return $this->iconLast;
     }
 
-    public function setIconLast(IconInterface $iconLast): DataGridPagerBase
+    public function setIconLast(IconInterface $iconLast): static
     {
         $this->iconLast = $iconLast;
 
@@ -122,7 +122,7 @@ abstract class DataGridPagerBase implements DataGridPagerInterface
     /**
      * Set the search field
      */
-    public function setSortKey(int $sortKey): DataGridPagerBase
+    public function setSortKey(int $sortKey): static
     {
         $this->sortKey = $sortKey;
 
@@ -140,7 +140,7 @@ abstract class DataGridPagerBase implements DataGridPagerInterface
     /**
      * Set the start record of the page
      */
-    public function setLimitStart(int $limitStart): DataGridPagerBase
+    public function setLimitStart(int $limitStart): static
     {
         $this->limitStart = $limitStart;
 
@@ -158,7 +158,7 @@ abstract class DataGridPagerBase implements DataGridPagerInterface
     /**
      * Set the number of records on a page
      */
-    public function setLimitCount(int $limitCount): DataGridPagerBase
+    public function setLimitCount(int $limitCount): static
     {
         $this->limitCount = $limitCount;
 
@@ -192,7 +192,7 @@ abstract class DataGridPagerBase implements DataGridPagerInterface
     /**
      * Set the total number of records retrieved
      */
-    public function setTotalRows(int $totalRows): DataGridPagerBase
+    public function setTotalRows(int $totalRows): static
     {
         $this->totalRows = $totalRows;
 
@@ -210,7 +210,7 @@ abstract class DataGridPagerBase implements DataGridPagerInterface
     /**
      * Set whether the filter is enabled
      */
-    public function setFilterOn(bool $filterOn): DataGridPagerBase
+    public function setFilterOn(bool $filterOn): static
     {
         $this->filterOn = $filterOn;
 
@@ -220,7 +220,7 @@ abstract class DataGridPagerBase implements DataGridPagerInterface
     /**
      * Set the javascript function used for pagination
      */
-    public function setOnClickFunction(string $function): DataGridPagerBase
+    public function setOnClickFunction(string $function): static
     {
         $this->onClickFunction = $function;
 
@@ -258,7 +258,7 @@ abstract class DataGridPagerBase implements DataGridPagerInterface
     /**
      * Set the arguments for the OnClick function
      */
-    public function setOnClickArgs(string $args): DataGridPagerBase
+    public function setOnClickArgs(string $args): static
     {
         $this->onClickArgs[] = $args;
 
@@ -336,7 +336,7 @@ abstract class DataGridPagerBase implements DataGridPagerInterface
         return $this->sourceAction;
     }
 
-    public function setSourceAction(DataGridActionSearch $sourceAction): DataGridPagerBase
+    public function setSourceAction(DataGridActionSearch $sourceAction): static
     {
         $this->sourceAction = $sourceAction;
 

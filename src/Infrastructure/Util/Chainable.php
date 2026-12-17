@@ -37,7 +37,7 @@ final class Chainable
      */
     private array $args;
 
-    public function __construct(private readonly Closure $next, private readonly object $bindTo, ...$args)
+    public function __construct(private readonly Closure $next, private readonly object $bindTo, mixed ...$args)
     {
         $this->args = $args;
     }

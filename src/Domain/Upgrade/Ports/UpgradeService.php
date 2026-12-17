@@ -36,7 +36,7 @@ interface UpgradeService
     /**
      * Performs the upgrading process
      */
-    public function upgrade(string $version, ConfigDataInterface $configData);
+    public function upgrade(string $version, ConfigDataInterface $configData): void;
 
     /**
      * Register an upgrade class to run upgrade tasks.

@@ -40,14 +40,14 @@ interface Context
     /**
      * @throws ContextException
      */
-    public function initialize();
+    public function initialize(): void;
 
     public function isInitialized(): bool;
 
     /**
      * Set the configuration load time
      */
-    public function setConfigTime(int $time);
+    public function setConfigTime(int $time): void;
 
     /**
      * Return the configuration load time
@@ -57,7 +57,7 @@ interface Context
     /**
      * Set the user data in the session.
      */
-    public function setUserData(?UserDto $userDataDto = null);
+    public function setUserData(?UserDto $userDataDto = null): void;
 
     /**
      * Get the user profile object from the session.
@@ -67,7 +67,7 @@ interface Context
     /**
      * Set the user profile object in the session.
      */
-    public function setUserProfile(ProfileData $profileData);
+    public function setUserProfile(ProfileData $profileData): void;
 
     /**
      * Returns if user is logged in
@@ -82,7 +82,7 @@ interface Context
     /**
      * Set the session language
      */
-    public function setLocale(string $locale);
+    public function setLocale(string $locale): void;
 
     /**
      * Return the session language
@@ -97,7 +97,7 @@ interface Context
     /**
      * Set the application status
      */
-    public function setAppStatus(string $status);
+    public function setAppStatus(string $status): void;
 
     /**
      * Reset the application status
@@ -125,7 +125,7 @@ interface Context
      *
      * @throws ContextException
      */
-    public function setTrasientKey(string $key, mixed $value);
+    public function setTrasientKey(string $key, mixed $value): mixed;
 
     /**
      * Gets an arbitrary key from the trasient collection.
@@ -141,14 +141,14 @@ interface Context
     /**
      * Sets a temporary master password
      */
-    public function setTemporaryMasterPass(string $password);
+    public function setTemporaryMasterPass(string $password): void;
 
     /**
      * @param string $pluginName
      * @param string $key
      * @param mixed $value
      */
-    public function setPluginKey(string $pluginName, string $key, mixed $value);
+    public function setPluginKey(string $pluginName, string $key, mixed $value): mixed;
 
     public function getPluginKey(string $pluginName, string $key): mixed;
 }

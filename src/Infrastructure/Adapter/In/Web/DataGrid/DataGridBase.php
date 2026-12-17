@@ -115,7 +115,7 @@ abstract class DataGridBase implements DataGridInterface
         return $this->onCloseAction;
     }
 
-    public function setOnCloseAction(int $action): DataGridBase
+    public function setOnCloseAction(int $action): static
     {
         $this->onCloseAction = $action;
 
@@ -127,7 +127,7 @@ abstract class DataGridBase implements DataGridInterface
         return $this->id;
     }
 
-    public function setId(string $id): DataGridBase
+    public function setId(string $id): static
     {
         $this->id = $id;
 
@@ -139,7 +139,7 @@ abstract class DataGridBase implements DataGridInterface
         return $this->header;
     }
 
-    public function setHeader(DataGridHeaderInterface $header): DataGridBase
+    public function setHeader(DataGridHeaderInterface $header): static
     {
         $this->header = $header;
 
@@ -151,7 +151,7 @@ abstract class DataGridBase implements DataGridInterface
         return $this->data;
     }
 
-    public function setData(DataGridDataInterface $data): DataGridBase
+    public function setData(DataGridDataInterface $data): static
     {
         $this->data = $data;
 
@@ -193,7 +193,7 @@ abstract class DataGridBase implements DataGridInterface
     /**
      * Set the template used for the header
      */
-    public function setDataHeaderTemplate(string $template): DataGridBase
+    public function setDataHeaderTemplate(string $template): static
     {
         try {
             $this->headerTemplate = $this->checkTemplate($template);
@@ -235,7 +235,7 @@ abstract class DataGridBase implements DataGridInterface
     /**
      * Set the template used for the actions
      */
-    public function setDataActionsTemplate(string $template): DataGridBase
+    public function setDataActionsTemplate(string $template): static
     {
         try {
             $this->actionsTemplate = $this->checkTemplate($template);
@@ -257,7 +257,7 @@ abstract class DataGridBase implements DataGridInterface
     /**
      * Set the template used for the paginator
      */
-    public function setDataPagerTemplate(string $template, ?string $base = null): DataGridBase
+    public function setDataPagerTemplate(string $template, ?string $base = null): static
     {
         try {
             $this->pagerTemplate = $this->checkTemplate($template, $base);
@@ -276,7 +276,7 @@ abstract class DataGridBase implements DataGridInterface
         return $this->pagerTemplate;
     }
 
-    public function setDataRowTemplate(string $template, ?string $base = null): DataGridBase
+    public function setDataRowTemplate(string $template, ?string $base = null): static
     {
         try {
             $this->rowsTemplate = $this->checkTemplate($template, $base);
@@ -303,7 +303,7 @@ abstract class DataGridBase implements DataGridInterface
     /**
      * Set the paginator
      */
-    public function setPager(DataGridPagerInterface $pager): DataGridBase
+    public function setPager(DataGridPagerInterface $pager): static
     {
         $this->pager = $pager;
 
@@ -327,7 +327,7 @@ abstract class DataGridBase implements DataGridInterface
         return abs($this->time);
     }
 
-    public function setTime(int|float $time): DataGridInterface
+    public function setTime(int|float $time): static
     {
         $this->time = $time;
 
