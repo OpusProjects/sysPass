@@ -25,6 +25,7 @@ declare(strict_types=1);
 
 namespace SP\Domain\Account\Dtos;
 
+use SP\Domain\Account\Models\AccountPermissionItem;
 use SP\Domain\Account\Models\AccountView;
 use SP\Domain\Common\Dtos\Dto;
 use SP\Domain\Common\Dtos\ItemDataTrait;
@@ -39,11 +40,11 @@ class AccountEnrichedDto extends Dto
 
     private readonly int $id;
     /**
-     * @var Item[] The secondary users of the account.
+     * @var AccountPermissionItem[] The secondary users of the account.
      */
     private array $users = [];
     /**
-     * @var Item[] The secondary groups of the account.
+     * @var AccountPermissionItem[] The secondary groups of the account.
      */
     private array $userGroups = [];
     /**
@@ -70,27 +71,27 @@ class AccountEnrichedDto extends Dto
     }
 
     /**
-     * @param Item[] $users
+     * @param AccountPermissionItem[] $users
      *
      * @return AccountEnrichedDto
      */
     public function withUsers(array $users): AccountEnrichedDto
     {
         $self = clone $this;
-        $self->users = self::buildFromItemData($users);
+        $self->users = self::buildFromItemData($users, AccountPermissionItem::class);
 
         return $self;
     }
 
     /**
-     * @param Item[] $groups
+     * @param AccountPermissionItem[] $groups
      *
      * @return AccountEnrichedDto
      */
     public function withUserGroups(array $groups): AccountEnrichedDto
     {
         $self = clone $this;
-        $self->userGroups = self::buildFromItemData($groups);
+        $self->userGroups = self::buildFromItemData($groups, AccountPermissionItem::class);
 
         return $self;
     }
@@ -109,7 +110,7 @@ class AccountEnrichedDto extends Dto
     }
 
     /**
-     * @return Item[]
+     * @return AccountPermissionItem[]
      */
     public function getUsers(): array
     {
@@ -117,7 +118,7 @@ class AccountEnrichedDto extends Dto
     }
 
     /**
-     * @return Item[]
+     * @return AccountPermissionItem[]
      */
     public function getUserGroups(): array
     {

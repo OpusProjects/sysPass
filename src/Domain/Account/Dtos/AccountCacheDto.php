@@ -25,7 +25,7 @@ declare(strict_types=1);
 
 namespace SP\Domain\Account\Dtos;
 
-use SP\Domain\Common\Models\Item;
+use SP\Domain\Account\Models\AccountPermissionItem;
 
 /**
  * Class AccountCacheDto
@@ -36,8 +36,8 @@ readonly class AccountCacheDto
      * AccountCacheDto constructor.
      *
      * @param int $accountId
-     * @param Item[] $users
-     * @param Item[] $userGroups
+     * @param AccountPermissionItem[] $users
+     * @param AccountPermissionItem[] $userGroups
      * @param int $time The edit date of the account this was read for, which says when it is old
      */
     public function __construct(
@@ -54,7 +54,7 @@ readonly class AccountCacheDto
     }
 
     /**
-     * @return Item[]
+     * @return AccountPermissionItem[]
      */
     public function getUsers(): array
     {
@@ -62,7 +62,7 @@ readonly class AccountCacheDto
     }
 
     /**
-     * @return Item[]
+     * @return AccountPermissionItem[]
      */
     public function getUserGroups(): array
     {

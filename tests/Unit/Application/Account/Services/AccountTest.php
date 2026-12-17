@@ -1016,7 +1016,7 @@ class AccountTest extends UnitaryTestCase
     public function testWithUsersById()
     {
         $accountDataGenerator = AccountDataGenerator::factory();
-        $users = $accountDataGenerator->buildItemData();
+        $users = $accountDataGenerator->buildPermissionItems();
         $accountEnrichedDto = $accountDataGenerator->buildAccountEnrichedDto();
 
         $this->accountToUserRepository->expects(self::once())->method('getUsersByAccountId')
@@ -1983,7 +1983,7 @@ class AccountTest extends UnitaryTestCase
     public function testWithUserGroupsById()
     {
         $accountDataGenerator = AccountDataGenerator::factory();
-        $userGroups = $accountDataGenerator->buildItemData();
+        $userGroups = $accountDataGenerator->buildPermissionItems();
         $accountEnrichedDto = $accountDataGenerator->buildAccountEnrichedDto();
 
         $this->accountToUserGroupRepository->expects(self::once())->method('getUserGroupsByAccountId')

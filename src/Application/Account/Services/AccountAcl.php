@@ -26,11 +26,11 @@ declare(strict_types=1);
 
 namespace SP\Application\Account\Services;
 
+use SP\Domain\Account\Models\AccountPermissionItem;
 use SP\Application\Application;
 use SP\Domain\Account\Adapters\AccountPermission;
 use SP\Domain\Account\Dtos\AccountAclDto;
 use SP\Application\Account\Ports\AccountAclService;
-use SP\Domain\Common\Models\Item;
 use SP\Domain\Common\Services\Service;
 use SP\Domain\Core\Acl\AclActionsInterface;
 use SP\Domain\Core\Acl\AclInterface;
@@ -181,7 +181,7 @@ final class AccountAcl extends Service implements AccountAclService
 
         if ($this->accountPermission->isUserInUsers()) {
             $this->accountPermission->setResultView(true);
-            $this->accountPermission->setResultEdit((int)$userInUsers[0]['isEdit'] === 1);
+            $this->accountPermission->setResultEdit(self::mayEdit($userInUsers));
 
             return;
         }
@@ -210,8 +210,27 @@ final class AccountAcl extends Service implements AccountAclService
 
         if ($this->accountPermission->isUserInGroups()) {
             $this->accountPermission->setResultView(true);
-            $this->accountPermission->setResultEdit((int)$userGroupsInSecondaryUserGroups[0]['isEdit'] === 1);
+            $this->accountPermission->setResultEdit(self::mayEdit($userGroupsInSecondaryUserGroups));
         }
+    }
+
+    /**
+     * Whether any of the shares gives the right to edit. Somebody may be in several of the groups
+     * that the account is shared with, and has the rights of all of them.
+     *
+     * @param AccountPermissionItem[] $shares
+     *
+     * @return bool
+     */
+    private static function mayEdit(array $shares): bool
+    {
+        foreach ($shares as $share) {
+            if ($share->getIsEdit() === 1) {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     /**
@@ -241,7 +260,7 @@ final class AccountAcl extends Service implements AccountAclService
      *
      * @param int $userId
      *
-     * @return Item[]
+     * @return AccountPermissionItem[]
      */
     private function getUserInSecondaryUsers(int $userId): array
     {
@@ -275,7 +294,7 @@ final class AccountAcl extends Service implements AccountAclService
      * @param int[] $userGroups
      * @param int $userGroupId
      *
-     * @return Item[]
+     * @return AccountPermissionItem[]
      */
     private function getUserGroupsInSecondaryGroups(array $userGroups, int $userGroupId): array
     {

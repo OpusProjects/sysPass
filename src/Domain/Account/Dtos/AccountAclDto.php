@@ -26,9 +26,9 @@ declare(strict_types=1);
 
 namespace SP\Domain\Account\Dtos;
 
+use SP\Domain\Account\Models\AccountPermissionItem;
 use SP\Domain\Account\Models\AccountSearchView;
 use SP\Domain\Common\Dtos\ItemDataTrait;
-use SP\Domain\Common\Models\Item;
 
 /**
  * Class AccountAclDto
@@ -38,8 +38,8 @@ final class AccountAclDto
     use ItemDataTrait;
 
     /**
-     * @param Item[] $usersId
-     * @param Item[] $userGroupsId
+     * @param AccountPermissionItem[] $usersId
+     * @param AccountPermissionItem[] $userGroupsId
      */
     public function __construct(
         private readonly int $accountId,
@@ -51,8 +51,8 @@ final class AccountAclDto
         private readonly bool $isPrivate = false,
         private readonly bool $isPrivateGroup = false
     ) {
-        $this->usersId = self::buildFromItemData($usersId);
-        $this->userGroupsId = self::buildFromItemData($userGroupsId);
+        $this->usersId = self::buildFromItemData($usersId, AccountPermissionItem::class);
+        $this->userGroupsId = self::buildFromItemData($userGroupsId, AccountPermissionItem::class);
     }
 
     /**
@@ -108,8 +108,8 @@ final class AccountAclDto
     /**
      * @param AccountSearchView $accountSearchView
      *
-     * @param Item[] $users
-     * @param Item[] $userGroups
+     * @param AccountPermissionItem[] $users
+     * @param AccountPermissionItem[] $userGroups
      *
      * @return AccountAclDto
      */
@@ -136,7 +136,7 @@ final class AccountAclDto
     }
 
     /**
-     * @return Item[]
+     * @return AccountPermissionItem[]
      */
     public function getUsersId(): array
     {
@@ -144,7 +144,7 @@ final class AccountAclDto
     }
 
     /**
-     * @return Item[]
+     * @return AccountPermissionItem[]
      */
     public function getUserGroupsId(): array
     {
