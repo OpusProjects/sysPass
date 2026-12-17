@@ -71,7 +71,7 @@ final class LoginMasterPass extends LoginBase implements LoginMasterPassService
         $oldPass = $this->request->analyzeEncrypted('oldpass');
 
         if ($masterPass) {
-            $this->loadTemporary($masterPass, $userLoginDto, $userDto->id);
+            $this->loadTemporary($masterPass, $this->withStoredLogin($userLoginDto, $userDto), $userDto->id);
         } elseif ($oldPass) {
             $this->loadUsingOld($oldPass, $userLoginDto, $userDto);
         } else {
@@ -146,7 +146,9 @@ final class LoginMasterPass extends LoginBase implements LoginMasterPassService
      */
     private function loadCurrent(UserLoginDto $userLoginDto, UserDto $userDataDto): void
     {
-        switch ($this->userMasterPassService->load($userLoginDto, $userDataDto)->getUserMasterPassStatus()) {
+        $userMasterPassDto = $this->userMasterPassService->load($userLoginDto, $userDataDto);
+
+        switch ($userMasterPassDto->getUserMasterPassStatus()) {
             case UserMasterPassStatus::CheckOld:
                 throw AuthException::info(
                     __u('Your previous password is needed'),
@@ -164,8 +166,28 @@ final class LoginMasterPass extends LoginBase implements LoginMasterPassService
                     LoginStatus::INVALID_MASTER_PASS->value
                 );
             case UserMasterPassStatus::Ok:
+                // Its key may have been made with the login as it was typed another day. Make it with
+                // the stored one, which every way of typing it can find.
+                if ($userLoginDto->getLoginUser() !== $userDataDto->login
+                    && $userMasterPassDto->getClearMasterPass() !== null
+                ) {
+                    $this->userMasterPassService->updateOnLogin(
+                        $userMasterPassDto->getClearMasterPass(),
+                        $this->withStoredLogin($userLoginDto, $userDataDto),
+                        $userDataDto->id
+                    );
+                }
+
                 $this->eventDispatcher->notify(new Event('login.masterPass', $this, EventMessage::build()->addDescription(__u('Master password loaded'))));
                 break;
         }
+    }
+
+    /**
+     * The same sign-in under the login the user is stored with, whatever its capitalisation was
+     */
+    private function withStoredLogin(UserLoginDto $userLoginDto, UserDto $userDto): UserLoginDto
+    {
+        return new UserLoginDto($userDto->login ?? $userLoginDto->getLoginUser(), $userLoginDto->getLoginPass());
     }
 }

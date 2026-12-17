@@ -198,7 +198,7 @@ class LoginMasterPassTest extends UnitaryTestCase
         $this->userMasterPassService
             ->expects($this->once())
             ->method('updateOnLogin')
-            ->with('a_master_pass', $userLoginDto, $userDto->id)
+            ->with('a_master_pass', new UserLoginDto($userDto->login, 'a_password'), $userDto->id)
             ->willReturn($userMasterPassDto);
 
         $this->trackService
@@ -274,7 +274,7 @@ class LoginMasterPassTest extends UnitaryTestCase
         $this->userMasterPassService
             ->expects($this->once())
             ->method('updateOnLogin')
-            ->with('a_master_pass', $userLoginDto, $userDto->id)
+            ->with('a_master_pass', new UserLoginDto($userDto->login, 'a_password'), $userDto->id)
             ->willReturn($userMasterPassDto);
 
         $this->trackService
@@ -433,5 +433,31 @@ class LoginMasterPassTest extends UnitaryTestCase
             $this->userMasterPassService,
             $this->temporaryMasterPassService
         );
+    }
+
+    /**
+     * Signing in as "Ana" when the user is stored as "ana" leaves the master password under a key
+     * made with "ana", so it can be read however the login is typed the next time.
+     *
+     * @throws AuthException
+     * @throws ServiceException
+     * @throws SPException
+     */
+    public function testLoadMasterPassMakesTheKeyWithTheStoredLogin()
+    {
+        $userDto = UserDto::fromModel(UserDataGenerator::factory()->buildUserData())->mutate(['login' => 'ana']);
+        $userLoginDto = new UserLoginDto('Ana', 'a_password');
+
+        $this->request->method('analyzeEncrypted')->willReturn('');
+        $this->userMasterPassService
+            ->method('load')
+            ->willReturn(new UserMasterPassDto(UserMasterPassStatus::Ok, 'a_master_pass'));
+        $this->userMasterPassService
+            ->expects($this->once())
+            ->method('updateOnLogin')
+            ->with('a_master_pass', new UserLoginDto('ana', 'a_password'), $userDto->id)
+            ->willReturn(new UserMasterPassDto(UserMasterPassStatus::Ok));
+
+        $this->loginMasterPass->loadMasterPass($userLoginDto, $userDto);
     }
 }
