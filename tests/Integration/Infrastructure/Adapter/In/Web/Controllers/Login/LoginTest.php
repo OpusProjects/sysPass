@@ -26,6 +26,8 @@ declare(strict_types=1);
 
 namespace SP\Tests\Integration\Infrastructure\Adapter\In\Web\Controllers\Login;
 
+use Symfony\Component\DomCrawler\Crawler;
+use SP\Domain\Auth\Services\RecoveryCode;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\MockObject\Exception;
@@ -458,6 +460,13 @@ class LoginTest extends IntegrationTestCase
      */
     private function outputCheckerLoginPage(string $output): void
     {
+        // A recovery code is typed in the same field, so it has to fit and its letters have to be
+        // on a phone's keyboard.
+        $code = (new Crawler($output))->filterXPath('//input[@id="totp"]');
+
+        self::assertGreaterThanOrEqual(strlen(RecoveryCode::generate()), (int)$code->attr('maxlength'));
+        self::assertNull($code->attr('inputmode'));
+
         self::assertStringContainsString('name="user"', $output);
         self::assertStringContainsString('name="pass"', $output);
     }
