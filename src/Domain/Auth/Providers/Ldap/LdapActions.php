@@ -159,7 +159,7 @@ final class LdapActions implements LdapActionsService
             return '*';
         }
 
-        if (stripos($this->group, 'cn') === 0) {
+        if (stripos($this->group, 'cn=') === 0) {
             return LdapUtil::getGroupName($this->group) ?: '';
         }
 

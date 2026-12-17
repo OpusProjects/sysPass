@@ -43,8 +43,13 @@ final class LdapUtil
      */
     public static function getGroupName(string $group): ?string
     {
-        if (preg_match('/^cn=(?<groupname>[^,]+),.*/i', $group, $matches)) {
-            return $matches['groupname'];
+        // A comma that belongs to the name comes escaped, as "\," or by its code
+        if (preg_match('/^cn=(?<groupname>(?:\\\\.|[^,\\\\])+),.*/i', $group, $matches)) {
+            return preg_replace_callback(
+                '/\\\\([0-9a-f]{2}|.)/i',
+                static fn(array $escaped) => strlen($escaped[1]) === 2 ? (string)hex2bin($escaped[1]) : $escaped[1],
+                $matches['groupname']
+            );
         }
 
         return null;

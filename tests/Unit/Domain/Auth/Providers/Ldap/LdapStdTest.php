@@ -416,4 +416,32 @@ class LdapStdTest extends UnitaryTestCase
 
         self::assertInstanceOf(LdapService::class, $out);
     }
+
+    /**
+     * Another group with the same name elsewhere in the directory is not the one that is required.
+     *
+     * @throws LdapException
+     */
+    public function testAGroupSetByItsDnIsLookedUpThereOnly(): void
+    {
+        $groupDn = 'cn=TestGroup,ou=groups,dc=syspass,dc=org';
+        $this->ldapParams->setGroup($groupDn);
+
+        $this->ldapActions->expects(self::once())
+                          ->method('getObjects')
+                          ->with(self::stringStartsWith('(&(cn=TestGroup)'), ['dn'], $groupDn)
+                          ->willReturn(new LdapResults(new EmptyIterator()));
+
+        self::assertFalse($this->ldap->isUserInGroup('cn=TestUser,dc=syspass,dc=org', 'a_user', []));
+    }
+
+    /**
+     * A name that only starts like a DN is a name.
+     */
+    public function testAGroupNamedLikeADnIsLookedUpByName(): void
+    {
+        $this->ldapParams->setGroup('cndevelopers');
+
+        self::assertStringStartsWith('(&(cn=cndevelopers)', $this->ldap->getGroupMembershipDirectFilter('a_user'));
+    }
 }

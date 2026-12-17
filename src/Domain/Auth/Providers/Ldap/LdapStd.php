@@ -132,7 +132,11 @@ final class LdapStd extends LdapBase
     {
         $filter = $this->getGroupMembershipDirectFilter($userDn);
 
-        if ($this->ldapActions->getObjects($filter, ['dn'])->getCount() === 0) {
+        // A group set by its DN is that entry and no other. Looked up by name on the whole directory,
+        // the members of any other group with the same name were let in as well.
+        $searchBase = $this->isGroupDn() ? $this->ldapParams->getGroup() : null;
+
+        if ($this->ldapActions->getObjects($filter, ['dn'], $searchBase)->getCount() === 0) {
             $this->eventDispatcher->notify(new Event(
                 'ldap.check.group',
                 $this,
