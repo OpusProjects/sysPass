@@ -57,6 +57,8 @@ final class DeleteController extends AccountBase
         );
 
         $this->accountService->delete($id);
+        // Nothing in the database ties them to the item, so they stay when it goes.
+        $this->customFieldService->delete([(int)$id], AclActionsInterface::ACCOUNT);
 
         $this->eventDispatcher->notify(new Event(
             'delete.account',

@@ -26,10 +26,13 @@ declare(strict_types=1);
 
 namespace SP\Tests\Integration\Infrastructure\Adapter\In\Api\Controllers;
 
+use PHPUnit\Framework\Attributes\TestWith;
 use PHPUnit\Framework\Attributes\Group;
 use SP\Domain\Core\Acl\AclActionsInterface;
 use SP\Tests\Integration\Infrastructure\Adapter\In\Api\ApiTestCase;
 use stdClass;
+
+use function SP\Tests\getDbHandler;
 
 /**
  * Covers the custom-field definition endpoints over the REST API. None of them had tests.
@@ -144,5 +147,33 @@ class CustomFieldControllerTest extends ApiTestCase
     private function createField(?array $params = null): stdClass
     {
         return $this->callApi(AclActionsInterface::CUSTOMFIELD_CREATE, $params ?? self::PARAMS);
+    }
+
+    /**
+     * The custom fields of an item go with it. They stayed, with whatever secret they held, and an
+     * account's stayed readable to nobody but still in the database.
+     */
+    #[TestWith([AclActionsInterface::CLIENT, AclActionsInterface::CLIENT_CREATE, AclActionsInterface::CLIENT_DELETE, []])]
+    #[TestWith([AclActionsInterface::CATEGORY, AclActionsInterface::CATEGORY_CREATE, AclActionsInterface::CATEGORY_DELETE, []])]
+    #[TestWith([AclActionsInterface::GROUP, AclActionsInterface::GROUP_CREATE, AclActionsInterface::GROUP_DELETE, []])]
+    #[TestWith([AclActionsInterface::USER, AclActionsInterface::USER_CREATE, AclActionsInterface::USER_DELETE, ['login' => 'cf', 'pass' => 'cf', 'email' => 'cf@example.com', 'userGroupId' => 1, 'userProfileId' => 1]])]
+    #[TestWith([AclActionsInterface::ACCOUNT, AclActionsInterface::ACCOUNT_CREATE, AclActionsInterface::ACCOUNT_DELETE, ['clientId' => 1, 'categoryId' => 1, 'pass' => 'cf', 'userId' => 1, 'userGroupId' => 1]])]
+    public function testDeletingAnItemDeletesItsCustomFields(int $module, int $create, int $delete, array $params): void
+    {
+        $id = $this->callApi($create, ['name' => 'With fields'] + $params)->body->itemId;
+
+        $connection = getDbHandler()->getConnection();
+        $connection->exec(
+            sprintf('INSERT INTO `CustomFieldData` VALUES (%d, %d, 1, \'a value\', NULL)', $module, $id)
+        );
+
+        $this->assertSame(200, $this->callApi($delete, ['id' => $id])->status);
+
+        $this->assertSame(
+            0,
+            (int)$connection
+                ->query(sprintf('SELECT COUNT(*) FROM `CustomFieldData` WHERE moduleId = %d AND itemId = %d', $module, $id))
+                ->fetchColumn()
+        );
     }
 }

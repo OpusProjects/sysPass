@@ -24,6 +24,14 @@
 
 namespace SP\Infrastructure\Adapter\In\Api\Controllers\Client;
 
+use SP\Domain\Core\Acl\AclInterface;
+use SP\Application\Client\Ports\ClientService;
+use SP\Domain\Client\Ports\ClientAdapter;
+use SP\Application\Api\Ports\ApiService;
+use SP\Application\Application;
+use SP\Infrastructure\Bootstrap\Router;
+use SP\Domain\CustomField\Models\CustomFieldData;
+use SP\Application\CustomField\Ports\CustomFieldDataService;
 use SP\Domain\Core\Events\Event;
 use SP\Domain\Core\Events\EventMessage;
 use SP\Domain\Api\Dtos\ApiResponse;
@@ -38,6 +46,21 @@ use function SP\__u;
 final class DeleteController extends ClientBase
 {
     /**
+     * @param CustomFieldDataService<CustomFieldData> $customFieldService
+     */
+    public function __construct(
+        Application            $application,
+        Router                  $router,
+        ApiService    $apiService,
+        AclInterface  $acl,
+        ClientService $clientService,
+        ClientAdapter $clientAdapter,
+        private readonly CustomFieldDataService $customFieldService
+    ) {
+        parent::__construct($application, $router, $apiService, $acl, $clientService, $clientAdapter);
+    }
+
+    /**
      * deleteAction
      */
     public function deleteAction(): ApiResponse
@@ -49,6 +72,8 @@ final class DeleteController extends ClientBase
         $clientData = $this->clientService->getById($id);
 
         $this->clientService->delete($id);
+        // Nothing in the database ties them to the item, so they stay when it goes.
+        $this->customFieldService->delete([(int)$id], AclActionsInterface::CLIENT);
 
         $this->eventDispatcher->notify(new Event(
             'delete.client',

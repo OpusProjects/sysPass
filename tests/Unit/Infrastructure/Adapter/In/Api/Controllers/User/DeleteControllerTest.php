@@ -3,6 +3,7 @@ declare(strict_types=1);
 
 namespace SP\Tests\Unit\Infrastructure\Adapter\In\Api\Controllers\User;
 
+use SP\Application\CustomField\Ports\CustomFieldDataService;
 use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\MockObject\MockObject;
@@ -110,7 +111,8 @@ class DeleteControllerTest extends UnitaryTestCase
             $this->apiService,
             $this->createStub(AclInterface::class),
             $this->userService,
-            $this->userProfileService
+            $this->userProfileService,
+            $this->createStub(CustomFieldDataService::class)
         );
     }
 }
