@@ -349,7 +349,7 @@ class AccountTest extends UnitaryTestCase
     {
         $id = self::$faker->randomNumber();
         $accountDataGenerator = AccountDataGenerator::factory();
-        $accountUpdateDto = $accountDataGenerator->buildAccountUpdateDto();
+        $accountUpdateDto = $accountDataGenerator->buildAccountUpdateDto()->withPrivateGroup(true);
         $itemPreset = new ItemPreset([
                                          'id' => self::$faker->randomNumber(),
                                          'type' => self::$faker->colorName(),
@@ -392,7 +392,7 @@ class AccountTest extends UnitaryTestCase
                                 ->with(
                                     $id,
                                     new Callback(function (AccountModel $account) {
-                                        return $account->getIsPrivate() === 1 && $account->getIsPrivateGroup() === 0;
+                                        return $account->getIsPrivate() === 1 && $account->getIsPrivateGroup() === 1;
                                     }),
                                     true,
                                     true
@@ -403,7 +403,7 @@ class AccountTest extends UnitaryTestCase
                                       true,
                                       $id,
                                       $accountUpdateDto->withPrivate(true)
-                                                       ->withPrivateGroup(false)
+                                                       ->withPrivateGroup(true)
                                   );
 
         $this->accountPresetService->expects(self::once())->method('addPresetPermissions')->with($id);
@@ -419,7 +419,7 @@ class AccountTest extends UnitaryTestCase
     {
         $id = self::$faker->randomNumber();
         $accountDataGenerator = AccountDataGenerator::factory();
-        $accountUpdateDto = $accountDataGenerator->buildAccountUpdateDto();
+        $accountUpdateDto = $accountDataGenerator->buildAccountUpdateDto()->withPrivate(true);
         $itemPreset = new ItemPreset([
                                          'id' => self::$faker->randomNumber(),
                                          'type' => self::$faker->colorName(),
@@ -462,7 +462,7 @@ class AccountTest extends UnitaryTestCase
                                 ->with(
                                     $id,
                                     new Callback(function (AccountModel $account) {
-                                        return $account->getIsPrivate() === 0 && $account->getIsPrivateGroup() === 1;
+                                        return $account->getIsPrivate() === 1 && $account->getIsPrivateGroup() === 1;
                                     }),
                                     true,
                                     true
@@ -472,7 +472,7 @@ class AccountTest extends UnitaryTestCase
                                   ->with(
                                       true,
                                       $id,
-                                      $accountUpdateDto->withPrivate(false)
+                                      $accountUpdateDto->withPrivate(true)
                                                        ->withPrivateGroup(true)
                                   );
 
@@ -1652,7 +1652,7 @@ class AccountTest extends UnitaryTestCase
     {
         $id = self::$faker->randomNumber();
         $accountDataGenerator = AccountDataGenerator::factory();
-        $accountCreateDto = $accountDataGenerator->buildAccountCreateDto();
+        $accountCreateDto = $accountDataGenerator->buildAccountCreateDto()->withPrivateGroup(true);
         $itemPreset = new ItemPreset([
                                          'id' => self::$faker->randomNumber(),
                                          'type' => self::$faker->colorName(),
@@ -1693,7 +1693,7 @@ class AccountTest extends UnitaryTestCase
         $this->accountRepository->expects(self::once())->method('create')
                                 ->with(
                                     new Callback(function (AccountModel $account) {
-                                        return $account->getIsPrivate() === 1 && $account->getIsPrivateGroup() === 0;
+                                        return $account->getIsPrivate() === 1 && $account->getIsPrivateGroup() === 1;
                                     }),
                                 )
             ->willReturn(new QueryResult(null, 0, $id));
@@ -1704,7 +1704,7 @@ class AccountTest extends UnitaryTestCase
                                       $id,
                                       $accountCreateDto->withEncryptedPassword($encryptedPassword)
                                                        ->withPrivate(true)
-                                                       ->withPrivateGroup(false)
+                                                       ->withPrivateGroup(true)
                                   );
 
         $this->accountPresetService->expects(self::once())->method('addPresetPermissions')->with($id);
@@ -1720,7 +1720,7 @@ class AccountTest extends UnitaryTestCase
     {
         $id = self::$faker->randomNumber();
         $accountDataGenerator = AccountDataGenerator::factory();
-        $accountCreateDto = $accountDataGenerator->buildAccountCreateDto();
+        $accountCreateDto = $accountDataGenerator->buildAccountCreateDto()->withPrivate(true);
         $itemPreset = new ItemPreset([
                                          'id' => self::$faker->randomNumber(),
                                          'type' => self::$faker->colorName(),
@@ -1759,7 +1759,7 @@ class AccountTest extends UnitaryTestCase
         $this->accountRepository->expects(self::once())->method('create')
                                 ->with(
                                     new Callback(function (AccountModel $account) {
-                                        return $account->getIsPrivate() === 0 && $account->getIsPrivateGroup() === 1;
+                                        return $account->getIsPrivate() === 1 && $account->getIsPrivateGroup() === 1;
                                     }),
                                 )
             ->willReturn(new QueryResult(null, 0, $id));
@@ -1769,7 +1769,7 @@ class AccountTest extends UnitaryTestCase
                                       true,
                                       $id,
                                       $accountCreateDto->withEncryptedPassword($encryptedPassword)
-                                                       ->withPrivate(false)
+                                                       ->withPrivate(true)
                                                        ->withPrivateGroup(true)
                                   );
 

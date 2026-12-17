@@ -500,12 +500,15 @@ final class Account extends Service implements AccountService
             $accountPrivate = $itemPreset->hydrate(AccountPrivate::class);
 
             if ($accountPrivate !== null) {
-                $privateUser = $userDto->id === $ownerId
-                               && $accountPrivate->isPrivateUser();
-                $privateGroup = $userDto->userGroupId === $groupId
-                                && $accountPrivate->isPrivateGroup();
+                // The preset is for the accounts of who has it. One that belongs to somebody else is
+                // left as it was asked for, or saving it would make it visible to everybody.
+                if ($userDto->id === $ownerId) {
+                    $accountDto = $accountDto->withPrivate($accountPrivate->isPrivateUser());
+                }
 
-                return $accountDto->withPrivate($privateUser)->withPrivateGroup($privateGroup);
+                if ($userDto->userGroupId === $groupId) {
+                    $accountDto = $accountDto->withPrivateGroup($accountPrivate->isPrivateGroup());
+                }
             }
         }
 
