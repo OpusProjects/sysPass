@@ -88,7 +88,11 @@ final class AuthProvider extends Provider implements AuthProviderService
 
             $authData = $authResult->getAuthData();
 
-            if ($authData->isAuthoritative() && $authData->isOk()) {
+            // A directory or the web server can vouch for the user, but only the database knows who
+            // that is here. Stopping at the first one that says yes returned nobody, and the login
+            // ended in an internal error; the callback has created or updated the user by now, so
+            // the provider that does know them comes next.
+            if ($authData->isAuthoritative() && $authData->isOk() && $authData->getUserDataDto() !== null) {
                 return $authData->getUserDataDto();
             }
 

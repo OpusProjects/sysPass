@@ -25,6 +25,8 @@ declare(strict_types=1);
 
 namespace SP\Tests\Unit\Domain\Auth\Providers;
 
+use SP\Tests\Support\Generators\UserDataGenerator;
+use SP\Domain\User\Dtos\UserDto;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\MockObject\Exception;
 use SP\Domain\Auth\Dtos\UserLoginDto;
@@ -86,7 +88,8 @@ class AuthProviderTest extends UnitaryTestCase
         $ldapAuthData->setStatusCode(1);
         $ldapAuthData->success();
 
-        $databaseAuthData = new DatabaseAuthData(true);
+        $userDto = UserDto::fromModel(UserDataGenerator::factory()->buildUserData());
+        $databaseAuthData = new DatabaseAuthData(true, $userDto);
         $databaseAuthData->setName(self::$faker->name());
         $databaseAuthData->setEmail(self::$faker->email());
         $databaseAuthData->setStatusCode(2);
@@ -105,8 +108,11 @@ class AuthProviderTest extends UnitaryTestCase
                  ->willReturn($ldapAuthData);
 
         $authDatabase = $this->createMock(AuthService::class);
-        $authDatabase->expects(self::never())
-                     ->method('authenticate');
+        // The directory is authoritative and said yes, but it does not know the sysPass user.
+        $authDatabase->expects(self::once())
+                     ->method('authenticate')
+                     ->with($userLoginData)
+                     ->willReturn($databaseAuthData);
 
         $this->authProvider->registerAuth($authBrowser, AuthType::Browser);
         $this->authProvider->registerAuth($authLdap, AuthType::Ldap);
@@ -117,7 +123,7 @@ class AuthProviderTest extends UnitaryTestCase
             return $authData->isAuthoritative() && !$authData->isOk();
         };
 
-        $this->authProvider->doAuth($userLoginData, $callback);
+        self::assertSame($userDto, $this->authProvider->doAuth($userLoginData, $callback));
     }
 
     protected function setUp(): void
