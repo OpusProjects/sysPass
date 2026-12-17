@@ -179,4 +179,28 @@ class IndexControllerTest extends IntegrationTestCase
             )
         );
     }
+
+    /**
+     * The button tests what the form says, not what was saved earlier.
+     *
+     * @throws ContainerExceptionInterface
+     * @throws Exception
+     * @throws NotFoundExceptionInterface
+     */
+    #[Test]
+    #[BodyChecker('outputCheckerLdapCheck')]
+    public function theLdapCheckUsesTheForm()
+    {
+        IntegrationTestCase::runApp(
+            $this->buildContainer(IntegrationTestCase::buildRequest('get', 'index.php', ['r' => 'configManager/index']))
+        );
+    }
+
+    private function outputCheckerLdapCheck(string $output): void
+    {
+        self::assertCount(
+            1,
+            (new Crawler($output))->filterXPath('//button[@data-action-route="configLdap/check/false"]')
+        );
+    }
 }

@@ -26,6 +26,9 @@ declare(strict_types=1);
 
 namespace SP\Tests\Unit\Domain\Auth\Providers\Ldap;
 
+use SP\Domain\Http\Ports\RequestService;
+use SP\Domain\Config\Adapters\ConfigData;
+use PHPUnit\Framework\Attributes\TestWith;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
@@ -192,5 +195,31 @@ class LdapParamsTest extends UnitaryTestCase
             'filterUserAttributes' => null,
             'filterGroupAttributes' => null,
         ];
+    }
+
+    /**
+     * The mask the form shows stands for the stored password, but only for the server and the user
+     * it belongs to.
+     */
+    #[TestWith(['ldap.example.com', 'cn=admin', 'the_stored_pass'])]
+    #[TestWith(['ldap.elsewhere.com', 'cn=admin', '***'])]
+    #[TestWith(['ldap.example.com', 'cn=other', '***'])]
+    public function testFromRequestReadsTheMaskAsTheStoredPassword(string $server, string $user, string $pass): void
+    {
+        $stored = new ConfigData();
+        $stored->setLdapServer('ldap.example.com');
+        $stored->setLdapBindUser('cn=admin');
+        $stored->setLdapBindPass('the_stored_pass');
+
+        $request = $this->createStub(RequestService::class);
+        $request->method('analyzeString')->willReturnMap([
+            ['ldap_server', null, $server],
+            ['ldap_binduser', null, $user],
+        ]);
+        $request->method('analyzeInt')->willReturn(LdapTypeEnum::STD->value);
+        $request->method('analyzeEncrypted')->willReturn('***');
+        $request->method('analyzeBool')->willReturn(false);
+
+        self::assertSame($pass, LdapParams::fromRequest($request, $stored)->getBindPass());
     }
 }
