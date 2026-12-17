@@ -52,9 +52,13 @@ final class ConfigUtil
             return [];
         }
 
-        return array_filter(
-            explode(',', $mailAddresses),
-            static fn($value) => filter_var($value, FILTER_VALIDATE_EMAIL)
+        // Trimmed, as a list is commonly written with a space after each comma: the address after it
+        // was not valid with the space and was left out without a word.
+        return array_values(
+            array_filter(
+                array_map(trim(...), explode(',', $mailAddresses)),
+                static fn($value) => filter_var($value, FILTER_VALIDATE_EMAIL)
+            )
         );
     }
 

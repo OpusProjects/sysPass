@@ -204,4 +204,15 @@ class ConfigUtilTest extends UnitaryTestCase
         self::assertNull($result);
         self::assertSame('750', decoct(fileperms($dir->url()) & 0777));
     }
+
+    /**
+     * The spaces people write around the commas are not part of the addresses.
+     */
+    public function testTheSpacesOfAListAreLeftOut(): void
+    {
+        self::assertSame(
+            ['someone@example.invalid', 'other@example.invalid'],
+            ConfigUtil::mailAddressesAdapter(' someone@example.invalid, other@example.invalid ')
+        );
+    }
 }
