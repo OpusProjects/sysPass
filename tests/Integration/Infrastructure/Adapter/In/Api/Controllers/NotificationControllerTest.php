@@ -347,20 +347,17 @@ class NotificationControllerTest extends ApiTestCase
     }
 
     /**
-     * Notification #2 (fixture) is sticky. The repository's delete query filters
-     * "AND sticky = 0" to keep sticky notifications from being removed, so the
-     * delete affects no rows and is reported exactly like a nonexistent id — even
-     * though this same call just read the row via getById() a moment earlier.
+     * Notification #2 (fixture) is pinned for everybody. An administrator could create one through
+     * the API, and removing it answered that it did not exist.
      */
-    public function testDeleteActionRefusesStickyNotification(): void
+    public function testDeleteActionRemovesAStickyNotification(): void
     {
         $r = $this->callApi(AclActionsInterface::NOTIFICATION_DELETE, ['id' => 2]);
 
-        $this->assertInstanceOf(stdClass::class, $r->body->error);
-        $this->assertSame('Notification not found', $r->body->error->message);
+        $this->assertSame(200, $r->status);
 
         $view = $this->callApi(AclActionsInterface::NOTIFICATION_VIEW, ['id' => 2]);
-        $this->assertSame(200, $view->status, 'the sticky notification was never actually deleted');
+        $this->assertSame(404, $view->status);
     }
 
     /**

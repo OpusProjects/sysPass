@@ -18,7 +18,11 @@ final class DeleteController extends NotificationBase
 
         $id = $this->apiService->getParamInt('id', true);
         $notification = $this->notificationService->getById($id);
-        $this->notificationService->delete($id);
+
+        // The ordinary one leaves those pinned for everybody, which are the administrator's to remove.
+        $this->mayBroadcast()
+            ? $this->notificationService->deleteAdmin($id)
+            : $this->notificationService->delete($id);
 
         $this->eventDispatcher->notify(new Event(
             'delete.notification',
