@@ -410,7 +410,19 @@ final class Api extends Service implements ApiService
                 throw $this->wrongParameterType();
             }
 
-            return Filter::getInt($value);
+            // Left blank, like a string that says nothing.
+            if (is_string($value) && trim($value) === '') {
+                return $required ? throw $this->wrongParameterType() : $default;
+            }
+
+            // Anything else that is not a whole number is refused. It was read as whatever digits
+            // it had (`1.5` as 15) or as nothing at all, so an expiry date written as a date was
+            // dropped and the request answered that all went well.
+            if (is_string($value) && preg_match('/^\s*[+-]?\d+\s*$/', $value) !== 1) {
+                throw $this->wrongParameterType();
+            }
+
+            return (int)$value;
         }
 
         return $default;

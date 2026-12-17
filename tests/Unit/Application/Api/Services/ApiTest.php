@@ -91,7 +91,8 @@ class ApiTest extends UnitaryTestCase
             [$number, $number, true, true],
             [$number, $number, true, false],
             [(string)$number, $number, false, true],
-            [$faker->colorName(), null, false, true],
+            [' -7 ', -7, false, true],
+            ['', $faker->randomNumber(), false, true],
             [null, $faker->randomNumber(), false, true],
         ];
     }
@@ -319,6 +320,32 @@ class ApiTest extends UnitaryTestCase
     public function testGetParamInt(mixed $value, mixed $expected, bool $required, bool $present)
     {
         $this->checkParam([$this->apiService, 'getParamInt'], ...func_get_args());
+    }
+
+    /**
+     * A number that cannot be read is a mistake to answer, not a value to drop or to guess.
+     */
+    #[DataProvider('notAnIntegerProvider')]
+    public function testAnIntegerThatCannotBeReadIsRefused(string $value): void
+    {
+        $param = self::$faker->colorName();
+
+        $this->apiRequest->method('get')->with($param)->willReturn($value);
+
+        $this->expectException(ServiceException::class);
+        $this->expectExceptionMessage('Wrong parameters');
+
+        $this->apiService->getParamInt($param, false, 1);
+    }
+
+    public static function notAnIntegerProvider(): array
+    {
+        return [
+            'a date' => ['2030-01-31'],
+            'a word' => ['desc'],
+            'a decimal' => ['1.5'],
+            'digits and more' => ['12abc'],
+        ];
     }
 
     /**
