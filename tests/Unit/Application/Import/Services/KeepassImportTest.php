@@ -25,6 +25,7 @@ declare(strict_types=1);
 
 namespace SP\Tests\Unit\Application\Import\Services;
 
+use PHPUnit\Framework\Attributes\TestWith;
 use DOMDocument;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\MockObject\Exception;
@@ -245,5 +246,52 @@ class KeepassImportTest extends UnitaryTestCase
         $document->load(self::KEEPASS_FILE, LIBXML_NOBLANKS);
 
         $this->keepassImport = new KeepassImport($this->application, $importHelper, $crypt, $document);
+    }
+
+    /**
+     * Every entry gets in, whatever its group is called.
+     *
+     * @throws Exception
+     * @throws SPException
+     */
+    #[TestWith(['2024', '2024'])]
+    #[TestWith([' Servers ', 'Servers'])]
+    #[TestWith(['', 'KeePass'])]
+    public function testDoImportTakesTheEntriesOfEveryGroup(string $groupName, string $categoryName)
+    {
+        $document = new DOMDocument();
+        $document->loadXML(
+            '<KeePassFile><Root><Group><Name>' . $groupName . '</Name><Entry>'
+            . '<String><Key>Title</Key><Value>An entry</Value></String>'
+            . '</Entry></Group></Root></KeePassFile>'
+        );
+
+        $this->clientService->method('getByName')->willReturn(new Client(['id' => 1]));
+        $this->categoryService
+            ->expects(self::once())
+            ->method('getByName')
+            ->with($categoryName)
+            ->willReturn(new Category(['id' => 2]));
+        $this->accountService
+            ->expects(self::once())
+            ->method('create')
+            ->with(self::callback(static fn($dto) => $dto->name === 'An entry' && $dto->categoryId === 2))
+            ->willReturn(1);
+
+        $importHelper = new ImportHelper(
+            $this->accountService,
+            $this->categoryService,
+            $this->clientService,
+            $this->createStub(TagService::class),
+            $this->createStub(ConfigService::class),
+            $this->accountPresetService
+        );
+
+        (new KeepassImport(
+            $this->application,
+            $importHelper,
+            $this->createStub(CryptInterface::class),
+            $document
+        ))->doImport($this->createStub(ImportParamsDto::class));
     }
 }
