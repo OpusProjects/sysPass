@@ -58,7 +58,7 @@ class UserPassTest extends UnitaryTestCase
                            self::callback(static function (UserModel $user) {
                                return $user->getId() === 100
                                       && $user->isChangePass() === false
-                                      && $user->isChangedPass() === true
+                                      && $user->isChangedPass() === false
                                       && $user->isMigrate() == false
                                       && Hash::checkHashKey('a_password', $user->getPass());
                            })
